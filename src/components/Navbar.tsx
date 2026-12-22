@@ -41,10 +41,15 @@ import {
   BookOpen,
   HelpCircle,
   Share2,
-  SlidersHorizontal
+  SlidersHorizontal,
+  FileSpreadsheet,
+  Table,
+  Globe,
+  Wand2
 } from 'lucide-react';
 import { DiagramState, CloudProvider, ProposalType } from '../types';
 import { exportCanvasToPng, exportCanvasToJpg, exportCanvasToSvg, exportArchitecturePdf, exportProjectToJson } from '../utils/exportUtils';
+import { exportArchitectureToXlsx, exportArchitectureToCsv } from '../utils/spreadsheetExport';
 import { GoogleUser } from '../services/googleDrive';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -91,6 +96,10 @@ interface NavbarProps {
   onOpenProposalModal?: (type?: ProposalType) => void;
   onOpenCloudDeployModal?: () => void;
   activeCloudConnection?: { provider: string; label: string; hasActiveSession?: boolean } | null;
+  workspaceView?: 'canvas' | 'map';
+  onToggleWorkspaceView?: (view: 'canvas' | 'map') => void;
+  isAiModifyBarOpen?: boolean;
+  onToggleAiModifyBar?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -132,7 +141,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   onEnterPresentationMode,
   onOpenProposalModal,
   onOpenCloudDeployModal,
-  activeCloudConnection
+  activeCloudConnection,
+  workspaceView = 'canvas',
+  onToggleWorkspaceView,
+  isAiModifyBarOpen = false,
+  onToggleAiModifyBar
 }) => {
   const { currentUser, logout, userPreferences } = useAuth();
   const { t } = useLanguage();
@@ -187,6 +200,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     setIsMenuOpen(false);
     setIsExportOpen(false);
     exportProjectToJson(diagram);
+  };
+
+  const handleExportXlsx = () => {
+    setIsMenuOpen(false);
+    setIsExportOpen(false);
+    exportArchitectureToXlsx(diagram);
+  };
+
+  const handleExportCsv = () => {
+    setIsMenuOpen(false);
+    setIsExportOpen(false);
+    exportArchitectureToCsv(diagram);
   };
 
   return (
@@ -881,9 +906,30 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center space-x-1.5 bg-gradient-to-r from-[#023E8A] via-[#0077B6] to-[#0096C7] hover:from-[#0077B6] hover:to-[#48CAE4] text-white px-2.5 py-1.5 rounded-md text-xs font-bold shadow-sm shadow-[#0077B6]/25 transition-all active:scale-95"
             title="Gerador de Arquitetura por Inteligência Artificial"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#ADE8F4] animate-pulse" />
+            <Sparkles className="w-3.5 h-3.5 text-[#ADE8F4]" />
             <span>AI Generator</span>
           </button>
+
+          {/* Edit Architecture with AI Prompt Bar Toggle */}
+          {onToggleAiModifyBar && (
+            <button
+              id="btn-ai-modify"
+              onClick={onToggleAiModifyBar}
+              className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all border ${
+                isAiModifyBarOpen
+                  ? theme === 'light'
+                    ? 'bg-[#0077B6] border-[#023E8A] text-white shadow-sm'
+                    : 'bg-[#0096C7] border-[#48CAE4]/60 text-slate-950 shadow-sm'
+                  : theme === 'light'
+                  ? 'bg-sky-50 hover:bg-sky-100 border-sky-300 text-[#023E8A]'
+                  : 'bg-[#0077B6]/20 hover:bg-[#0077B6]/35 border-[#48CAE4]/30 text-[#ADE8F4]'
+              }`}
+              title="Pedir alterações na arquitetura atual via prompt em linguagem natural"
+            >
+              <Wand2 className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Alterar com IA</span>
+            </button>
+          )}
 
           {/* Templates Button */}
           <button
@@ -899,6 +945,43 @@ export const Navbar: React.FC<NavbarProps> = ({
             <LayoutTemplate className={`w-3.5 h-3.5 ${theme === 'light' ? 'text-[#0077B6]' : 'text-[#48CAE4]'}`} />
             <span className="hidden sm:inline">{t.nav.templates}</span>
           </button>
+
+          {/* Global & DR Map View Toggle */}
+          {onToggleWorkspaceView && (
+            <button
+              id="btn-global-map-view"
+              onClick={() => onToggleWorkspaceView(workspaceView === 'map' ? 'canvas' : 'map')}
+              className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all border ${
+                workspaceView === 'map'
+                  ? theme === 'light'
+                    ? 'bg-[#0077B6] border-[#023E8A] text-white shadow-sm'
+                    : 'bg-[#0096C7] border-[#48CAE4]/60 text-slate-950 shadow-sm'
+                  : theme === 'light'
+                  ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-900'
+                  : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200'
+              }`}
+              title={
+                workspaceView === 'map'
+                  ? 'Voltar para o Canvas de Arquitetura'
+                  : 'Visão de Mapa Global & Simulador de Disaster Recovery (DR)'
+              }
+            >
+              <Globe
+                className={`w-3.5 h-3.5 ${
+                  workspaceView === 'map'
+                    ? theme === 'light'
+                      ? 'text-white'
+                      : 'text-slate-950'
+                    : theme === 'light'
+                    ? 'text-[#0077B6]'
+                    : 'text-[#48CAE4]'
+                }`}
+              />
+              <span className="hidden sm:inline">
+                {workspaceView === 'map' ? 'Canvas' : 'Mapa Global'}
+              </span>
+            </button>
+          )}
 
           {/* Segurança & Auditoria Dropdown */}
           <div className="relative">
@@ -1032,7 +1115,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setIsUserMenuOpen(false);
               }}
               className="flex items-center space-x-1.5 bg-[#0077B6] hover:bg-[#0096C7] text-white px-3 py-1.5 rounded-md text-xs font-bold shadow-md shadow-[#0077B6]/25 transition-all"
-              title="Central de Exportação: Propostas Word, PDF, Terraform IaC e Imagens"
+              title="Central de Exportação: Propostas Word, PDF, Planilhas Excel/CSV, Terraform IaC e Imagens"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{t.nav.export}</span>
@@ -1045,7 +1128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="fixed inset-0 z-40 bg-black/0 cursor-default"
                   onClick={() => setIsExportOpen(false)}
                 />
-                <div className={`absolute right-0 mt-2 w-72 border rounded-xl shadow-2xl z-50 overflow-hidden py-1.5 transition-all ${
+                <div className={`absolute right-0 mt-2 w-72 max-h-[82vh] overflow-y-auto border rounded-xl shadow-2xl z-50 py-1.5 transition-all ${
                   theme === 'light' ? 'bg-white border-slate-200 text-slate-900' : 'bg-[#181B24] border-white/10 text-slate-100'
                 }`}>
                   {/* Seção 1: Documentos & Propostas */}
@@ -1131,7 +1214,46 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                   </button>
 
-                  {/* Seção 2: Imagens & Vetores */}
+                  {/* Seção 2: Planilhas & Dados (.xlsx / .csv) */}
+                  <div className={`h-px my-1 ${theme === 'light' ? 'bg-slate-100' : 'bg-white/10'}`} />
+                  <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between">
+                    <span>Planilhas & Dados</span>
+                    <span className="text-[9px] bg-emerald-500/15 text-emerald-500 px-1.5 py-0.5 rounded font-bold">XLSX / CSV</span>
+                  </div>
+
+                  <button
+                    id="btn-export-xlsx"
+                    onClick={handleExportXlsx}
+                    className={`w-full text-left px-3.5 py-2 text-xs flex items-center space-x-2.5 transition-colors ${
+                      theme === 'light' ? 'hover:bg-emerald-50/70 text-slate-800' : 'hover:bg-white/5 text-slate-200'
+                    }`}
+                  >
+                    <div className="p-1.5 rounded-md bg-emerald-500/15 text-emerald-500 shrink-0">
+                      <FileSpreadsheet className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-xs">Planilha Excel (.xlsx)</div>
+                      <div className="text-[10px] text-slate-500">5 abas: Resumo, Recursos, Redes, Conexões e Custos</div>
+                    </div>
+                  </button>
+
+                  <button
+                    id="btn-export-csv"
+                    onClick={handleExportCsv}
+                    className={`w-full text-left px-3.5 py-2 text-xs flex items-center space-x-2.5 transition-colors ${
+                      theme === 'light' ? 'hover:bg-teal-50/70 text-slate-800' : 'hover:bg-white/5 text-slate-200'
+                    }`}
+                  >
+                    <div className="p-1.5 rounded-md bg-teal-500/15 text-teal-500 shrink-0">
+                      <Table className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-xs">Planilha CSV (.csv)</div>
+                      <div className="text-[10px] text-slate-500">Inventário tabular UTF-8 para Excel, Sheets e BI</div>
+                    </div>
+                  </button>
+
+                  {/* Seção 3: Imagens & Vetores */}
                   <div className={`h-px my-1 ${theme === 'light' ? 'bg-slate-100' : 'bg-white/10'}`} />
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     Formatos Gráficos

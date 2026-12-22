@@ -4,11 +4,13 @@ import { STARTER_TEMPLATES } from './data/templates';
 import { Navbar } from './components/Navbar';
 import { SidebarCatalog } from './components/SidebarCatalog';
 import { Canvas } from './components/Canvas';
+import { GlobalMapView } from './components/GlobalMapView';
 import { PropertyPanel } from './components/PropertyPanel';
 import { TerraformModal } from './components/TerraformModal';
 import { CloudDeployModal } from './components/CloudDeployModal';
 import { CostModal } from './components/CostModal';
 import { AiPromptModal } from './components/AiPromptModal';
+import { AiModifyBar } from './components/AiModifyBar';
 import { TemplateModal } from './components/TemplateModal';
 import { SavedArchitecturesModal } from './components/SavedArchitecturesModal';
 import { GoogleDriveModal } from './components/GoogleDriveModal';
@@ -419,8 +421,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isPresentationMode]);
 
-  // Modals
-  const [aiModalMode, setAiModalMode] = useState<'generator' | 'audit' | null>(null);
+  // Modals & Workspace View
+  const [workspaceView, setWorkspaceView] = useState<'canvas' | 'map'>('canvas');
+  const [isAiModifyBarOpen, setIsAiModifyBarOpen] = useState(false);
+  const [aiModalMode, setAiModalMode] = useState<'generator' | 'modify' | 'audit' | null>(null);
   const [isTerraformModalOpen, setIsTerraformModalOpen] = useState(false);
   const [isCostModalOpen, setIsCostModalOpen] = useState(false);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
@@ -1069,71 +1073,100 @@ export default function App() {
             onOpenProposalModal={handleOpenProposalModal}
             onOpenCloudDeployModal={() => handleOpenCloudDeployModal(cloudConnections.some((c) => c.hasActiveSession) ? 'deploy' : 'accounts')}
             activeCloudConnection={cloudConnections.find((c) => c.id === activeCloudConnectionId) || null}
+            workspaceView={workspaceView}
+            onToggleWorkspaceView={setWorkspaceView}
+            isAiModifyBarOpen={isAiModifyBarOpen}
+            onToggleAiModifyBar={() => setIsAiModifyBarOpen((prev) => !prev)}
           />
 
           {/* Main Workspace Body */}
           <div className="flex flex-1 relative overflow-hidden">
-            {/* Left Sidebar Icon Palette */}
-            <SidebarCatalog
-              containers={diagram?.containers || []}
-              onAddNode={handleAddNode}
-              onAddContainer={handleAddContainer}
-              onGroupByCloud={handleGroupByCloud}
-              isConnectingMode={isConnectingMode}
-              setIsConnectingMode={setIsConnectingMode}
-              theme={theme}
-              isCollapsed={leftSidebarCollapsed}
-              onToggleCollapse={handleToggleLeftSidebar}
-            />
+            {workspaceView === 'map' ? (
+              <GlobalMapView
+                diagram={diagram}
+                setDiagram={setDiagram}
+                onRecordHistory={recordHistory}
+                theme={theme}
+                onBackToCanvas={() => setWorkspaceView('canvas')}
+              />
+            ) : (
+              <>
+                {/* Left Sidebar Icon Palette */}
+                <SidebarCatalog
+                  containers={diagram?.containers || []}
+                  onAddNode={handleAddNode}
+                  onAddContainer={handleAddContainer}
+                  onGroupByCloud={handleGroupByCloud}
+                  isConnectingMode={isConnectingMode}
+                  setIsConnectingMode={setIsConnectingMode}
+                  theme={theme}
+                  isCollapsed={leftSidebarCollapsed}
+                  onToggleCollapse={handleToggleLeftSidebar}
+                />
 
-            {/* Center Diagramming Canvas */}
-            <Canvas
-              diagram={diagram}
-              setDiagram={setDiagram}
-              selectedNodeId={selectedNodeId}
-              setSelectedNodeId={setSelectedNodeId}
-              selectedContainerId={selectedContainerId}
-              setSelectedContainerId={setSelectedContainerId}
-              selectedLinkId={selectedLinkId}
-              setSelectedLinkId={setSelectedLinkId}
-              isConnectingMode={isConnectingMode}
-              setIsConnectingMode={setIsConnectingMode}
-              zoom={zoom}
-              setZoom={setZoom}
-              canvasRef={canvasRef}
-              onRecordHistory={recordHistory}
-              onOpenMetadataModal={() => setIsMetadataModalOpen(true)}
-              theme={theme}
-              isPresentationMode={false}
-              onExitPresentation={handleExitPresentation}
-              isFullscreen={isFullscreen}
-              onToggleFullscreen={handleToggleFullscreen}
-              onToggleTheme={toggleTheme}
-              onFitToScreen={() => fitDiagramToContainer(diagram, canvasRef.current, setZoom)}
-              onEnterPresentationMode={handleEnterPresentation}
-              canUndo={historyStack.length > 0}
-              canRedo={redoStack.length > 0}
-              onUndo={handleUndo}
-              onRedo={handleRedo}
-            />
+                {/* Center Diagramming Canvas */}
+                <Canvas
+                  diagram={diagram}
+                  setDiagram={setDiagram}
+                  selectedNodeId={selectedNodeId}
+                  setSelectedNodeId={setSelectedNodeId}
+                  selectedContainerId={selectedContainerId}
+                  setSelectedContainerId={setSelectedContainerId}
+                  selectedLinkId={selectedLinkId}
+                  setSelectedLinkId={setSelectedLinkId}
+                  isConnectingMode={isConnectingMode}
+                  setIsConnectingMode={setIsConnectingMode}
+                  zoom={zoom}
+                  setZoom={setZoom}
+                  canvasRef={canvasRef}
+                  onRecordHistory={recordHistory}
+                  onOpenMetadataModal={() => setIsMetadataModalOpen(true)}
+                  theme={theme}
+                  isPresentationMode={false}
+                  onExitPresentation={handleExitPresentation}
+                  isFullscreen={isFullscreen}
+                  onToggleFullscreen={handleToggleFullscreen}
+                  onToggleTheme={toggleTheme}
+                  onFitToScreen={() => fitDiagramToContainer(diagram, canvasRef.current, setZoom)}
+                  onEnterPresentationMode={handleEnterPresentation}
+                  canUndo={historyStack.length > 0}
+                  canRedo={redoStack.length > 0}
+                  onUndo={handleUndo}
+                  onRedo={handleRedo}
+                />
 
-            {/* Right Property Inspector */}
-            <PropertyPanel
-              diagram={diagram}
-              setDiagram={setDiagram}
-              selectedNodeId={selectedNodeId}
-              selectedContainerId={selectedContainerId}
-              selectedLinkId={selectedLinkId}
-              setSelectedNodeId={setSelectedNodeId}
-              setSelectedContainerId={setSelectedContainerId}
-              setSelectedLinkId={setSelectedLinkId}
-              onRecordHistory={recordHistory}
-              theme={theme}
-              isCollapsed={rightSidebarCollapsed}
-              onToggleCollapse={handleToggleRightSidebar}
-              activeConnectionId={activeCloudConnectionId}
-              onOpenCloudDeploy={handleOpenCloudDeployModal}
-            />
+                {/* Right Property Inspector */}
+                <PropertyPanel
+                  diagram={diagram}
+                  setDiagram={setDiagram}
+                  selectedNodeId={selectedNodeId}
+                  selectedContainerId={selectedContainerId}
+                  selectedLinkId={selectedLinkId}
+                  setSelectedNodeId={setSelectedNodeId}
+                  setSelectedContainerId={setSelectedContainerId}
+                  setSelectedLinkId={setSelectedLinkId}
+                  onRecordHistory={recordHistory}
+                  theme={theme}
+                  isCollapsed={rightSidebarCollapsed}
+                  onToggleCollapse={handleToggleRightSidebar}
+                  activeConnectionId={activeCloudConnectionId}
+                  onOpenCloudDeploy={handleOpenCloudDeployModal}
+                />
+              </>
+            )}
+
+            {/* Floating Live Natural-Language AI Architecture Modifier Bar */}
+            {isAiModifyBarOpen && (
+              <AiModifyBar
+                diagram={diagram}
+                setDiagram={setDiagram}
+                onRecordHistory={recordHistory}
+                onUndo={handleUndo}
+                canUndo={historyStack.length > 0}
+                onClose={() => setIsAiModifyBarOpen(false)}
+                theme={theme}
+              />
+            )}
           </div>
 
           {/* Version Tabs Bar (Bottom of screen above footer) */}

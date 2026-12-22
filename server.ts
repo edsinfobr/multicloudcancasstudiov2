@@ -1,7 +1,7 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import {
   ActiveCloudSecrets,
@@ -104,99 +104,83 @@ async function startServer() {
         return res.status(400).json({ error: "Prompt string is required" });
       }
 
-      const systemInstruction = `You are a Principal Cloud Architect expert in AWS, Azure, GCP, and OCI.
+      const systemInstruction = `You are a Principal Cloud Architect expert in AWS, Azure, GCP, OCI, and MGC (Magalu Cloud).
 Convert the user's architectural request into a structured cloud diagram payload.
-Supported cloud providers: "aws", "azure", "gcp", "oci".
-Supported resource categories: "compute", "storage", "database", "networking", "security", "analytics", "ai".
+Supported cloud providers: "aws", "azure", "gcp", "oci", "magalu", "onprem", "generic".
+Supported resource categories: "compute", "storage", "database", "networking", "security", "analytics", "ai", "container", "serverless", "devops".
 
-Return a JSON object with:
-1. "title": A descriptive title for the architecture diagram.
-2. "provider": Primary cloud provider ("aws" | "azure" | "gcp" | "oci").
-3. "description": A short executive overview of the design.
-4. "containers": Array of logical boundaries (VPCs, VNets, VCNs, Subnets, Compartments, Resource Groups).
-   Each container object:
-   - "id": string (e.g. "c1")
-   - "name": string (e.g. "VPC Public Subnet" or "Azure VNet Primary")
-   - "provider": "aws" | "azure" | "gcp" | "oci"
-   - "type": "vpc" | "subnet" | "resource_group" | "compartment"
-   - "x": number (e.g. 100)
-   - "y": number (e.g. 100)
-   - "width": number (e.g. 600)
-   - "height": number (e.g. 400)
-5. "nodes": Array of resource node objects.
-   Each node object:
-   - "id": string (e.g. "n1")
-   - "name": string (e.g. "App Load Balancer" or "App Server 1")
-   - "provider": "aws" | "azure" | "gcp" | "oci"
-   - "category": "compute" | "storage" | "database" | "networking" | "security" | "analytics" | "ai"
-   - "iconKey": string (e.g. "alb", "ec2", "rds", "s3", "cloudfront", "vm", "aks", "blob", "cloud_run", "cloud_sql", "bigquery", "compute_instance", "autonomous_db", "vcn")
-   - "resourceType": string (exact Terraform resource type like "aws_lb", "aws_instance", "aws_db_instance", "azurerm_linux_virtual_machine", "google_compute_instance", "oci_core_instance")
-   - "containerId": string optional (matches container id)
-   - "x": number position
-   - "y": number position
-   - "specs": object with sizing info like:
-     - "instanceType": string (e.g., "t3.medium", "Standard_D2s_v3", "e2-standard-2", "VM.Standard2.1")
-     - "count": number (default 1)
-     - "storageGb": number (default 100)
-     - "region": string (e.g., "us-east-1", "eastus", "us-central1", "us-ashburn-1")
-6. "links": Array of connections between nodes.
-   Each link object:
-   - "id": string (e.g. "l1")
-   - "from": string node id
-   - "to": string node id
-   - "label": string (e.g., "HTTP 80 / HTTPS 443", "SQL Connection", "Internal Peering")
-   - "style": "solid" | "dashed"`;
+Valid iconKey examples:
+- AWS: "aws_ec2", "aws_eks", "aws_lambda", "aws_s3", "aws_rds", "aws_aurora", "aws_dynamodb", "aws_elasticache", "aws_alb", "aws_cloudfront", "aws_route53", "aws_waf", "aws_api_gateway", "aws_sqs", "aws_sns", "aws_vpc", "aws_nat_gateway", "aws_kms", "aws_cloudwatch"
+- Azure: "azure_vm", "azure_aks", "azure_functions", "azure_blob", "azure_sql", "azure_cosmos", "azure_redis", "azure_app_gateway", "azure_front_door", "azure_openai", "azure_key_vault", "azure_entra_id", "azure_monitor"
+- GCP: "gcp_compute", "gcp_gke", "gcp_cloud_run", "gcp_cloud_functions", "gcp_gcs", "gcp_cloudsql", "gcp_firestore", "gcp_bigquery", "gcp_memorystore", "gcp_pubsub", "gcp_cloud_load_balancing", "gcp_cloud_cdn", "gcp_cloud_armor", "gcp_vpc", "gcp_vertex_ai"
+- OCI: "oci_compute", "oci_oke", "oci_autonomous_db", "oci_object_storage", "oci_load_balancer", "oci_vcn", "oci_vault"
+- MGC (Magalu Cloud, provider "magalu"): "magalu_vm", "magalu_kubernetes", "magalu_container_registry", "magalu_block_storage", "magalu_object_storage", "magalu_vpc", "magalu_databases"
+- Generic: "generic_user", "generic_internet", "generic_firewall", "generic_load_balancer", "generic_server", "generic_database", "generic_cicd"
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents: prompt,
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: Type.OBJECT,
+Container rules:
+- Use types: "region", "vpc", "subnet", "resource_group", "compartment", "cloud_group", "cluster", "asg".
+- Do NOT put CIDR addresses inside VPC/Subnet "name"; put them in the "cidrBlock" property.
+- Leave clean vertical space at the top of containers (at least 95px below container y for VPC/Subnet, 70px for others) so headers never overlap child icons.
+- Space nodes at least 160px apart horizontally and 150px apart vertically.`;
+
+      const interaction = await ai.interactions.create({
+        model: "gemini-helium",
+        input: prompt,
+        system_instruction: systemInstruction,
+        store: false,
+        generation_config: { thinking_level: "medium" },
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: {
+            type: "object",
             properties: {
-              title: { type: Type.STRING },
-              provider: { type: Type.STRING },
-              description: { type: Type.STRING },
+              title: { type: "string" },
+              provider: { type: "string" },
+              description: { type: "string" },
               containers: {
-                type: Type.ARRAY,
+                type: "array",
                 items: {
-                  type: Type.OBJECT,
+                  type: "object",
                   properties: {
-                    id: { type: Type.STRING },
-                    name: { type: Type.STRING },
-                    provider: { type: Type.STRING },
-                    type: { type: Type.STRING },
-                    x: { type: Type.NUMBER },
-                    y: { type: Type.NUMBER },
-                    width: { type: Type.NUMBER },
-                    height: { type: Type.NUMBER },
+                    id: { type: "string" },
+                    name: { type: "string" },
+                    provider: { type: "string" },
+                    type: { type: "string" },
+                    cidrBlock: { type: "string" },
+                    isPublicSubnet: { type: "boolean" },
+                    borderStyle: { type: "string" },
+                    color: { type: "string" },
+                    x: { type: "number" },
+                    y: { type: "number" },
+                    width: { type: "number" },
+                    height: { type: "number" },
                   },
-                  required: ["id", "name", "provider", "x", "y", "width", "height"],
+                  required: ["id", "name", "provider", "type", "x", "y", "width", "height"],
                 },
               },
               nodes: {
-                type: Type.ARRAY,
+                type: "array",
                 items: {
-                  type: Type.OBJECT,
+                  type: "object",
                   properties: {
-                    id: { type: Type.STRING },
-                    name: { type: Type.STRING },
-                    provider: { type: Type.STRING },
-                    category: { type: Type.STRING },
-                    iconKey: { type: Type.STRING },
-                    resourceType: { type: Type.STRING },
-                    containerId: { type: Type.STRING },
-                    x: { type: Type.NUMBER },
-                    y: { type: Type.NUMBER },
+                    id: { type: "string" },
+                    name: { type: "string" },
+                    provider: { type: "string" },
+                    category: { type: "string" },
+                    iconKey: { type: "string" },
+                    resourceType: { type: "string" },
+                    containerId: { type: "string" },
+                    x: { type: "number" },
+                    y: { type: "number" },
                     specs: {
-                      type: Type.OBJECT,
+                      type: "object",
                       properties: {
-                        instanceType: { type: Type.STRING },
-                        count: { type: Type.NUMBER },
-                        storageGb: { type: Type.NUMBER },
-                        region: { type: Type.STRING },
+                        instanceType: { type: "string" },
+                        count: { type: "number" },
+                        storageGb: { type: "number" },
+                        region: { type: "string" },
+                        isPublic: { type: "boolean" },
                       },
                     },
                   },
@@ -204,30 +188,260 @@ Return a JSON object with:
                 },
               },
               links: {
-                type: Type.ARRAY,
+                type: "array",
                 items: {
-                  type: Type.OBJECT,
+                  type: "object",
                   properties: {
-                    id: { type: Type.STRING },
-                    from: { type: Type.STRING },
-                    to: { type: Type.STRING },
-                    label: { type: Type.STRING },
-                    style: { type: Type.STRING },
+                    id: { type: "string" },
+                    from: { type: "string" },
+                    to: { type: "string" },
+                    label: { type: "string" },
+                    protocol: { type: "string" },
+                    style: { type: "string" },
                   },
                   required: ["id", "from", "to"],
                 },
               },
             },
-            required: ["title", "provider", "description", "nodes", "links"],
+            required: ["title", "provider", "description", "containers", "nodes", "links"],
           },
         },
       });
 
-      const json = JSON.parse(response.text || "{}");
+      const json = JSON.parse(interaction.output_text || "{}");
       res.json({ success: true, diagram: json });
     } catch (err: any) {
       console.error("AI Generation Error:", err);
       res.status(500).json({ error: err.message || "Failed to generate architecture" });
+    }
+  });
+
+  // AI Natural-Language Architecture Modifier (edits the EXISTING diagram in place)
+  app.post("/api/ai/modify-architecture", async (req, res) => {
+    try {
+      const ai = getAiClient();
+      if (!ai) {
+        return res.status(400).json({
+          error: "GEMINI_API_KEY não configurada. Verifique em Settings > Secrets.",
+        });
+      }
+
+      const { diagram, instruction, recentHistory } = req.body || {};
+      if (!instruction || typeof instruction !== "string" || !instruction.trim()) {
+        return res.status(400).json({ error: "Informe uma instrução em linguagem natural." });
+      }
+      if (!diagram || typeof diagram !== "object") {
+        return res.status(400).json({ error: "Estado atual do diagrama é obrigatório." });
+      }
+
+      const compactDiagram = {
+        title: diagram.title || "Arquitetura MultiCloud",
+        description: diagram.description || "",
+        primaryProvider: diagram.primaryProvider || "aws",
+        containers: (diagram.containers || []).map((c: any) => ({
+          id: c.id,
+          name: c.name,
+          provider: c.provider,
+          type: c.type,
+          cidrBlock: c.cidrBlock,
+          isPublicSubnet: c.isPublicSubnet,
+          borderStyle: c.borderStyle,
+          color: c.color,
+          x: Math.round(c.x || 0),
+          y: Math.round(c.y || 0),
+          width: Math.round(c.width || 300),
+          height: Math.round(c.height || 200),
+        })),
+        nodes: (diagram.nodes || []).map((n: any) => ({
+          id: n.id,
+          name: n.name,
+          provider: n.provider,
+          category: n.category,
+          iconKey: n.iconKey,
+          resourceType: n.resourceType,
+          containerId: n.containerId,
+          x: Math.round(n.x || 0),
+          y: Math.round(n.y || 0),
+          specs: n.specs || {},
+          notes: n.notes,
+        })),
+        links: (diagram.links || []).map((l: any) => ({
+          id: l.id,
+          from: l.from,
+          to: l.to,
+          label: l.label,
+          protocol: l.protocol,
+          style: l.style || "solid",
+          port: l.port,
+        })),
+      };
+
+      const historyBlock =
+        Array.isArray(recentHistory) && recentHistory.length > 0
+          ? `\nRecent conversation edits already applied:\n${recentHistory
+              .slice(-4)
+              .map((h: any, idx: number) => `${idx + 1}. User: "${h.instruction}" -> Applied: "${h.summary}"`)
+              .join("\n")}\n`
+          : "";
+
+      const systemInstruction = `You are a Principal Multi-Cloud Solutions Architect operating an interactive visual architecture canvas (AWS, Azure, GCP, OCI, MGC/Magalu Cloud, On-Premises).
+Your job is to MODIFY the user's EXISTING cloud architecture diagram according to their natural-language request, returning the COMPLETE updated diagram plus a concise changelog in Brazilian Portuguese.
+
+CRITICAL PRESERVATION & EDITING RULES:
+1. PRESERVE all existing containers, nodes, IDs, coordinates (x, y, width, height), specs, and links that are NOT impacted by the user's request. Only add, update, migrate, or remove what the user asked for (and adjust containers/links logically to keep the architecture coherent and well-connected).
+2. If the user asks to MIGRATE to another cloud (e.g., AWS -> MGC, AWS -> Azure, AWS -> GCP), convert providers, iconKey, resourceType, regions, container names/colors, and primaryProvider appropriately while maintaining logical connections and layout.
+3. If the user asks to ADD Disaster Recovery (DR) or Multi-Region, create a new "region" container positioned cleanly beside or below the existing region (with realistic region codes like "br-ne1" for MGC DR, "us-east-1" / "sa-east-1" / "eu-central-1" for AWS, "eastus" / "westeurope" for Azure, "southamerica-east1" / "us-central1" for GCP), add standby resources with explicit specs.region, and connect cross-region DR replication links with style: "dashed".
+4. Valid providers: "aws", "azure", "gcp", "oci", "magalu", "onprem", "generic". (Note: MGC / Magalu Cloud uses provider: "magalu" and display name "MGC").
+5. Valid iconKey values:
+   - AWS: "aws_ec2", "aws_eks", "aws_ecs", "aws_lambda", "aws_s3", "aws_rds", "aws_aurora", "aws_dynamodb", "aws_elasticache", "aws_alb", "aws_cloudfront", "aws_route53", "aws_waf", "aws_api_gateway", "aws_sqs", "aws_sns", "aws_vpc", "aws_nat_gateway", "aws_kms", "aws_cloudwatch", "aws_cognito", "aws_bedrock"
+   - Azure: "azure_vm", "azure_aks", "azure_functions", "azure_app_service", "azure_blob", "azure_sql", "azure_cosmos", "azure_redis", "azure_app_gateway", "azure_front_door", "azure_openai", "azure_key_vault", "azure_entra_id", "azure_monitor", "azure_synapse"
+   - GCP: "gcp_compute", "gcp_gke", "gcp_cloud_run", "gcp_cloud_functions", "gcp_gcs", "gcp_cloudsql", "gcp_firestore", "gcp_bigquery", "gcp_memorystore", "gcp_pubsub", "gcp_cloud_load_balancing", "gcp_cloud_cdn", "gcp_cloud_armor", "gcp_vpc", "gcp_vertex_ai", "gcp_cloud_dns"
+   - OCI: "oci_compute", "oci_oke", "oci_autonomous_db", "oci_object_storage", "oci_load_balancer", "oci_vcn", "oci_vault"
+   - MGC (provider "magalu"): "magalu_vm", "magalu_kubernetes", "magalu_container_registry", "magalu_block_storage", "magalu_object_storage", "magalu_vpc", "magalu_databases"
+   - Generic/AI: "generic_user", "generic_internet", "generic_firewall", "generic_load_balancer", "generic_server", "generic_database", "generic_cicd", "ai_openai", "ai_gemini", "ai_claude"
+6. Container & Layout rules:
+   - Supported container types: "region", "vpc", "subnet", "resource_group", "compartment", "cloud_group", "on_premise", "cluster", "asg".
+   - NEVER put CIDR addresses inside VPC or Subnet names — put them ONLY in the "cidrBlock" property.
+   - Ensure every link's "from" and "to" reference existing node IDs in the returned "nodes" array (remove dangling links if a node is deleted).
+   - Place newly added nodes at non-overlapping (x, y) coordinates (>= 160px horizontally or >= 150px vertically from existing nodes) and expand any parent container width/height to comfortably enclose new nodes.
+7. Write "summary" and each item in "changes" in clear, concise Brazilian Portuguese.`;
+
+      const userPrompt = `CURRENT ARCHITECTURE JSON:
+${JSON.stringify(compactDiagram)}
+${historyBlock}
+USER MODIFICATION REQUEST:
+${instruction.trim()}`;
+
+      const interaction = await ai.interactions.create({
+        model: "gemini-helium",
+        input: userPrompt,
+        system_instruction: systemInstruction,
+        store: false,
+        generation_config: { thinking_level: "medium" },
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: {
+            type: "object",
+            properties: {
+              summary: {
+                type: "string",
+                description: "Resumo claro em português das alterações feitas na arquitetura.",
+              },
+              changes: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    action: {
+                      type: "string",
+                      enum: ["added", "modified", "removed"],
+                    },
+                    target: { type: "string" },
+                    detail: { type: "string" },
+                  },
+                  required: ["action", "target", "detail"],
+                },
+              },
+              diagram: {
+                type: "object",
+                properties: {
+                  title: { type: "string" },
+                  description: { type: "string" },
+                  primaryProvider: { type: "string" },
+                  containers: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        id: { type: "string" },
+                        name: { type: "string" },
+                        provider: { type: "string" },
+                        type: { type: "string" },
+                        cidrBlock: { type: "string" },
+                        isPublicSubnet: { type: "boolean" },
+                        borderStyle: { type: "string" },
+                        color: { type: "string" },
+                        x: { type: "number" },
+                        y: { type: "number" },
+                        width: { type: "number" },
+                        height: { type: "number" },
+                      },
+                      required: ["id", "name", "provider", "type", "x", "y", "width", "height"],
+                    },
+                  },
+                  nodes: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        id: { type: "string" },
+                        name: { type: "string" },
+                        provider: { type: "string" },
+                        category: { type: "string" },
+                        iconKey: { type: "string" },
+                        resourceType: { type: "string" },
+                        containerId: { type: "string" },
+                        x: { type: "number" },
+                        y: { type: "number" },
+                        notes: { type: "string" },
+                        specs: {
+                          type: "object",
+                          properties: {
+                            instanceType: { type: "string" },
+                            count: { type: "number" },
+                            storageGb: { type: "number" },
+                            region: { type: "string" },
+                            isPublic: { type: "boolean" },
+                            engine: { type: "string" },
+                            cidrBlock: { type: "string" },
+                          },
+                        },
+                      },
+                      required: ["id", "name", "provider", "category", "iconKey", "x", "y"],
+                    },
+                  },
+                  links: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        id: { type: "string" },
+                        from: { type: "string" },
+                        to: { type: "string" },
+                        label: { type: "string" },
+                        protocol: { type: "string" },
+                        style: { type: "string" },
+                        port: { type: "string" },
+                      },
+                      required: ["id", "from", "to"],
+                    },
+                  },
+                },
+                required: ["title", "description", "primaryProvider", "containers", "nodes", "links"],
+              },
+            },
+            required: ["summary", "changes", "diagram"],
+          },
+        },
+      });
+
+      const parsed = JSON.parse(interaction.output_text || "{}");
+      if (!parsed || !parsed.diagram || !Array.isArray(parsed.diagram.nodes)) {
+        return res.status(502).json({
+          error: "A IA não retornou uma estrutura de diagrama válida. Tente reformular o pedido.",
+        });
+      }
+
+      res.json({
+        success: true,
+        summary: parsed.summary || "Arquitetura atualizada conforme solicitado.",
+        changes: Array.isArray(parsed.changes) ? parsed.changes : [],
+        diagram: parsed.diagram,
+      });
+    } catch (err: any) {
+      console.error("AI Modify Architecture Error:", err);
+      res.status(500).json({ error: err.message || "Erro ao modificar arquitetura com IA." });
     }
   });
 
@@ -255,35 +469,38 @@ Analyze the provided cloud architecture JSON. Provide a comprehensive audit repo
 
 Return JSON matching the schema.`;
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents: JSON.stringify(diagram),
-        config: {
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: Type.OBJECT,
+      const interaction = await ai.interactions.create({
+        model: "gemini-helium",
+        input: JSON.stringify(diagram),
+        system_instruction: systemInstruction,
+        store: false,
+        generation_config: { thinking_level: "medium" },
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: {
+            type: "object",
             properties: {
-              haScore: { type: Type.NUMBER },
-              securityScore: { type: Type.NUMBER },
-              costScore: { type: Type.NUMBER },
-              overallRating: { type: Type.STRING },
-              summary: { type: Type.STRING },
+              haScore: { type: "number" },
+              securityScore: { type: "number" },
+              costScore: { type: "number" },
+              overallRating: { type: "string" },
+              summary: { type: "string" },
               securityFindings: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
+                type: "array",
+                items: { type: "string" },
               },
               haRecommendations: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
+                type: "array",
+                items: { type: "string" },
               },
               costSavingsTips: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
+                type: "array",
+                items: { type: "string" },
               },
               suggestedAdditions: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
+                type: "array",
+                items: { type: "string" },
               },
             },
             required: [
@@ -300,7 +517,7 @@ Return JSON matching the schema.`;
         },
       });
 
-      const audit = JSON.parse(response.text || "{}");
+      const audit = JSON.parse(interaction.output_text || "{}");
       res.json({ success: true, audit });
     } catch (err: any) {
       console.error("AI Audit Error:", err);

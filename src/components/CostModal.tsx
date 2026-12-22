@@ -24,10 +24,12 @@ import {
   ShieldCheck,
   TrendingUp,
   Award,
-  AlertCircle
+  AlertCircle,
+  FileSpreadsheet
 } from 'lucide-react';
 import { DiagramState, DiagramNode, CloudProvider } from '../types';
 import { calculateTotalCost } from '../utils/costCalculator';
+import { exportCostReportToXlsx } from '../utils/spreadsheetExport';
 
 interface CostModalProps {
   diagram: DiagramState;
@@ -103,6 +105,10 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
   const filteredTotalMonthly = filteredItems.reduce((acc, it) => acc + it.monthlyCost, 0);
   const filteredTotalAnnual = filteredTotalMonthly * 12;
 
+  const handleExportXlsx = () => {
+    exportCostReportToXlsx(diagram, { currency, exchangeRate });
+  };
+
   const handleExportCsv = () => {
     const rate = currency === 'BRL' ? exchangeRate : 1;
     let csv = '';
@@ -114,7 +120,8 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
       costReport.items.forEach((item) => {
         const mCost = (item.monthlyCost * rate).toFixed(2);
         const aCost = (item.annualCost * rate).toFixed(2);
-        csv += `"${item.nodeId}","${item.nodeName}","${item.provider}","${item.category}","${item.serviceType}",${mCost},${aCost},"${item.details}"\n`;
+        const providerLabel = item.provider === 'magalu' ? 'MGC' : item.provider.toUpperCase();
+        csv += `"${item.nodeId}","${item.nodeName.replace(/"/g, '""')}","${providerLabel}","${item.category}","${item.serviceType}",${mCost},${aCost},"${item.details.replace(/"/g, '""')}"\n`;
       });
       const totM = (costReport.totalMonthly * rate).toFixed(2);
       const totA = (costReport.totalAnnual * rate).toFixed(2);
@@ -138,7 +145,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
       });
     }
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -402,13 +409,28 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
             )}
 
             <button
+              id="btn-export-cost-xlsx"
+              onClick={handleExportXlsx}
+              className={`flex items-center space-x-1.5 border px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm ${
+                isLight
+                  ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-800'
+                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-300'
+              }`}
+              title="Exportar planilha completa em Excel (.xlsx)"
+            >
+              <FileSpreadsheet className={`w-3.5 h-3.5 ${isLight ? 'text-emerald-600' : 'text-emerald-400'}`} />
+              <span>Excel (.xlsx)</span>
+            </button>
+
+            <button
+              id="btn-export-cost-csv"
               onClick={handleExportCsv}
               className={`flex items-center space-x-1.5 border px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all shadow-sm ${
                 isLight
                   ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
                   : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200'
               }`}
-              title="Exportar dados em CSV"
+              title="Exportar dados em CSV (.csv)"
             >
               <Download className={`w-3.5 h-3.5 ${isLight ? 'text-emerald-600' : 'text-emerald-400'}`} />
               <span>CSV</span>

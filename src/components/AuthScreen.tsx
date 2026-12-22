@@ -282,10 +282,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
             <div className="space-y-3">
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
-                {t.auth.appName}{' '}
                 <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-400 bg-clip-text text-transparent">
                   MultiCloud
-                </span>
+                </span>{' '}
+                {t.auth.appName.replace(/^MultiCloud\s+/i, '')}
               </h1>
               <p className={`text-xs sm:text-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
                 {t.auth.appDescription}

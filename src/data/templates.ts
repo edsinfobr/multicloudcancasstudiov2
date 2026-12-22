@@ -1,6 +1,7 @@
 import { DiagramState } from '../types';
 import { ENTERPRISE_TEMPLATES } from './enterpriseTemplates';
 import { MGC_TEMPLATES } from './mgcTemplates';
+import { GLOBAL_DR_TEMPLATES } from './globalDrTemplates';
 import { normalizeTemplateLayout } from '../utils/templateLayout';
 
 const RAW_STARTER_TEMPLATES: DiagramState[] = [
@@ -2627,7 +2628,12 @@ const RAW_STARTER_TEMPLATES: DiagramState[] = [
   // ==========================================
   // MGC (MAGALU CLOUD) TEMPLATES
   // ==========================================
-  ...MGC_TEMPLATES
+  ...MGC_TEMPLATES,
+
+  // ==========================================
+  // GLOBAL & DISASTER RECOVERY (DR) TEMPLATES
+  // ==========================================
+  ...GLOBAL_DR_TEMPLATES
 ];
 
 export const STARTER_TEMPLATES: DiagramState[] = RAW_STARTER_TEMPLATES.map(normalizeTemplateLayout);

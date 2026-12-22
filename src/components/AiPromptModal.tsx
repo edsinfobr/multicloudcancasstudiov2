@@ -1,9 +1,24 @@
 import React, { useState } from 'react';
-import { X, Sparkles, ShieldCheck, ArrowRight, CheckCircle2, AlertTriangle, Lightbulb, RefreshCw } from 'lucide-react';
+import {
+  X,
+  Sparkles,
+  ShieldCheck,
+  CheckCircle2,
+  AlertTriangle,
+  Lightbulb,
+  RefreshCw,
+  Wand2,
+  Plus,
+  Pencil,
+  Trash2,
+  Loader2
+} from 'lucide-react';
 import { DiagramState, SecurityAuditResult } from '../types';
+import { applyAiModifiedDiagram, AiChangeItem } from './AiModifyBar';
+import { normalizeTemplateLayout } from '../utils/templateLayout';
 
 interface AiPromptModalProps {
-  mode: 'generator' | 'audit';
+  mode: 'generator' | 'modify' | 'audit';
   diagram: DiagramState;
   setDiagram: React.Dispatch<React.SetStateAction<DiagramState>>;
   onClose: () => void;
@@ -20,9 +35,15 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
   theme
 }) => {
   const isLight = theme === 'light';
-  const [mode, setMode] = useState<'generator' | 'audit'>(initialMode);
+  const [mode, setMode] = useState<'generator' | 'modify' | 'audit'>(initialMode);
   const [prompt, setPrompt] = useState('');
+  const [modifyPrompt, setModifyPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isModifying, setIsModifying] = useState(false);
+  const [modifyResult, setModifyResult] = useState<{
+    summary: string;
+    changes: AiChangeItem[];
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Audit state
@@ -31,10 +52,18 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
 
   const samplePrompts = [
     'AWS 3-Tier Web App with ALB, EC2 in Auto Scaling Group, RDS PostgreSQL Multi-AZ, Redis, and CloudFront',
+    'MGC (Magalu Cloud) Microservices na região br-se1 com MKS Kubernetes, DBaaS PostgreSQL, Object Storage e DR em br-ne1',
     'GCP Serverless Microservices with Cloud Run, Cloud SQL, Vertex AI endpoint, and BigQuery Data Warehouse',
     'Azure Multi-Region Kubernetes (AKS) cluster with Application Gateway, Cosmos DB, and Azure OpenAI',
-    'OCI Enterprise Workload with OKE Cluster, Autonomous Database, Object Storage, and Vault Secrets',
     'Hybrid Multi-Cloud Setup with AWS EC2 compute, Azure OpenAI GPT-4, and GCP BigQuery analytics'
+  ];
+
+  const modifyPresets = [
+    'Adicione um WAF e CDN na frente do Load Balancer para proteção de borda',
+    'Adicione uma camada de cache Redis entre a aplicação e o banco de dados',
+    'Adicione uma região secundária de DR Standby com replicação assíncrona do banco e storage',
+    'Migre toda esta arquitetura para MGC (Magalu Cloud) na região br-se1 mantendo VPC e subnets',
+    'Adicione mensageria assíncrona (fila/broker) e camada de monitoramento/observabilidade'
   ];
 
   const handleGenerateArchitecture = async (customPrompt?: string) => {
@@ -59,16 +88,18 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
       const generated = data.diagram;
       onRecordHistory();
 
-      setDiagram((prev) => ({
-        ...prev,
-        title: generated.title || prev.title,
-        description: generated.description || prev.description,
-        primaryProvider: generated.provider || prev.primaryProvider,
-        containers: generated.containers && generated.containers.length > 0 ? generated.containers : prev.containers,
-        nodes: generated.nodes || [],
-        links: generated.links || [],
-        updatedAt: new Date().toISOString()
-      }));
+      setDiagram((prev) =>
+        normalizeTemplateLayout({
+          ...prev,
+          title: generated.title || prev.title,
+          description: generated.description || prev.description,
+          primaryProvider: generated.provider || prev.primaryProvider,
+          containers: generated.containers && generated.containers.length > 0 ? generated.containers : prev.containers,
+          nodes: generated.nodes || [],
+          links: generated.links || [],
+          updatedAt: new Date().toISOString()
+        })
+      );
 
       onClose();
     } catch (err: any) {
@@ -76,6 +107,43 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
       setError(err.message || 'Error generating architecture diagram.');
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleModifyArchitecture = async (customInstruction?: string) => {
+    const activeInstruction = (customInstruction || modifyPrompt).trim();
+    if (!activeInstruction) return;
+
+    setIsModifying(true);
+    setError(null);
+
+    try {
+      const response = await fetch('/api/ai/modify-architecture', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          diagram,
+          instruction: activeInstruction
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.diagram) {
+        throw new Error(data.error || 'Não foi possível aplicar as mudanças na arquitetura.');
+      }
+
+      onRecordHistory();
+      setDiagram((prev) => applyAiModifiedDiagram(prev, data.diagram));
+      setModifyResult({
+        summary: data.summary || 'Arquitetura alterada com sucesso.',
+        changes: Array.isArray(data.changes) ? data.changes : []
+      });
+      setModifyPrompt('');
+    } catch (err: any) {
+      console.error('AI Modify Error:', err);
+      setError(err.message || 'Erro ao alterar a arquitetura com IA.');
+    } finally {
+      setIsModifying(false);
     }
   };
 
@@ -111,14 +179,34 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
         isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-[#12141A] border-white/10 text-slate-200'
       }`}>
         {/* Header with Mode Switcher */}
-        <div className={`px-6 py-4 border-b flex items-center justify-between ${
+        <div className={`px-6 py-4 border-b flex items-center justify-between gap-2 ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-black/20'
         }`}>
-          <div className={`flex items-center space-x-2 p-1 rounded-lg border ${
+          <div className={`flex items-center space-x-1.5 p-1 rounded-lg border flex-wrap ${
             isLight ? 'bg-slate-200/80 border-slate-300' : 'bg-black/40 border-white/5'
           }`}>
             <button
-              onClick={() => setMode('generator')}
+              onClick={() => {
+                setError(null);
+                setMode('modify');
+              }}
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center space-x-1.5 ${
+                mode === 'modify'
+                  ? 'bg-gradient-to-r from-[#023E8A] to-[#0096C7] text-white shadow'
+                  : isLight
+                  ? 'text-slate-700 hover:text-slate-950 font-semibold'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Wand2 className="w-3.5 h-3.5 text-[#ADE8F4]" />
+              <span>Alterar Arquitetura</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setError(null);
+                setMode('generator');
+              }}
               className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all flex items-center space-x-1.5 ${
                 mode === 'generator'
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow'
@@ -127,12 +215,13 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>Prompt Generator</span>
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <span>Gerar do Zero</span>
             </button>
 
             <button
               onClick={() => {
+                setError(null);
                 setMode('audit');
                 if (!auditResult) handleRunAudit();
               }}
@@ -144,8 +233,8 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <ShieldCheck className="w-4 h-4 text-emerald-300" />
-              <span>Security & HA Audit</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+              <span>Auditoria & HA</span>
             </button>
           </div>
 
@@ -170,20 +259,147 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
             </div>
           )}
 
-          {/* MODE 1: PROMPT GENERATOR */}
+          {/* MODE 1: MODIFY EXISTING ARCHITECTURE VIA NATURAL LANGUAGE */}
+          {mode === 'modify' && (
+            <>
+              <div className={`text-xs flex items-center justify-between gap-2 pb-2 border-b ${
+                isLight ? 'border-slate-200 text-slate-600' : 'border-white/10 text-slate-400'
+              }`}>
+                <span>
+                  Editando: <strong className={isLight ? 'text-slate-900' : 'text-slate-100'}>{diagram.title}</strong>
+                </span>
+                <span className="font-mono tabular-nums">
+                  {diagram.nodes.length} recursos · {diagram.containers.length} containers · {diagram.links.length} conexões
+                </span>
+              </div>
+
+              {modifyResult && (
+                <div className={`p-4 rounded-xl border space-y-2 ${
+                  isLight ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-emerald-950/30 border-emerald-500/30 text-emerald-100'
+                }`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <p className="text-xs font-semibold leading-relaxed">{modifyResult.summary}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+                    >
+                      Ver no Canvas
+                    </button>
+                  </div>
+
+                  {modifyResult.changes.length > 0 && (
+                    <ul className="space-y-1 pl-6 text-xs">
+                      {modifyResult.changes.map((ch, i) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          {ch.action === 'added' ? (
+                            <span className="inline-flex items-center gap-0.5 font-mono text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                              <Plus className="w-3 h-3" /> ADD
+                            </span>
+                          ) : ch.action === 'removed' ? (
+                            <span className="inline-flex items-center gap-0.5 font-mono text-[10px] font-bold text-rose-600 dark:text-rose-400 mt-0.5">
+                              <Trash2 className="w-3 h-3" /> REM
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-0.5 font-mono text-[10px] font-bold text-sky-600 dark:text-sky-400 mt-0.5">
+                              <Pencil className="w-3 h-3" /> MOD
+                            </span>
+                          )}
+                          <span>
+                            <strong>{ch.target}:</strong> {ch.detail}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+
+              <div>
+                <label className={`block text-xs font-bold uppercase tracking-wider mb-2 ${
+                  isLight ? 'text-slate-900' : 'text-slate-300'
+                }`}>
+                  Descreva em linguagem natural o que deseja alterar na arquitetura atual
+                </label>
+                <textarea
+                  rows={4}
+                  value={modifyPrompt}
+                  onChange={(e) => setModifyPrompt(e.target.value)}
+                  placeholder="Ex.: Adicione um WAF e CloudFront na frente do ALB, coloque um Redis entre o backend e o RDS, ou crie uma região de DR Standby na MGC Nordeste (br-ne1)..."
+                  className={`w-full border focus:border-[#0096C7] rounded-xl p-3.5 text-xs outline-none leading-relaxed ${
+                    isLight
+                      ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white'
+                      : 'bg-black/40 border-white/10 text-slate-100 placeholder-slate-500'
+                  }`}
+                />
+              </div>
+
+              <div>
+                <span className={`block text-[10px] font-bold uppercase tracking-wider mb-2 ${
+                  isLight ? 'text-slate-700' : 'text-slate-400'
+                }`}>
+                  Exemplos de mudanças rápidas:
+                </span>
+                <div className="space-y-2">
+                  {modifyPresets.map((preset, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setModifyPrompt(preset)}
+                      className={`w-full text-left p-2.5 rounded-xl border text-xs transition-all flex items-center justify-between group ${
+                        isLight
+                          ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800'
+                          : 'bg-black/20 hover:bg-white/5 border-white/10 text-slate-300'
+                      }`}
+                    >
+                      <span className="truncate pr-2 font-medium">{preset}</span>
+                      <Wand2 className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                        isLight ? 'text-[#0077B6]' : 'text-[#48CAE4]'
+                      }`} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <button
+                  onClick={() => handleModifyArchitecture()}
+                  disabled={isModifying || !modifyPrompt.trim()}
+                  className="w-full bg-gradient-to-r from-[#023E8A] via-[#0077B6] to-[#0096C7] hover:from-[#0077B6] hover:to-[#48CAE4] text-white font-bold py-3 rounded-xl text-xs shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
+                >
+                  {isModifying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Alterando Arquitetura com IA...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="w-4 h-4 text-[#ADE8F4]" />
+                      <span>Aplicar Alterações na Arquitetura</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* MODE 2: PROMPT GENERATOR (FROM SCRATCH) */}
           {mode === 'generator' && (
             <>
               <div>
                 <label className={`block text-xs font-bold uppercase tracking-wider mb-2 ${
                   isLight ? 'text-slate-900' : 'text-slate-300'
                 }`}>
-                  Describe the Cloud Architecture you want to build
+                  Descreva a nova arquitetura de nuvem que deseja criar do zero
                 </label>
                 <textarea
                   rows={4}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="e.g., Create a fault-tolerant AWS web application with ALB, EC2 auto-scaling group, RDS Multi-AZ, S3 bucket for static assets, and CloudFront CDN..."
+                  placeholder="Ex.: Crie uma aplicação web tolerante a falhas na AWS com ALB, Auto Scaling EC2, RDS Multi-AZ, S3 e CloudFront..."
                   className={`w-full border focus:border-blue-500 rounded-xl p-3.5 text-xs outline-none leading-relaxed ${
                     isLight
                       ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white'
@@ -197,7 +413,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                 <span className={`block text-[10px] font-bold uppercase tracking-wider mb-2 ${
                   isLight ? 'text-slate-700' : 'text-slate-400'
                 }`}>
-                  Or choose a quick architectural preset:
+                  Ou escolha um modelo de prompt:
                 </span>
                 <div className="space-y-2">
                   {samplePrompts.map((sPrompt, i) => (
@@ -226,64 +442,80 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                   disabled={isGenerating || !prompt.trim()}
                   className="w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-3 rounded-xl text-xs shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300 animate-spin" />
-                  <span>{isGenerating ? 'Designing Architecture Diagram with Gemini...' : 'Generate Diagram'}</span>
+                  {isGenerating ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="w-4 h-4 text-amber-300" />
+                  )}
+                  <span>{isGenerating ? 'Desenhando Arquitetura com IA...' : 'Gerar Novo Diagrama'}</span>
                 </button>
               </div>
             </>
           )}
 
-          {/* MODE 2: ARCHITECTURE SECURITY & HA AUDIT */}
+          {/* MODE 3: ARCHITECTURE SECURITY & HA AUDIT */}
           {mode === 'audit' && (
             <>
               {isAuditing ? (
                 <div className="py-16 text-center space-y-3">
                   <RefreshCw className="w-8 h-8 text-blue-400 animate-spin mx-auto" />
-                  <p className="text-xs font-semibold text-slate-300">
-                    Running Senior Cloud Architect Security & Availability Review...
+                  <p className="text-xs font-semibold text-slate-400">
+                    Executando auditoria de Segurança, Alta Disponibilidade e FinOps...
                   </p>
                 </div>
               ) : auditResult ? (
                 <div className="space-y-5">
                   {/* Rating Scores */}
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="bg-white/5 p-4 rounded-xl border border-white/10 text-center">
+                    <div className={`p-4 rounded-xl border text-center ${
+                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
+                    }`}>
                       <span className="text-[10px] font-bold uppercase text-slate-400 block">HA Score</span>
-                      <span className="text-2xl font-black text-emerald-400 mt-1 block">
+                      <span className="text-2xl font-black text-emerald-500 mt-1 block font-mono tabular-nums">
                         {auditResult.haScore} / 10
                       </span>
                     </div>
 
-                    <div className="bg-white/5 p-4 rounded-xl border border-white/10 text-center">
+                    <div className={`p-4 rounded-xl border text-center ${
+                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
+                    }`}>
                       <span className="text-[10px] font-bold uppercase text-slate-400 block">Security Score</span>
-                      <span className="text-2xl font-black text-blue-400 mt-1 block">
+                      <span className="text-2xl font-black text-blue-500 mt-1 block font-mono tabular-nums">
                         {auditResult.securityScore} / 10
                       </span>
                     </div>
 
-                    <div className="bg-white/5 p-4 rounded-xl border border-white/10 text-center">
+                    <div className={`p-4 rounded-xl border text-center ${
+                      isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
+                    }`}>
                       <span className="text-[10px] font-bold uppercase text-slate-400 block">Cost Efficiency</span>
-                      <span className="text-2xl font-black text-amber-400 mt-1 block">
+                      <span className="text-2xl font-black text-amber-500 mt-1 block font-mono tabular-nums">
                         {auditResult.costScore} / 10
                       </span>
                     </div>
                   </div>
 
                   {/* Summary */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/10">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Audit Executive Summary
+                  <div className={`p-4 rounded-xl border ${
+                    isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
+                  }`}>
+                    <h4 className="text-xs font-bold uppercase tracking-wider mb-1">
+                      Resumo Executivo da Auditoria
                     </h4>
-                    <p className="text-xs text-slate-300 leading-relaxed">{auditResult.summary}</p>
+                    <p className={`text-xs leading-relaxed ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                      {auditResult.summary}
+                    </p>
                   </div>
 
                   {/* Security Findings */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-2">
-                    <div className="flex items-center space-x-2 text-amber-400 font-bold text-xs">
+                  <div className={`p-4 rounded-xl border space-y-2 ${
+                    isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
+                  }`}>
+                    <div className="flex items-center space-x-2 text-amber-500 font-bold text-xs">
                       <AlertTriangle className="w-4 h-4" />
-                      <span>Security & Compliance Recommendations</span>
+                      <span>Recomendações de Segurança & Compliance</span>
                     </div>
-                    <ul className="space-y-1.5 pl-5 list-disc text-xs text-slate-300">
+                    <ul className={`space-y-1.5 pl-5 list-disc text-xs ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {auditResult.securityFindings.map((finding, idx) => (
                         <li key={idx}>{finding}</li>
                       ))}
@@ -291,12 +523,14 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                   </div>
 
                   {/* High Availability Recommendations */}
-                  <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-2">
-                    <div className="flex items-center space-x-2 text-emerald-400 font-bold text-xs">
+                  <div className={`p-4 rounded-xl border space-y-2 ${
+                    isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
+                  }`}>
+                    <div className="flex items-center space-x-2 text-emerald-500 font-bold text-xs">
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>High Availability & Fault Tolerance Improvements</span>
+                      <span>Alta Disponibilidade & Tolerância a Falhas</span>
                     </div>
-                    <ul className="space-y-1.5 pl-5 list-disc text-xs text-slate-300">
+                    <ul className={`space-y-1.5 pl-5 list-disc text-xs ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {auditResult.haRecommendations.map((item, idx) => (
                         <li key={idx}>{item}</li>
                       ))}
