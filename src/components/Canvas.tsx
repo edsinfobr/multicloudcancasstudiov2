@@ -2641,14 +2641,18 @@ export const Canvas: React.FC<CanvasProps> = ({
               {/* Container Label Header with Cloud Icon and Title at Top-Left */}
               {(() => {
                 const normName = (c.name || '').trim().toLowerCase();
-                const matchedProvider = ['aws', 'azure', 'gcp', 'oci', 'magalu'].includes(normName)
+                const matchedProvider = ['aws', 'azure', 'gcp', 'oci', 'magalu', 'huawei', 'alibaba'].includes(normName)
                   ? (normName as CloudProvider)
                   : ['magalu cloud', 'mgc'].includes(normName)
                   ? ('magalu' as CloudProvider)
+                  : ['huawei cloud', 'huaweicloud'].includes(normName)
+                  ? ('huawei' as CloudProvider)
+                  : ['alibaba cloud', 'alicloud', 'aliyun'].includes(normName)
+                  ? ('alibaba' as CloudProvider)
                   : c.provider;
                 const cloudMeta = getCloudProviderMeta(matchedProvider) || getCloudProviderMeta(c.name);
                 const cloudSvg = cloudMeta?.svg || getCloudLogoSvg(c.provider);
-                const isCloudGroup = c.type === 'cloud_group' || ['aws', 'azure', 'gcp', 'oci', 'magalu', 'magalu cloud', 'mgc'].includes(normName);
+                const isCloudGroup = c.type === 'cloud_group' || ['aws', 'azure', 'gcp', 'oci', 'magalu', 'magalu cloud', 'mgc', 'huawei', 'huawei cloud', 'huaweicloud', 'alibaba', 'alibaba cloud', 'alicloud', 'aliyun'].includes(normName);
                 const cleanNetworkName = (rawName: string): string => {
                   if (c.type !== 'vpc' && c.type !== 'subnet' && !c.cidrBlock) return rawName;
                   return rawName
@@ -2658,7 +2662,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                     .trim() || rawName;
                 };
                 const displayName = isCloudGroup
-                  ? (matchedProvider === 'aws' ? 'AWS' : matchedProvider === 'azure' ? 'Azure' : matchedProvider === 'gcp' ? 'GCP' : matchedProvider === 'oci' ? 'OCI' : matchedProvider === 'magalu' ? 'MGC' : (cloudMeta?.name || c.name))
+                  ? (matchedProvider === 'aws' ? 'AWS' : matchedProvider === 'azure' ? 'Azure' : matchedProvider === 'gcp' ? 'GCP' : matchedProvider === 'oci' ? 'OCI' : matchedProvider === 'magalu' ? 'MGC' : matchedProvider === 'huawei' ? 'Huawei Cloud' : matchedProvider === 'alibaba' ? 'Alibaba Cloud' : (cloudMeta?.name || c.name))
                   : cleanNetworkName(c.name);
 
                 return (
@@ -2942,7 +2946,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                   color: iconDef?.brandColor || (isLight ? '#1D4ED8' : '#60A5FA')
                 }}
               >
-                {node.provider === 'magalu' ? 'MGC' : node.provider}
+                {node.provider === 'magalu' ? 'MGC' : node.provider === 'huawei' ? 'Huawei' : node.provider === 'alibaba' ? 'Alibaba' : node.provider}
               </span>
 
               {/* Icon SVG */}

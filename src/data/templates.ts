@@ -2,6 +2,7 @@ import { DiagramState } from '../types';
 import { ENTERPRISE_TEMPLATES } from './enterpriseTemplates';
 import { MGC_TEMPLATES } from './mgcTemplates';
 import { GLOBAL_DR_TEMPLATES } from './globalDrTemplates';
+import { HUAWEI_ALIBABA_TEMPLATES } from './huaweiAlibabaTemplates';
 import { normalizeTemplateLayout } from '../utils/templateLayout';
 
 const RAW_STARTER_TEMPLATES: DiagramState[] = [
@@ -2633,7 +2634,12 @@ const RAW_STARTER_TEMPLATES: DiagramState[] = [
   // ==========================================
   // GLOBAL & DISASTER RECOVERY (DR) TEMPLATES
   // ==========================================
-  ...GLOBAL_DR_TEMPLATES
+  ...GLOBAL_DR_TEMPLATES,
+
+  // ==========================================
+  // HUAWEI CLOUD & ALIBABA CLOUD TEMPLATES
+  // ==========================================
+  ...HUAWEI_ALIBABA_TEMPLATES
 ];
 
 export const STARTER_TEMPLATES: DiagramState[] = RAW_STARTER_TEMPLATES.map(normalizeTemplateLayout);

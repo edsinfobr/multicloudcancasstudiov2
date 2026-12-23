@@ -82,6 +82,10 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
         return { label: 'OCI', bg: isLight ? 'bg-red-100 text-red-900 border-red-300' : 'bg-red-500/20 text-red-300 border-red-500/30', border: 'border-red-500' };
       case 'magalu':
         return { label: 'MGC', bg: isLight ? 'bg-sky-100 text-sky-900 border-sky-300' : 'bg-[#0086FF]/20 text-sky-300 border-[#0086FF]/40', border: 'border-[#0086FF]' };
+      case 'huawei':
+        return { label: 'Huawei', bg: isLight ? 'bg-rose-100 text-rose-900 border-rose-300' : 'bg-[#CF0A2C]/20 text-rose-300 border-[#CF0A2C]/40', border: 'border-[#CF0A2C]' };
+      case 'alibaba':
+        return { label: 'Alibaba', bg: isLight ? 'bg-orange-100 text-orange-900 border-orange-300' : 'bg-[#FF6A00]/20 text-orange-300 border-[#FF6A00]/40', border: 'border-[#FF6A00]' };
       default:
         return { label: 'Genérico', bg: isLight ? 'bg-slate-100 text-slate-800 border-slate-300' : 'bg-slate-800 text-slate-300 border-slate-700', border: 'border-slate-500' };
     }
@@ -120,7 +124,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
       costReport.items.forEach((item) => {
         const mCost = (item.monthlyCost * rate).toFixed(2);
         const aCost = (item.annualCost * rate).toFixed(2);
-        const providerLabel = item.provider === 'magalu' ? 'MGC' : item.provider.toUpperCase();
+        const providerLabel = item.provider === 'magalu' ? 'MGC' : item.provider === 'huawei' ? 'HUAWEI CLOUD' : item.provider === 'alibaba' ? 'ALIBABA CLOUD' : item.provider.toUpperCase();
         csv += `"${item.nodeId}","${item.nodeName.replace(/"/g, '""')}","${providerLabel}","${item.category}","${item.serviceType}",${mCost},${aCost},"${item.details.replace(/"/g, '""')}"\n`;
       });
       const totM = (costReport.totalMonthly * rate).toFixed(2);
@@ -774,6 +778,8 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       <option value="gcp">GCP</option>
                       <option value="oci">OCI</option>
                       <option value="magalu">MGC</option>
+                      <option value="huawei">Huawei Cloud</option>
+                      <option value="alibaba">Alibaba Cloud</option>
                       <option value="generic">Genérico</option>
                     </select>
 
@@ -830,7 +836,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                             </td>
                             <td className="p-3">
                               <span className={`px-2 py-0.5 rounded text-[10px] font-bold border uppercase ${badge.bg}`}>
-                                {item.provider === 'magalu' ? 'MGC' : item.provider}
+                                {item.provider === 'magalu' ? 'MGC' : item.provider === 'huawei' ? 'Huawei' : item.provider === 'alibaba' ? 'Alibaba' : item.provider}
                               </span>
                             </td>
                             <td className="p-3 uppercase text-[10px] font-semibold">

@@ -39,7 +39,30 @@ const BASE_PRICING: Record<string, number> = {
   'cloud-k8s.gp1.medium': 0.068,
   'DP2-4-40': 0.095,
   'magalu_s3_gb': 0.015,
-  'magalu_block_gb': 0.075
+  'magalu_block_gb': 0.075,
+
+  // Huawei Cloud (USD)
+  's7n.large.2': 0.064,
+  's7n.xlarge.2': 0.128,
+  'c7.xlarge.2': 0.152,
+  'cce.s2.small': 0.095,
+  'rds.pg.n1.large.2.ha': 0.24,
+  'gaussdb.mysql.4xlarge.x86.4': 0.56,
+  'redis.ha.xu1.large.r2.4': 0.14,
+  'dwsx2.xlarge.m7n': 0.42,
+  'huawei_s3_gb': 0.020,
+  'huawei_evs_gb': 0.085,
+
+  // Alibaba Cloud (USD)
+  'ecs.g7.large': 0.072,
+  'ecs.g7.xlarge': 0.144,
+  'ecs.c7.xlarge': 0.138,
+  'ack.pro.small': 0.105,
+  'pg.n2.2c.2m': 0.19,
+  'polar.mysql.x4.large': 0.46,
+  'redis.master.large.default': 0.13,
+  'alibaba_s3_gb': 0.019,
+  'alibaba_nas_gb': 0.095
 };
 
 export const calculateNodeCost = (node: DiagramNode): CostItem => {
@@ -143,6 +166,42 @@ export const calculateNodeCost = (node: DiagramNode): CostItem => {
     const pricePerGb = 0.05;
     monthlyCost = (storageGb || 100) * pricePerGb * count;
     details = `MGC Container Registry (${storageGb || 100} GB Imagens OCI @ $${pricePerGb}/GB)`;
+  } else if (node.iconKey === 'huawei_vpc') {
+    monthlyCost = 0;
+    unitCostHr = 0;
+    details = `Huawei Cloud VPC (Rede Virtual Privada — sem custo base de VPC)`;
+  } else if (node.iconKey === 'huawei_obs') {
+    const pricePerGb = BASE_PRICING['huawei_s3_gb'] || 0.020;
+    monthlyCost = (storageGb || 500) * pricePerGb + transferGb * 0.06;
+    details = `Huawei OBS (${storageGb || 500} GB @ $${pricePerGb}/GB + ${transferGb} GB Tráfego)`;
+  } else if (node.iconKey === 'huawei_evs') {
+    const pricePerGb = BASE_PRICING['huawei_evs_gb'] || 0.085;
+    monthlyCost = (storageGb || 200) * pricePerGb * count;
+    details = `${count}x Huawei EVS SSD (${storageGb || 200} GB @ $${pricePerGb}/GB)`;
+  } else if (node.iconKey === 'huawei_functiongraph') {
+    monthlyCost = 12 * count;
+    details = `${count}x Huawei FunctionGraph Serverless (~1M invocações/mês)`;
+  } else if (node.iconKey === 'huawei_modelarts') {
+    monthlyCost = 220 * count;
+    details = `${count}x Huawei ModelArts GPU/Ascend AI Inference Allocation`;
+  } else if (node.iconKey === 'alibaba_vpc') {
+    monthlyCost = 0;
+    unitCostHr = 0;
+    details = `Alibaba Cloud VPC (Rede Virtual Privada — sem custo base de VPC)`;
+  } else if (node.iconKey === 'alibaba_oss') {
+    const pricePerGb = BASE_PRICING['alibaba_s3_gb'] || 0.019;
+    monthlyCost = (storageGb || 500) * pricePerGb + transferGb * 0.06;
+    details = `Alibaba OSS (${storageGb || 500} GB @ $${pricePerGb}/GB + ${transferGb} GB Tráfego)`;
+  } else if (node.iconKey === 'alibaba_nas') {
+    const pricePerGb = BASE_PRICING['alibaba_nas_gb'] || 0.095;
+    monthlyCost = (storageGb || 500) * pricePerGb * count;
+    details = `${count}x Alibaba NAS (${storageGb || 500} GB @ $${pricePerGb}/GB)`;
+  } else if (node.iconKey === 'alibaba_fc') {
+    monthlyCost = 12 * count;
+    details = `${count}x Alibaba Function Compute Serverless (~1M invocações/mês)`;
+  } else if (node.iconKey === 'alibaba_pai') {
+    monthlyCost = 240 * count;
+    details = `${count}x Alibaba Cloud PAI & Qwen GPU Serving Allocation`;
   } else if (node.iconKey === 'generic_user' || node.resourceType === 'generic_user' || node.name === 'Clients & Frontend' || node.iconKey === 'generic_internet') {
     monthlyCost = 0;
     unitCostHr = 0;

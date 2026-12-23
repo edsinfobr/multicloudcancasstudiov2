@@ -13,6 +13,8 @@ const formatProviderLabel = (provider?: string): string => {
   if (!provider) return 'GENERIC';
   const norm = provider.toLowerCase();
   if (norm === 'magalu') return 'MGC';
+  if (norm === 'huawei') return 'HUAWEI CLOUD';
+  if (norm === 'alibaba') return 'ALIBABA CLOUD';
   if (norm === 'onprem') return 'ON-PREMISE';
   return provider.toUpperCase();
 };

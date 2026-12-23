@@ -1,6 +1,6 @@
 # ☁️ MultiCloud Canvas Studio
 
-Uma plataforma web interativa para modelagem, documentação, estimativa de custos, geração de código **Terraform (IaC)** e **deploy/controle de infraestrutura real em nuvem** (**AWS, Azure, GCP, OCI, Magalu Cloud (MGC), On-Premises, IA e Frameworks Corporativos**).
+Uma plataforma web interativa para modelagem, documentação, estimativa de custos, geração de código **Terraform (IaC)** e **deploy/controle de infraestrutura real em nuvem** (**AWS, Azure, GCP, OCI, Magalu Cloud (MGC), Huawei Cloud, Alibaba Cloud, On-Premises, IA e Frameworks Corporativos**).
 
 🌐 **Acesse online:** [https://multicloudcanvas.com](https://multicloudcanvas.com)
 
@@ -10,6 +10,8 @@ Uma plataforma web interativa para modelagem, documentação, estimativa de cust
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.x-38bdf8.svg)
 ![Terraform](https://img.shields.io/badge/IaC-Terraform%20CLI-7B42BC.svg)
 ![MGC](https://img.shields.io/badge/Cloud-Magalu%20Cloud%20(MGC)-0086FF.svg)
+![Huawei Cloud](https://img.shields.io/badge/Cloud-Huawei%20Cloud-CF0A2C.svg)
+![Alibaba Cloud](https://img.shields.io/badge/Cloud-Alibaba%20Cloud-FF6A00.svg)
 ![Gemini AI](https://img.shields.io/badge/AI-Google%20Gemini-4285f4.svg)
 ![Firebase](https://img.shields.io/badge/Cloud-Firebase%20%26%20Firestore-FFCA28.svg)
 
@@ -28,17 +30,20 @@ A ferramenta também conta com **Assistente de IA integrado (Google Gemini)**, g
 | Categoria | Recurso | Descrição e Capacidades |
 | :--- | :--- | :--- |
 | 🎨 **Canvas & Modelagem** | **Editor Visual Drag & Drop** | Canvas interativo com zoom, pan, minimapa, grade magnética (*snap-to-grid*), *Auto-Layout*, Undo/Redo, painéis retráteis e carimbo técnico de projeto (*Metadata Stamp*). |
-| 🧩 **Catálogo Multi-Cloud** | **AWS, Azure, GCP, OCI & MGC** | Biblioteca extensa de serviços de Compute, Containers, Storage, Bancos de Dados, Redes, Segurança, Analytics e DevOps para os grandes provedores globais e a **Magalu Cloud (MGC)**. |
+| 🧩 **Catálogo Multi-Cloud** | **7 Clouds Globais & Brasil** | Biblioteca extensa de serviços de Compute, Containers, Storage, Bancos de Dados, Redes, Segurança, Analytics e IA para **AWS, Azure, GCP, OCI, Magalu Cloud (MGC), Huawei Cloud e Alibaba Cloud**. |
 | 🇧🇷 **Magalu Cloud (MGC)** | **Serviços, Templates & Terraform** | Suporte nativo à nuvem brasileira (**Virtual Machines**, **Kubernetes MKS**, **Container Registry**, **Block Storage**, **Object Storage**, **VPC** e **Databases DBaaS**), 4 templates prontos, regiões `br-se1`/`br-ne1` e geração de código **Terraform (`magalucloud/mgc`)**. |
+| 🔴 **Huawei Cloud** | **14 Serviços, LATAM DR & Terraform** | Catálogo dedicado (**ECS**, **CCE**, **FunctionGraph**, **OBS**, **EVS**, **RDS**, **GaussDB**, **DCS Redis**, **VPC**, **ELB**, **WAF**, **CDN**, **ModelArts** e **GaussDB DWS**), regiões LATAM/globais (`sa-brazil-1`, `la-south-2`, `ap-southeast-3`, `eu-west-101`), templates prontos e **Terraform (`huaweicloud/huaweicloud`)**. |
+| 🟠 **Alibaba Cloud** | **14 Serviços, Global GDN & Terraform** | Catálogo completo (**ECS**, **ACK**, **Function Compute**, **OSS**, **NAS**, **ApsaraDB RDS**, **PolarDB**, **Tair/Redis**, **VPC/VSwitch**, **ALB/SLB**, **WAF**, **CDN**, **PAI/Qwen** e **MaxCompute**), regiões globais (`ap-southeast-1`, `eu-central-1`, `us-east-1`, `cn-hangzhou`), templates prontos e **Terraform (`aliyun/alicloud`)**. |
 | 🏢 **On-Premises & Híbrido** | **Datacenter & Virtualização** | Ícones dedicados para **VMware (vSphere/vCenter)**, **Nutanix AHV**, **Hyper-V**, servidores Web, Aplicação, Banco de Dados, Firewalls e redes locais. |
 | 📐 **Enterprise Architecture** | **C4 Model, ArchiMate & TOGAF** | Suporte nativo a fronteiras, elementos e templates corporativos para modelagem **C4 (Context/Container/Component)**, **ArchiMate 3.2** e **TOGAF ADM**. |
+| 🌍 **Mapa Global & DR** | **Topologia Geográfica & Failover** | Visualização em mapa-múndi interativo das regiões de **todas as 7 nuvens**, latência estimada (RTT), simulação de failover/DR (RTO/RPO) e cobertura global por provedor. |
 | 🔗 **Conexões Inteligentes** | **Protocolos & Animação de Fluxo** | Inferência automática de protocolos (HTTPS, gRPC, SQL, Redis, Kafka, AMQP, Peering), múltiplos roteamentos, detector de nós órfãos e animação de fluxo nas setas. |
 | 🚀 **Cloud Deploy (Live)** | **Conexão Real AWS / GCP / Azure / OCI** | Autenticação real via API oficial (credenciais mantidas apenas em RAM no servidor), descoberta e importação de recursos existentes e controle direto **Start / Stop / Reboot**. |
 | ⚙️ **Motor Terraform CLI** | **Execução Real de IaC** | Execução assíncrona de `init`, `validate`, `plan` (com resumo visual de mudanças), `apply`, `refresh`, `destroy` e ações por recurso com status ao vivo nos nós do canvas. |
-| 🏗️ **Gerador Terraform** | **Exportação `.tf` & `.tfvars`** | Geração automática de `main.tf`, `variables.tf`, `terraform.tfvars` e `outputs.tf` para **AWS, Azure, GCP, OCI e MGC (`magalucloud/mgc`)** sincronizados com o diagrama. |
-| 🤖 **IA com Google Gemini** | **Geração & Auditoria por Prompt** | Criação de arquiteturas completas a partir de texto em linguagem natural e auditoria automática com notas para Alta Disponibilidade (HA), Segurança e Custos. |
+| 🏗️ **Gerador Terraform** | **Exportação `.tf` & `.tfvars`** | Geração automática de `providers.tf`, `main.tf`, `variables.tf`, `terraform.tfvars` e `outputs.tf` para **AWS, Azure, GCP, OCI, MGC, Huawei Cloud (`huaweicloud`) e Alibaba Cloud (`alicloud`)**. |
+| 🤖 **IA com Google Gemini** | **Criação, Edição & Auditoria** | Criação e **alteração incremental da arquitetura por linguagem natural**, migração entre provedores e auditoria automática com notas de Alta Disponibilidade (HA), Segurança e Custos. |
 | 🛡️ **Segurança & Qualidade** | **Cloud Security Linter** | Inspeção automatizada do diagrama para identificar exposição pública indevida, portas críticas, ausência de redundância (*SPOF*) e boas práticas. |
-| 💰 **FinOps & Custos** | **Estimador & Comparador Multi-Cloud** | Cálculo mensal/anual em tempo real por nó (incluindo recursos **MGC**), comparativo de custos entre **AWS, Azure, GCP e OCI** e exportação de planilhas **CSV** e relatórios **PDF**. |
+| 💰 **FinOps & Custos** | **Estimador, Planilhas & Comparador** | Cálculo mensal/anual em tempo real por nó para todas as 7 nuvens, comparativo multi-cloud e exportação em **Excel (`.xlsx`)**, **CSV** e relatórios **PDF**. |
 | 📄 **Documentação & Propostas** | **Exportação DOCX, PDF & SVG/PNG** | Geração de propostas técnicas/comerciais editáveis em **DOCX**, documentação arquitetural, exportação visual em **PNG, JPG, SVG, PDF, JSON** e envio por **Gmail**. |
 | 💾 **Nuvem & Versionamento** | **Firebase, Google Drive & Versões** | Autenticação e persistência no **Firestore**, abas de **versionamento** no mesmo projeto, histórico local automático e salvamento no **Google Drive**. |
 | 🎭 **Experiência & Idiomas** | **Apresentação, Temas & i18n** | **Modo Apresentação** em tela cheia (HUD), biblioteca de **Templates prontos** (com normalização automática anti-sobreposição), tema **Dark / Light** automático e interface em **PT-BR, EN e ES**. |
@@ -75,6 +80,12 @@ A ferramenta também conta com **Assistente de IA integrado (Google Gemini)**, g
   - **MGC 3-Tier Web App Alta Disponibilidade (VMs + NVMe + DBaaS):** Topologia tradicional de 3 camadas (Public, App e Data Subnets) com WAF, Load Balancer, clusters de Virtual Machines (`BV4-8-40` e `BV2-4-20`), volumes NVMe Block Storage, DBaaS gerenciado e Object Storage.
   - **MGC Data Lake & Disaster Recovery Multi-Região (`br-se1` → `br-ne1`):** Pipeline analítico com ingestão via VMs, Data Lake S3 (camadas Bronze/Gold), processamento ETL em MKS com Block Storage NVMe e replicação de Disaster Recovery para `br-ne1`.
   - **MGC + AWS Multi-Cloud Soberania de Dados (LGPD Brasil):** Arquitetura híbrida mantendo dados sensíveis, DBaaS, Object Storage e APIs principais na MGC no Brasil (`br-se1`) integrados à borda global e analytics anonimizados na AWS (CloudFront, WAF, S3 e EKS).
+- **Huawei Cloud:**
+  - **Huawei Cloud CCE Microservices & GaussDB (`sa-brazil-1`):** Arquitetura cloud-native em São Paulo com CDN, WAF, Elastic Load Balance (ELB), Cloud Container Engine (CCE), DCS Redis, GaussDB HA e Object Storage Service (OBS).
+  - **Huawei Cloud LATAM Multi-Region DR (`sa-brazil-1` ↔ `la-south-2`):** Topologia Warm Standby entre São Paulo (Brasil) e Santiago (Chile) com replicação assíncrona de GaussDB e OBS Cross-Region.
+- **Alibaba Cloud:**
+  - **Alibaba Cloud ACK Microservices & PAI GenAI (`ap-southeast-1`):** Plataforma cloud-native e IA com Alibaba CDN, WAF, ALB/SLB, Container Service for Kubernetes (ACK), PAI/Qwen, Tair Redis, PolarDB e OSS.
+  - **Alibaba Cloud Global Multi-Region GDN (`ap-southeast-1` ↔ `eu-central-1` ↔ `us-east-1`):** Arquitetura global distribuída conectando Singapura, Frankfurt e Virgínia via PolarDB Global Database Network (GDN) e OSS CRR.
 - **Multi-Cloud:**
   - **Multi-Cloud Enterprise Setup:** Arquitetura distribuída combinando AWS (Edge & Compute), Azure (OpenAI), GCP (BigQuery AI) e OCI (Autonomous Database).
 
@@ -99,8 +110,8 @@ A ferramenta também conta com **Assistente de IA integrado (Google Gemini)**, g
 - **Exportação Financeira:** Baixe a planilha de custos em **CSV** ou gere um **Relatório PDF de Custos** detalhado.
 
 ### 🏗️ Gerador de Código Infrastructure as Code (Terraform)
-- Transforma visualmente seu diagrama em código **Terraform (`.tf`)** limpo e estruturado para **AWS, Azure, GCP, OCI e Magalu Cloud (MGC — provider `magalucloud/mgc`)**.
-- Copie o código gerado ou faça o download direto dos arquivos `main.tf`, `variables.tf`, `terraform.tfvars` e `outputs.tf`.
+- Transforma visualmente seu diagrama em código **Terraform (`.tf`)** limpo e estruturado para **AWS, Azure, GCP, OCI, Magalu Cloud (`magalucloud/mgc`), Huawei Cloud (`huaweicloud/huaweicloud`) e Alibaba Cloud (`aliyun/alicloud`)**.
+- Copie o código gerado ou faça o download direto dos arquivos `providers.tf`, `main.tf`, `variables.tf`, `terraform.tfvars` e `outputs.tf`.
 
 ### 💾 Armazenamento & Nuvem
 - **Salvar & Carregar Localmente:** Persistência no armazenamento do navegador (`localStorage`).

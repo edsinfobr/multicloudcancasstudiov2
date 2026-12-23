@@ -104,6 +104,45 @@ export const CLOUD_PROVIDERS_LIST: CloudProviderMeta[] = [
     svg: `<img src="/assets/aistudio/image_2c6cea36.png" alt="MGC" class="w-full h-full object-contain rounded-[4px]" />`
   },
   {
+    id: 'huawei',
+    name: 'Huawei Cloud',
+    brandColor: '#CF0A2C',
+    badgeBg: 'rgba(207, 10, 44, 0.15)',
+    textColor: '#CF0A2C',
+    description: 'Huawei Cloud Enterprise & LATAM Infrastructure',
+    svg: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="7" fill="#CF0A2C" fill-opacity="0.12"/>
+      <!-- Huawei iconic 8-petal crimson fan emblem -->
+      <g transform="translate(16, 21.5)">
+        <path d="M-1.2 -1.6 C-3.2 -5.5 -3.6 -10.5 -1.8 -13.4 C-0.5 -11.6 -0.2 -6.4 -0.4 -1.6 Z" fill="#CF0A2C"/>
+        <path d="M1.2 -1.6 C3.2 -5.5 3.6 -10.5 1.8 -13.4 C0.5 -11.6 0.2 -6.4 0.4 -1.6 Z" fill="#CF0A2C"/>
+        <path d="M-2.2 -1.2 C-6.2 -4.2 -9.4 -8.2 -8.6 -11.2 C-6.2 -10.2 -3.4 -5.8 -1.4 -1.5 Z" fill="#E11D48"/>
+        <path d="M2.2 -1.2 C6.2 -4.2 9.4 -8.2 8.6 -11.2 C6.2 -10.2 3.4 -5.8 1.4 -1.5 Z" fill="#E11D48"/>
+        <path d="M-2.8 -0.4 C-7.6 -1.6 -11.6 -3.8 -11.8 -6.4 C-9.2 -6.4 -5.6 -3.6 -2.2 -0.9 Z" fill="#CF0A2C"/>
+        <path d="M2.8 -0.4 C7.6 -1.6 11.6 -3.8 11.8 -6.4 C9.2 -6.4 5.6 -3.6 2.2 -0.9 Z" fill="#CF0A2C"/>
+        <path d="M-2.6 0.5 C-6.8 1.0 -10.6 0.4 -11.4 -1.6 C-8.8 -2.1 -5.4 -0.8 -2.3 0.1 Z" fill="#9F1239"/>
+        <path d="M2.6 0.5 C6.8 1.0 10.6 0.4 11.4 -1.6 C8.8 -2.1 5.4 -0.8 2.3 0.1 Z" fill="#9F1239"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: 'alibaba',
+    name: 'Alibaba Cloud',
+    brandColor: '#FF6A00',
+    badgeBg: 'rgba(255, 106, 0, 0.15)',
+    textColor: '#FF6A00',
+    description: 'Alibaba Cloud (Aliyun) Global Cloud & AI',
+    svg: `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="7" fill="#FF6A00" fill-opacity="0.14"/>
+      <!-- Alibaba Cloud iconic orange cloud-bracket emblem [ - ] -->
+      <path d="M10.5 11H8.2C6.1 11 4.5 12.6 4.5 14.7V17.3C4.5 19.4 6.1 21 8.2 21H10.5" stroke="#FF6A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M21.5 11H23.8C25.9 11 27.5 12.6 27.5 14.7V17.3C27.5 19.4 25.9 21 23.8 21H21.5" stroke="#FF6A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12.2 16H19.8" stroke="#FF6A00" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="9.6" cy="16" r="1.2" fill="#FF6A00"/>
+      <circle cx="22.4" cy="16" r="1.2" fill="#FF6A00"/>
+    </svg>`
+  },
+  {
     id: 'onprem',
     name: 'On-Premise',
     brandColor: '#475569',
@@ -187,7 +226,14 @@ export const CLOUD_PROVIDERS_LIST: CloudProviderMeta[] = [
 
 export const getCloudProviderMeta = (provider: string): CloudProviderMeta | undefined => {
   const norm = (provider || '').toLowerCase().trim();
-  const normalizedId = norm === 'mgc' || norm === 'magalu cloud' ? 'magalu' : norm;
+  const normalizedId =
+    norm === 'mgc' || norm === 'magalu cloud'
+      ? 'magalu'
+      : norm === 'huawei cloud' || norm === 'huaweicloud'
+      ? 'huawei'
+      : norm === 'alibaba cloud' || norm === 'alicloud' || norm === 'aliyun'
+      ? 'alibaba'
+      : norm;
   return CLOUD_PROVIDERS_LIST.find((p) => p.id === normalizedId || p.name.toLowerCase() === norm);
 };
 

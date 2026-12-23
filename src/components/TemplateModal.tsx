@@ -22,7 +22,7 @@ interface TemplateModalProps {
   theme?: 'dark' | 'light';
 }
 
-type CategoryTab = 'all' | 'enterprise' | 'ai' | 'aws' | 'azure' | 'gcp' | 'oci' | 'magalu' | 'multicloud';
+type CategoryTab = 'all' | 'enterprise' | 'ai' | 'aws' | 'azure' | 'gcp' | 'oci' | 'magalu' | 'huawei' | 'alibaba' | 'multicloud';
 
 export const TemplateModal: React.FC<TemplateModalProps> = ({
   setDiagram,
@@ -79,6 +79,10 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
         if (tmpl.primaryProvider !== 'oci' || isEnterpriseTemplate(tmpl)) return false;
       } else if (activeCategory === 'magalu') {
         if (tmpl.primaryProvider !== 'magalu' || isEnterpriseTemplate(tmpl)) return false;
+      } else if (activeCategory === 'huawei') {
+        if (tmpl.primaryProvider !== 'huawei' || isEnterpriseTemplate(tmpl)) return false;
+      } else if (activeCategory === 'alibaba') {
+        if (tmpl.primaryProvider !== 'alibaba' || isEnterpriseTemplate(tmpl)) return false;
       } else if (activeCategory === 'multicloud') {
         if (isEnterpriseTemplate(tmpl) || (!tmpl.id.includes('multicloud') && tmpl.containers.length < 3)) return false;
       }
@@ -88,7 +92,10 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
         const query = searchQuery.toLowerCase().trim();
         const matchesTitle = tmpl.title.toLowerCase().includes(query);
         const matchesDesc = tmpl.description.toLowerCase().includes(query);
-        const matchesProvider = tmpl.primaryProvider === 'magalu' && (query === 'mgc' || query.includes('magalu'));
+        const matchesProvider =
+          (tmpl.primaryProvider === 'magalu' && (query === 'mgc' || query.includes('magalu'))) ||
+          (tmpl.primaryProvider === 'huawei' && query.includes('huawei')) ||
+          (tmpl.primaryProvider === 'alibaba' && (query.includes('alibaba') || query.includes('aliyun')));
         const matchesNodes = tmpl.nodes.some((n) => n.name.toLowerCase().includes(query) || n.iconKey.toLowerCase().includes(query));
         return matchesTitle || matchesDesc || matchesProvider || matchesNodes;
       }
@@ -103,6 +110,14 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
 
   const mgcTemplatesCount = useMemo(() => {
     return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'magalu').length;
+  }, []);
+
+  const huaweiTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'huawei').length;
+  }, []);
+
+  const alibabaTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'alibaba').length;
   }, []);
 
   const getAiBadge = (tmplId: string) => {
@@ -167,7 +182,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                 </span>
               </div>
               <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600 font-medium' : 'text-slate-400'}`}>
-                Selecione modelos completos para OpenAI, Claude, Gemini, Meta Llama, AWS, Azure, GCP, OCI, MGC e Multi-Cloud
+                Selecione modelos completos para OpenAI, Claude, Gemini, Meta Llama, AWS, Azure, GCP, OCI, MGC, Huawei Cloud, Alibaba Cloud e Multi-Cloud
               </p>
             </div>
           </div>
@@ -320,6 +335,44 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
             </button>
 
             <button
+              id="filter-tab-huawei"
+              onClick={() => setActiveCategory('huawei')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                activeCategory === 'huawei'
+                  ? 'bg-[#CF0A2C] text-white border-[#CF0A2C] shadow-md shadow-[#CF0A2C]/25'
+                  : isLight
+                  ? 'bg-white hover:bg-rose-50 text-slate-800 border-slate-200 hover:border-[#CF0A2C]/50'
+                  : 'bg-white/5 hover:bg-[#CF0A2C]/15 text-slate-200 border-white/10 hover:border-[#CF0A2C]/50'
+              }`}
+            >
+              <span>Huawei Cloud</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'huawei' ? 'bg-white/20 text-white' : 'bg-[#CF0A2C]/20 text-rose-400'
+              }`}>
+                {huaweiTemplatesCount}
+              </span>
+            </button>
+
+            <button
+              id="filter-tab-alibaba"
+              onClick={() => setActiveCategory('alibaba')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                activeCategory === 'alibaba'
+                  ? 'bg-[#FF6A00] text-white border-[#FF6A00] shadow-md shadow-[#FF6A00]/25'
+                  : isLight
+                  ? 'bg-white hover:bg-orange-50 text-slate-800 border-slate-200 hover:border-[#FF6A00]/50'
+                  : 'bg-white/5 hover:bg-[#FF6A00]/15 text-slate-200 border-white/10 hover:border-[#FF6A00]/50'
+              }`}
+            >
+              <span>Alibaba Cloud</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'alibaba' ? 'bg-white/20 text-white' : 'bg-[#FF6A00]/20 text-orange-400'
+              }`}>
+                {alibabaTemplatesCount}
+              </span>
+            </button>
+
+            <button
               id="filter-tab-multicloud"
               onClick={() => setActiveCategory('multicloud')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
@@ -398,13 +451,25 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                               ? 'bg-red-500/15 text-red-500 border-red-500/30'
                               : tmpl.primaryProvider === 'magalu'
                               ? 'bg-[#0086FF]/15 text-[#0086FF] border-[#0086FF]/35'
+                              : tmpl.primaryProvider === 'huawei'
+                              ? 'bg-[#CF0A2C]/15 text-[#CF0A2C] border-[#CF0A2C]/35'
+                              : tmpl.primaryProvider === 'alibaba'
+                              ? 'bg-[#FF6A00]/15 text-[#FF6A00] border-[#FF6A00]/35'
                               : 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30'
                           }`}
                         >
                           {tmpl.primaryProvider === 'magalu' && (
                             <img src="/assets/aistudio/image_2c6cea36.png" alt="MGC" className="w-3 h-3 object-contain" />
                           )}
-                          <span>{tmpl.primaryProvider === 'magalu' ? 'MGC' : tmpl.primaryProvider}</span>
+                          <span>
+                            {tmpl.primaryProvider === 'magalu'
+                              ? 'MGC'
+                              : tmpl.primaryProvider === 'huawei'
+                              ? 'Huawei Cloud'
+                              : tmpl.primaryProvider === 'alibaba'
+                              ? 'Alibaba Cloud'
+                              : tmpl.primaryProvider}
+                          </span>
                         </span>
 
                         {aiBadge && (

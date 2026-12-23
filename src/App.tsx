@@ -711,6 +711,8 @@ export default function App() {
       else if (provider === 'gcp') containerName = 'GCP';
       else if (provider === 'oci') containerName = 'OCI';
       else if (provider === 'magalu') containerName = 'MGC';
+      else if (provider === 'huawei') containerName = 'Huawei Cloud';
+      else if (provider === 'alibaba') containerName = 'Alibaba Cloud';
       else if (provider === 'onprem') containerName = 'On-Premise';
       else containerName = pUpper;
     } else if (type === 'vpc') {
@@ -718,6 +720,8 @@ export default function App() {
       else if (provider === 'oci') containerName = 'OCI VCN';
       else if (provider === 'gcp') containerName = 'GCP VPC Network';
       else if (provider === 'magalu') containerName = 'MGC VPC';
+      else if (provider === 'huawei') containerName = 'Huawei Cloud VPC';
+      else if (provider === 'alibaba') containerName = 'Alibaba Cloud VPC';
       else if (provider === 'onprem') containerName = 'On-Premise Network';
       else containerName = 'AWS VPC';
     } else if (type === 'subnet') {
@@ -726,6 +730,8 @@ export default function App() {
       else if (provider === 'gcp') containerName = 'GCP Subnet';
       else if (provider === 'oci') containerName = 'OCI Subnet';
       else if (provider === 'magalu') containerName = 'MGC Subnet';
+      else if (provider === 'huawei') containerName = 'Huawei Subnet';
+      else if (provider === 'alibaba') containerName = 'Alibaba VSwitch';
       else if (provider === 'onprem') containerName = 'On-Prem VLAN';
       else {
         const pLabel = provider === 'generic' ? '' : `${pUpper} `;
@@ -738,7 +744,7 @@ export default function App() {
     } else if (type === 'on_premise') {
       containerName = 'On-Premise Datacenter';
     } else if (type === 'cluster') {
-      containerName = provider === 'aws' ? 'Amazon EKS Cluster' : provider === 'azure' ? 'Azure AKS Cluster' : provider === 'gcp' ? 'GKE Cluster' : provider === 'magalu' ? 'MGC MKS Cluster' : provider === 'onprem' ? 'Kubernetes On-Premises Cluster' : 'Kubernetes Cluster';
+      containerName = provider === 'aws' ? 'Amazon EKS Cluster' : provider === 'azure' ? 'Azure AKS Cluster' : provider === 'gcp' ? 'GKE Cluster' : provider === 'magalu' ? 'MGC MKS Cluster' : provider === 'huawei' ? 'Huawei CCE Cluster' : provider === 'alibaba' ? 'Alibaba ACK Cluster' : provider === 'onprem' ? 'Kubernetes On-Premises Cluster' : 'Kubernetes Cluster';
     } else if (type === 'app') {
       containerName = 'Application Scope';
     } else if (type === 'generic') {
@@ -757,6 +763,8 @@ export default function App() {
       else if (provider === 'gcp') containerName = 'GCP Region (us-central1)';
       else if (provider === 'oci') containerName = 'OCI Region (us-ashburn-1)';
       else if (provider === 'magalu') containerName = 'MGC Region (br-se1)';
+      else if (provider === 'huawei') containerName = 'Huawei Region (sa-brazil-1)';
+      else if (provider === 'alibaba') containerName = 'Alibaba Region (ap-southeast-1)';
       else if (provider === 'onprem') containerName = 'Datacenter Primário';
       else containerName = `${pUpper} Region`;
     } else {
@@ -781,6 +789,8 @@ export default function App() {
     else if (provider === 'gcp') containerColor = '#4285F4';
     else if (provider === 'oci' || type === 'compartment') containerColor = '#F80000';
     else if (provider === 'magalu') containerColor = '#0086FF';
+    else if (provider === 'huawei') containerColor = '#CF0A2C';
+    else if (provider === 'alibaba') containerColor = '#FF6A00';
     else if (provider === 'onprem' || type === 'on_premise') containerColor = '#475569';
     else if (type === 'ai_stack') containerColor = '#A855F7';
     else if (type === 'cluster') containerColor = '#326CE5';
@@ -814,7 +824,7 @@ export default function App() {
     setDiagram((prev) => {
       const providersToGroup: CloudProvider[] =
         targetProvider === 'all'
-          ? ['aws', 'azure', 'gcp', 'oci', 'magalu', 'onprem']
+          ? ['aws', 'azure', 'gcp', 'oci', 'magalu', 'huawei', 'alibaba', 'onprem']
           : [targetProvider];
 
       const cloudNames: Record<string, string> = {
@@ -823,6 +833,8 @@ export default function App() {
         gcp: 'GCP',
         oci: 'OCI',
         magalu: 'MGC',
+        huawei: 'Huawei Cloud',
+        alibaba: 'Alibaba Cloud',
         onprem: 'On-Premise'
       };
       const brandColors: Record<string, string> = {
@@ -831,6 +843,8 @@ export default function App() {
         gcp: '#4285F4',
         oci: '#F80000',
         magalu: '#0086FF',
+        huawei: '#CF0A2C',
+        alibaba: '#FF6A00',
         onprem: '#475569'
       };
 

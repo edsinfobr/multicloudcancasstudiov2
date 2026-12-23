@@ -99,6 +99,8 @@ const ROLE_LABELS: Record<RegionSiteRole, string> = {
 
 const QUICK_GEO_TEMPLATE_IDS = [
   'template_mgc_datalake_dr',
+  'template_huawei_latam_dr',
+  'template_alibaba_global_gdn',
   'template_global_active_active_multicloud',
   'template_dr_transatlantic_active_passive'
 ];
@@ -692,7 +694,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
               }`}
             >
               <span className="font-semibold mr-1">Provedores:</span>
-              {(['all', 'aws', 'azure', 'gcp', 'oci', 'magalu'] as const).map((p) => (
+              {(['all', 'aws', 'azure', 'gcp', 'oci', 'magalu', 'huawei', 'alibaba'] as const).map((p) => (
                 <button
                   key={p}
                   onClick={() => setCoverageProviderFilter(p)}

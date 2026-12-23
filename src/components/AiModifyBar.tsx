@@ -95,8 +95,14 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
     const hasMgc =
       diagram.primaryProvider === 'magalu' ||
       diagram.nodes.some((n) => n.provider === 'magalu');
+    const hasHuawei =
+      diagram.primaryProvider === 'huawei' ||
+      diagram.nodes.some((n) => n.provider === 'huawei');
+    const hasAlibaba =
+      diagram.primaryProvider === 'alibaba' ||
+      diagram.nodes.some((n) => n.provider === 'alibaba');
     const hasWaf = diagram.nodes.some((n) => /waf|armor|firewall/i.test(n.name + ' ' + n.iconKey));
-    const hasCache = diagram.nodes.some((n) => /redis|cache|elasticache|memorystore/i.test(n.name + ' ' + n.iconKey));
+    const hasCache = diagram.nodes.some((n) => /redis|cache|elasticache|memorystore|dcs/i.test(n.name + ' ' + n.iconKey));
 
     const suggestions: string[] = [];
     if (!hasWaf) {
@@ -105,11 +111,15 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
     if (!hasCache) {
       suggestions.push('Adicione uma camada de cache Redis entre a aplicação e o banco de dados');
     }
-    if (hasMgc) {
+    if (hasHuawei) {
+      suggestions.push('Adicione uma região de DR na Huawei Cloud Santiago (la-south-2) com réplica GaussDB e OBS');
+    } else if (hasAlibaba) {
+      suggestions.push('Adicione uma região de DR na Alibaba Cloud Frankfurt (eu-central-1) com PolarDB GDN');
+    } else if (hasMgc) {
       suggestions.push('Adicione uma região de DR Standby na MGC Nordeste (br-ne1) com réplica do banco');
     } else {
       suggestions.push('Adicione uma região secundária de DR em us-east-1 com replicação assíncrona');
-      suggestions.push('Migre toda esta arquitetura para MGC (Magalu Cloud) na região br-se1');
+      suggestions.push('Migre toda esta arquitetura para Huawei Cloud na região sa-brazil-1');
     }
     suggestions.push('Adicione observabilidade/monitoramento e fila de mensageria desacoplada');
     return suggestions.slice(0, 4);

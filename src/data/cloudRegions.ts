@@ -364,6 +364,190 @@ export const CLOUD_REGIONS_CATALOG: CloudRegionGeo[] = [
   },
 
   // ==========================================
+  // Huawei Cloud
+  // ==========================================
+  {
+    code: 'sa-brazil-1',
+    name: 'Huawei Cloud LA-Sao Paulo1',
+    city: 'São Paulo',
+    country: 'Brasil',
+    continent: 'americas',
+    provider: 'huawei',
+    lat: -23.55,
+    lon: -46.63,
+    aliases: ['la-sao paulo1', 'huawei sao paulo', 'huawei são paulo', 'sa-brazil']
+  },
+  {
+    code: 'la-south-2',
+    name: 'Huawei Cloud LA-Santiago',
+    city: 'Santiago',
+    country: 'Chile',
+    continent: 'americas',
+    provider: 'huawei',
+    lat: -33.45,
+    lon: -70.66,
+    aliases: ['la-santiago', 'huawei santiago']
+  },
+  {
+    code: 'la-north-2',
+    name: 'Huawei Cloud LA-Mexico City2',
+    city: 'Cidade do México',
+    country: 'México',
+    continent: 'americas',
+    provider: 'huawei',
+    lat: 19.43,
+    lon: -99.13,
+    aliases: ['mexico city', 'huawei mexico']
+  },
+  {
+    code: 'cn-north-4',
+    name: 'Huawei Cloud CN North-Beijing4',
+    city: 'Pequim',
+    country: 'China',
+    continent: 'asia_pacific',
+    provider: 'huawei',
+    lat: 39.90,
+    lon: 116.40,
+    aliases: ['beijing', 'pequim', 'cn-east-3', 'cn-south-1']
+  },
+  {
+    code: 'ap-southeast-3',
+    name: 'Huawei Cloud AP-Singapore',
+    city: 'Singapura',
+    country: 'Singapura',
+    continent: 'asia_pacific',
+    provider: 'huawei',
+    lat: 1.35,
+    lon: 103.82,
+    aliases: ['huawei singapore', 'huawei singapura', 'ap-southeast-1']
+  },
+  {
+    code: 'eu-west-101',
+    name: 'Huawei Cloud EU-Dublin',
+    city: 'Dublin',
+    country: 'Irlanda',
+    continent: 'europe',
+    provider: 'huawei',
+    lat: 53.35,
+    lon: -6.26,
+    aliases: ['eu-dublin', 'huawei dublin', 'eu-west-0']
+  },
+  {
+    code: 'af-south-1',
+    name: 'Huawei Cloud AF-Johannesburg',
+    city: 'Joanesburgo',
+    country: 'África do Sul',
+    continent: 'middle_east_africa',
+    provider: 'huawei',
+    lat: -26.20,
+    lon: 28.04,
+    aliases: ['johannesburg', 'joanesburgo', 'huawei johannesburg']
+  },
+
+  // ==========================================
+  // Alibaba Cloud
+  // ==========================================
+  {
+    code: 'ap-southeast-1',
+    name: 'Alibaba Cloud Singapore',
+    city: 'Singapura',
+    country: 'Singapura',
+    continent: 'asia_pacific',
+    provider: 'alibaba',
+    lat: 1.35,
+    lon: 103.82,
+    aliases: ['alibaba singapore', 'alibaba singapura']
+  },
+  {
+    code: 'cn-hangzhou',
+    name: 'Alibaba Cloud China (Hangzhou)',
+    city: 'Hangzhou',
+    country: 'China',
+    continent: 'asia_pacific',
+    provider: 'alibaba',
+    lat: 30.27,
+    lon: 120.15,
+    aliases: ['hangzhou']
+  },
+  {
+    code: 'cn-shanghai',
+    name: 'Alibaba Cloud China (Shanghai)',
+    city: 'Xangai',
+    country: 'China',
+    continent: 'asia_pacific',
+    provider: 'alibaba',
+    lat: 31.23,
+    lon: 121.47,
+    aliases: ['shanghai', 'xangai', 'cn-beijing', 'cn-shenzhen']
+  },
+  {
+    code: 'cn-hongkong',
+    name: 'Alibaba Cloud China (Hong Kong)',
+    city: 'Hong Kong',
+    country: 'China',
+    continent: 'asia_pacific',
+    provider: 'alibaba',
+    lat: 22.32,
+    lon: 114.17,
+    aliases: ['hong kong', 'hongkong']
+  },
+  {
+    code: 'ap-northeast-1',
+    name: 'Alibaba Cloud Japan (Tokyo)',
+    city: 'Tóquio',
+    country: 'Japão',
+    continent: 'asia_pacific',
+    provider: 'alibaba',
+    lat: 35.68,
+    lon: 139.69,
+    aliases: ['alibaba tokyo', 'alibaba tóquio']
+  },
+  {
+    code: 'eu-central-1',
+    name: 'Alibaba Cloud Germany (Frankfurt)',
+    city: 'Frankfurt',
+    country: 'Alemanha',
+    continent: 'europe',
+    provider: 'alibaba',
+    lat: 50.11,
+    lon: 8.68,
+    aliases: ['alibaba frankfurt', 'eu-west-1']
+  },
+  {
+    code: 'us-east-1',
+    name: 'Alibaba Cloud US (Virginia)',
+    city: 'Virginia',
+    country: 'EUA',
+    continent: 'americas',
+    provider: 'alibaba',
+    lat: 39.04,
+    lon: -77.49,
+    aliases: ['alibaba virginia']
+  },
+  {
+    code: 'us-west-1',
+    name: 'Alibaba Cloud US (Silicon Valley)',
+    city: 'Silicon Valley, CA',
+    country: 'EUA',
+    continent: 'americas',
+    provider: 'alibaba',
+    lat: 37.39,
+    lon: -122.08,
+    aliases: ['silicon valley', 'alibaba california']
+  },
+  {
+    code: 'me-east-1',
+    name: 'Alibaba Cloud UAE (Dubai)',
+    city: 'Dubai',
+    country: 'Emirados Árabes',
+    continent: 'middle_east_africa',
+    provider: 'alibaba',
+    lat: 25.20,
+    lon: 55.27,
+    aliases: ['dubai', 'me-central-1']
+  },
+
+  // ==========================================
   // On-Premise / Global Edge
   // ==========================================
   {
@@ -407,12 +591,16 @@ export const PROVIDER_BRAND_COLOR: Record<string, string> = {
   gcp: '#34A853',
   oci: '#E53935',
   magalu: '#0086FF',
+  huawei: '#CF0A2C',
+  alibaba: '#FF6A00',
   onprem: '#64748B',
   generic: '#6366F1'
 };
 
 export const formatProviderShort = (provider: string): string => {
   if (provider === 'magalu') return 'MGC';
+  if (provider === 'huawei') return 'Huawei';
+  if (provider === 'alibaba') return 'Alibaba';
   if (provider === 'onprem') return 'On-Prem';
   return provider.toUpperCase();
 };
@@ -420,19 +608,23 @@ export const formatProviderShort = (provider: string): string => {
 export const getDefaultRegionForProvider = (provider: CloudProvider): CloudRegionGeo => {
   switch (provider) {
     case 'magalu':
-      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'br-se1')!;
+      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'br-se1' && r.provider === 'magalu')!;
+    case 'huawei':
+      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'sa-brazil-1' && r.provider === 'huawei')!;
+    case 'alibaba':
+      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'ap-southeast-1' && r.provider === 'alibaba')!;
     case 'aws':
-      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'us-east-1')!;
+      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'us-east-1' && r.provider === 'aws')!;
     case 'azure':
-      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'eastus')!;
+      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'eastus' && r.provider === 'azure')!;
     case 'gcp':
-      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'us-central1')!;
+      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'us-central1' && r.provider === 'gcp')!;
     case 'oci':
-      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'us-ashburn-1')!;
+      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'us-ashburn-1' && r.provider === 'oci')!;
     case 'onprem':
       return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'onprem-br-sp')!;
     default:
-      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'us-east-1')!;
+      return CLOUD_REGIONS_CATALOG.find((r) => r.code === 'us-east-1' && r.provider === 'aws')!;
   }
 };
 

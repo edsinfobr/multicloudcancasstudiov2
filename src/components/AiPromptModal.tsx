@@ -53,17 +53,18 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
   const samplePrompts = [
     'AWS 3-Tier Web App with ALB, EC2 in Auto Scaling Group, RDS PostgreSQL Multi-AZ, Redis, and CloudFront',
     'MGC (Magalu Cloud) Microservices na região br-se1 com MKS Kubernetes, DBaaS PostgreSQL, Object Storage e DR em br-ne1',
+    'Huawei Cloud Microservices em sa-brazil-1 com WAF, ELB, CCE Kubernetes, GaussDB, DCS Redis, OBS e DR em la-south-2',
+    'Alibaba Cloud AI & E-Commerce em ap-southeast-1 com CDN, WAF, ALB, ACK Kubernetes, PAI Qwen, PolarDB e OSS',
     'GCP Serverless Microservices with Cloud Run, Cloud SQL, Vertex AI endpoint, and BigQuery Data Warehouse',
-    'Azure Multi-Region Kubernetes (AKS) cluster with Application Gateway, Cosmos DB, and Azure OpenAI',
-    'Hybrid Multi-Cloud Setup with AWS EC2 compute, Azure OpenAI GPT-4, and GCP BigQuery analytics'
+    'Azure Multi-Region Kubernetes (AKS) cluster with Application Gateway, Cosmos DB, and Azure OpenAI'
   ];
 
   const modifyPresets = [
     'Adicione um WAF e CDN na frente do Load Balancer para proteção de borda',
     'Adicione uma camada de cache Redis entre a aplicação e o banco de dados',
     'Adicione uma região secundária de DR Standby com replicação assíncrona do banco e storage',
-    'Migre toda esta arquitetura para MGC (Magalu Cloud) na região br-se1 mantendo VPC e subnets',
-    'Adicione mensageria assíncrona (fila/broker) e camada de monitoramento/observabilidade'
+    'Migre toda esta arquitetura para Huawei Cloud na região sa-brazil-1 mantendo VPC e subnets',
+    'Migre toda esta arquitetura para Alibaba Cloud na região ap-southeast-1 com ACK e PolarDB'
   ];
 
   const handleGenerateArchitecture = async (customPrompt?: string) => {

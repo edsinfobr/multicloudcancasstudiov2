@@ -25,6 +25,8 @@ import { ARCHIMATE_ICONS } from './archimateIcons';
 import { TOGAF_ICONS } from './togafIcons';
 import { C4_ICONS } from './c4Icons';
 import { MAGALU_ICONS } from './magaluIcons';
+import { HUAWEI_ICONS } from './huaweiIcons';
+import { ALIBABA_ICONS } from './alibabaIcons';
 
 export const CLOUD_ICONS: CloudIconDefinition[] = [
   // ==========================================
@@ -46,6 +48,16 @@ export const CLOUD_ICONS: CloudIconDefinition[] = [
   // Magalu Cloud (Nuvem Brasileira)
   // ==========================================
   ...MAGALU_ICONS,
+
+  // ==========================================
+  // Huawei Cloud
+  // ==========================================
+  ...HUAWEI_ICONS,
+
+  // ==========================================
+  // Alibaba Cloud (Aliyun)
+  // ==========================================
+  ...ALIBABA_ICONS,
 
   // ==========================================
   // On-Premises & Datacenter Solutions (VMware, Nutanix, Hyper-V, Stack Local)

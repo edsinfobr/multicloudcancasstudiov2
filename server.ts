@@ -30,15 +30,27 @@ dotenv.config();
 async function startServer() {
   const app = express();
   const portArgIndex = process.argv.indexOf("--port");
+  const portEqArg = process.argv.find((arg) => arg.startsWith("--port="));
   const cliPort =
-    portArgIndex !== -1 && process.argv[portArgIndex + 1]
-      ? parseInt(process.argv[portArgIndex + 1], 10)
-      : NaN;
+    portEqArg
+      ? parseInt(portEqArg.split("=")[1], 10)
+      : portArgIndex !== -1 && process.argv[portArgIndex + 1]
+        ? parseInt(process.argv[portArgIndex + 1], 10)
+        : NaN;
+  const isProd = process.env.NODE_ENV === "production";
+  const defaultAppPort = process.env.DEFAULT_APP_PORT
+    ? parseInt(process.env.DEFAULT_APP_PORT, 10)
+    : NaN;
+  const envPort = process.env.PORT ? parseInt(process.env.PORT, 10) : NaN;
   const PORT = !Number.isNaN(cliPort)
     ? cliPort
-    : process.env.NODE_ENV === "production" && process.env.PORT
-      ? parseInt(process.env.PORT, 10)
-      : 3000;
+    : isProd
+      ? !Number.isNaN(envPort)
+        ? envPort
+        : 3000
+      : !Number.isNaN(defaultAppPort)
+        ? defaultAppPort
+        : 3000;
 
   app.use(express.json({ limit: "10mb" }));
 
@@ -104,9 +116,9 @@ async function startServer() {
         return res.status(400).json({ error: "Prompt string is required" });
       }
 
-      const systemInstruction = `You are a Principal Cloud Architect expert in AWS, Azure, GCP, OCI, and MGC (Magalu Cloud).
+      const systemInstruction = `You are a Principal Cloud Architect expert in AWS, Azure, GCP, OCI, MGC (Magalu Cloud), Huawei Cloud, and Alibaba Cloud.
 Convert the user's architectural request into a structured cloud diagram payload.
-Supported cloud providers: "aws", "azure", "gcp", "oci", "magalu", "onprem", "generic".
+Supported cloud providers: "aws", "azure", "gcp", "oci", "magalu", "huawei", "alibaba", "onprem", "generic".
 Supported resource categories: "compute", "storage", "database", "networking", "security", "analytics", "ai", "container", "serverless", "devops".
 
 Valid iconKey examples:
@@ -115,6 +127,8 @@ Valid iconKey examples:
 - GCP: "gcp_compute", "gcp_gke", "gcp_cloud_run", "gcp_cloud_functions", "gcp_gcs", "gcp_cloudsql", "gcp_firestore", "gcp_bigquery", "gcp_memorystore", "gcp_pubsub", "gcp_cloud_load_balancing", "gcp_cloud_cdn", "gcp_cloud_armor", "gcp_vpc", "gcp_vertex_ai"
 - OCI: "oci_compute", "oci_oke", "oci_autonomous_db", "oci_object_storage", "oci_load_balancer", "oci_vcn", "oci_vault"
 - MGC (Magalu Cloud, provider "magalu"): "magalu_vm", "magalu_kubernetes", "magalu_container_registry", "magalu_block_storage", "magalu_object_storage", "magalu_vpc", "magalu_databases"
+- Huawei Cloud (provider "huawei"): "huawei_ecs", "huawei_cce", "huawei_functiongraph", "huawei_obs", "huawei_evs", "huawei_rds", "huawei_gaussdb", "huawei_dcs", "huawei_vpc", "huawei_elb", "huawei_waf", "huawei_cdn", "huawei_modelarts", "huawei_dws"
+- Alibaba Cloud (provider "alibaba"): "alibaba_ecs", "alibaba_ack", "alibaba_fc", "alibaba_oss", "alibaba_nas", "alibaba_rds", "alibaba_polardb", "alibaba_redis", "alibaba_vpc", "alibaba_slb", "alibaba_waf", "alibaba_cdn", "alibaba_pai", "alibaba_maxcompute"
 - Generic: "generic_user", "generic_internet", "generic_firewall", "generic_load_balancer", "generic_server", "generic_database", "generic_cicd"
 
 Container rules:
@@ -284,20 +298,22 @@ Container rules:
               .join("\n")}\n`
           : "";
 
-      const systemInstruction = `You are a Principal Multi-Cloud Solutions Architect operating an interactive visual architecture canvas (AWS, Azure, GCP, OCI, MGC/Magalu Cloud, On-Premises).
+      const systemInstruction = `You are a Principal Multi-Cloud Solutions Architect operating an interactive visual architecture canvas (AWS, Azure, GCP, OCI, MGC/Magalu Cloud, Huawei Cloud, Alibaba Cloud, On-Premises).
 Your job is to MODIFY the user's EXISTING cloud architecture diagram according to their natural-language request, returning the COMPLETE updated diagram plus a concise changelog in Brazilian Portuguese.
 
 CRITICAL PRESERVATION & EDITING RULES:
 1. PRESERVE all existing containers, nodes, IDs, coordinates (x, y, width, height), specs, and links that are NOT impacted by the user's request. Only add, update, migrate, or remove what the user asked for (and adjust containers/links logically to keep the architecture coherent and well-connected).
-2. If the user asks to MIGRATE to another cloud (e.g., AWS -> MGC, AWS -> Azure, AWS -> GCP), convert providers, iconKey, resourceType, regions, container names/colors, and primaryProvider appropriately while maintaining logical connections and layout.
-3. If the user asks to ADD Disaster Recovery (DR) or Multi-Region, create a new "region" container positioned cleanly beside or below the existing region (with realistic region codes like "br-ne1" for MGC DR, "us-east-1" / "sa-east-1" / "eu-central-1" for AWS, "eastus" / "westeurope" for Azure, "southamerica-east1" / "us-central1" for GCP), add standby resources with explicit specs.region, and connect cross-region DR replication links with style: "dashed".
-4. Valid providers: "aws", "azure", "gcp", "oci", "magalu", "onprem", "generic". (Note: MGC / Magalu Cloud uses provider: "magalu" and display name "MGC").
+2. If the user asks to MIGRATE to another cloud (e.g., AWS -> MGC, AWS -> Huawei Cloud, AWS -> Alibaba Cloud, AWS -> Azure, AWS -> GCP), convert providers, iconKey, resourceType, regions, container names/colors, and primaryProvider appropriately while maintaining logical connections and layout.
+3. If the user asks to ADD Disaster Recovery (DR) or Multi-Region, create a new "region" container positioned cleanly beside or below the existing region (with realistic region codes like "br-ne1" for MGC DR, "sa-brazil-1" / "la-south-2" for Huawei Cloud, "ap-southeast-1" / "eu-central-1" / "us-east-1" for Alibaba Cloud, "us-east-1" / "sa-east-1" / "eu-central-1" for AWS, "eastus" / "westeurope" for Azure, "southamerica-east1" / "us-central1" for GCP), add standby resources with explicit specs.region, and connect cross-region DR replication links with style: "dashed".
+4. Valid providers: "aws", "azure", "gcp", "oci", "magalu", "huawei", "alibaba", "onprem", "generic". (Note: MGC / Magalu Cloud uses provider: "magalu", Huawei Cloud uses "huawei", Alibaba Cloud uses "alibaba").
 5. Valid iconKey values:
    - AWS: "aws_ec2", "aws_eks", "aws_ecs", "aws_lambda", "aws_s3", "aws_rds", "aws_aurora", "aws_dynamodb", "aws_elasticache", "aws_alb", "aws_cloudfront", "aws_route53", "aws_waf", "aws_api_gateway", "aws_sqs", "aws_sns", "aws_vpc", "aws_nat_gateway", "aws_kms", "aws_cloudwatch", "aws_cognito", "aws_bedrock"
    - Azure: "azure_vm", "azure_aks", "azure_functions", "azure_app_service", "azure_blob", "azure_sql", "azure_cosmos", "azure_redis", "azure_app_gateway", "azure_front_door", "azure_openai", "azure_key_vault", "azure_entra_id", "azure_monitor", "azure_synapse"
    - GCP: "gcp_compute", "gcp_gke", "gcp_cloud_run", "gcp_cloud_functions", "gcp_gcs", "gcp_cloudsql", "gcp_firestore", "gcp_bigquery", "gcp_memorystore", "gcp_pubsub", "gcp_cloud_load_balancing", "gcp_cloud_cdn", "gcp_cloud_armor", "gcp_vpc", "gcp_vertex_ai", "gcp_cloud_dns"
    - OCI: "oci_compute", "oci_oke", "oci_autonomous_db", "oci_object_storage", "oci_load_balancer", "oci_vcn", "oci_vault"
    - MGC (provider "magalu"): "magalu_vm", "magalu_kubernetes", "magalu_container_registry", "magalu_block_storage", "magalu_object_storage", "magalu_vpc", "magalu_databases"
+   - Huawei Cloud (provider "huawei"): "huawei_ecs", "huawei_cce", "huawei_functiongraph", "huawei_obs", "huawei_evs", "huawei_rds", "huawei_gaussdb", "huawei_dcs", "huawei_vpc", "huawei_elb", "huawei_waf", "huawei_cdn", "huawei_modelarts", "huawei_dws"
+   - Alibaba Cloud (provider "alibaba"): "alibaba_ecs", "alibaba_ack", "alibaba_fc", "alibaba_oss", "alibaba_nas", "alibaba_rds", "alibaba_polardb", "alibaba_redis", "alibaba_vpc", "alibaba_slb", "alibaba_waf", "alibaba_cdn", "alibaba_pai", "alibaba_maxcompute"
    - Generic/AI: "generic_user", "generic_internet", "generic_firewall", "generic_load_balancer", "generic_server", "generic_database", "generic_cicd", "ai_openai", "ai_gemini", "ai_claude"
 6. Container & Layout rules:
    - Supported container types: "region", "vpc", "subnet", "resource_group", "compartment", "cloud_group", "on_premise", "cluster", "asg".
@@ -761,12 +777,18 @@ Return JSON matching the schema.`;
   });
 
   // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
+  let viteServer: { close: () => Promise<void> } | null = null;
+  if (!isProd) {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        hmr: false,
+      },
       appType: "spa",
     });
+    viteServer = vite;
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
@@ -776,9 +798,26 @@ Return JSON matching the schema.`;
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`CloudCraft Server running on http://0.0.0.0:${PORT}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      if (viteServer) {
+        viteServer.close().finally(() => process.exit(0));
+      } else {
+        process.exit(0);
+      }
+    });
+    setTimeout(() => process.exit(0), 1500).unref();
+  };
+
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error("Failed to start server:", err);
+  process.exit(1);
+});

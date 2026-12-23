@@ -79,6 +79,30 @@ const CONTAINER_OPTIONS: ContainerOptionItem[] = [
     icon: <Globe className="w-3.5 h-3.5 text-[#0086FF] shrink-0" />
   },
   {
+    id: 'huawei_region',
+    btnId: 'btn-container-huaweiregion',
+    type: 'region',
+    provider: 'huawei',
+    category: 'region',
+    label: 'Huawei Region',
+    badge: 'Huawei',
+    badgeColor: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
+    description: 'Região Huawei Cloud (ex: sa-brazil-1, la-south-2)',
+    icon: <Globe className="w-3.5 h-3.5 text-[#CF0A2C] shrink-0" />
+  },
+  {
+    id: 'alibaba_region',
+    btnId: 'btn-container-alibabaregion',
+    type: 'region',
+    provider: 'alibaba',
+    category: 'region',
+    label: 'Alibaba Region',
+    badge: 'Alibaba',
+    badgeColor: 'text-orange-400 bg-orange-500/10 border-orange-500/20',
+    description: 'Região Alibaba Cloud (ex: ap-southeast-1, eu-central-1)',
+    icon: <Globe className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+  },
+  {
     id: 'compartment',
     btnId: 'btn-container-compartment',
     type: 'compartment',
@@ -332,6 +356,30 @@ const CONTAINER_OPTIONS: ContainerOptionItem[] = [
     badgeColor: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
     description: 'Sub-rede (Subnet) da MGC VPC',
     icon: <Box className="w-3.5 h-3.5 text-[#0086FF] shrink-0" />
+  },
+  {
+    id: 'huawei_subnet',
+    btnId: 'btn-container-huaweisubnet',
+    type: 'subnet',
+    provider: 'huawei',
+    category: 'subnet',
+    label: 'Huawei Subnet',
+    badge: 'Huawei VPC',
+    badgeColor: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
+    description: 'Sub-rede (Subnet) da Huawei Cloud VPC',
+    icon: <Box className="w-3.5 h-3.5 text-[#CF0A2C] shrink-0" />
+  },
+  {
+    id: 'alibaba_subnet',
+    btnId: 'btn-container-alibabasubnet',
+    type: 'subnet',
+    provider: 'alibaba',
+    category: 'subnet',
+    label: 'Alibaba VSwitch',
+    badge: 'Alibaba VPC',
+    badgeColor: 'text-orange-400 bg-orange-500/10 border-orange-500/20',
+    description: 'Sub-rede (VSwitch) da Alibaba Cloud VPC',
+    icon: <Box className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
   }
 ];
 
@@ -480,7 +528,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
       </div>
       <div style="display: flex; flex-direction: column;">
         <span style="font-size: 12px; font-weight: 800; color: ${isLight ? '#0f172a' : '#f8fafc'};">${icon.name}</span>
-        <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: ${icon.brandColor || '#3b82f6'};">${icon.provider === 'magalu' ? 'MGC' : icon.provider}</span>
+        <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: ${icon.brandColor || '#3b82f6'};">${icon.provider === 'magalu' ? 'MGC' : icon.provider === 'huawei' ? 'Huawei' : icon.provider === 'alibaba' ? 'Alibaba' : icon.provider}</span>
       </div>
     `;
     
@@ -521,6 +569,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
       case 'gcp': return 'GCP Network';
       case 'oci': return 'OCI Network';
       case 'magalu': return 'MGC VPC';
+      case 'huawei': return 'Huawei VPC';
+      case 'alibaba': return 'Alibaba VPC';
       case 'onprem': return 'On-Prem Network';
       case 'c4': return 'C4 System Boundary';
       case 'archimate': return 'ArchiMate Boundary';
@@ -536,6 +586,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
       case 'gcp': return 'GCP Subnet';
       case 'oci': return 'OCI Subnet';
       case 'magalu': return 'MGC Subnet';
+      case 'huawei': return 'Huawei Subnet';
+      case 'alibaba': return 'Alibaba VSwitch';
       case 'onprem': return 'On-Prem VLAN';
       case 'c4': return 'C4 Container Boundary';
       case 'archimate': return 'ArchiMate Group';
@@ -552,6 +604,10 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
       matchesProvider = icon.category === 'ai' || icon.key.startsWith('ai_');
     } else if (selectedProvider === 'magalu') {
       matchesProvider = icon.provider === 'magalu';
+    } else if (selectedProvider === 'huawei') {
+      matchesProvider = icon.provider === 'huawei';
+    } else if (selectedProvider === 'alibaba') {
+      matchesProvider = icon.provider === 'alibaba';
     } else if (selectedProvider === 'onprem') {
       matchesProvider = icon.provider === 'onprem';
     } else if (selectedProvider === 'c4') {
@@ -910,6 +966,38 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                     </div>
                     <span className={`text-[10px] ${isLight ? 'text-slate-600 font-medium' : 'text-slate-500'}`}>Virtual Private Cloud</span>
                   </button>
+
+                  <button
+                    onClick={() => {
+                      onAddContainer('vpc', 'huawei');
+                      setIsNetworkDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 flex items-center justify-between text-xs transition-colors ${
+                      isLight ? 'hover:bg-slate-100 text-slate-900' : 'hover:bg-white/10 text-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <span className="w-2 h-2 rounded-full bg-[#CF0A2C] inline-block"></span>
+                      <span className={`font-semibold ${isLight ? 'text-rose-950' : 'text-rose-300'}`}>Huawei VPC</span>
+                    </div>
+                    <span className={`text-[10px] ${isLight ? 'text-slate-600 font-medium' : 'text-slate-500'}`}>Virtual Private Cloud</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      onAddContainer('vpc', 'alibaba');
+                      setIsNetworkDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 flex items-center justify-between text-xs transition-colors ${
+                      isLight ? 'hover:bg-slate-100 text-slate-900' : 'hover:bg-white/10 text-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <span className="w-2 h-2 rounded-full bg-[#FF6A00] inline-block"></span>
+                      <span className={`font-semibold ${isLight ? 'text-orange-950' : 'text-orange-300'}`}>Alibaba VPC</span>
+                    </div>
+                    <span className={`text-[10px] ${isLight ? 'text-slate-600 font-medium' : 'text-slate-500'}`}>Virtual Private Cloud</span>
+                  </button>
                 </div>
               </div>
             )}
@@ -920,7 +1008,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
           <button
             id="btn-add-subnet"
             onClick={() => {
-              if (selectedProvider === 'all' || selectedProvider === 'generic') {
+              if (selectedProvider === 'all' || selectedProvider === 'generic' || selectedProvider === 'ai') {
                 setIsSubnetDropdownOpen(!isSubnetDropdownOpen);
               } else {
                 onAddContainer('subnet', selectedProvider);
@@ -931,7 +1019,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
                 : 'bg-white/5 hover:bg-white/10 border-white/5 text-slate-300'
             }`}
-            title="Adicionar Subnet (AWS, Azure, GCP, OCI ou MGC)"
+            title="Adicionar Subnet (AWS, Azure, GCP, OCI, MGC, Huawei ou Alibaba)"
           >
             <div className="flex items-center space-x-1.5 truncate">
               <Box className={`w-3.5 h-3.5 shrink-0 ${
@@ -940,6 +1028,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 selectedProvider === 'gcp' ? 'text-blue-500' :
                 selectedProvider === 'oci' ? 'text-red-500' :
                 selectedProvider === 'magalu' ? 'text-[#0086FF]' :
+                selectedProvider === 'huawei' ? 'text-[#CF0A2C]' :
+                selectedProvider === 'alibaba' ? 'text-[#FF6A00]' :
                 'text-emerald-500'
               }`} />
               <span className="truncate">{getSubnetButtonText()}</span>
@@ -1060,11 +1150,47 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   </div>
                   <span className={`text-[10px] ${isLight ? 'text-slate-600 font-medium' : 'text-slate-500'}`}>MGC VPC Subnet</span>
                 </button>
+
+                {/* Huawei Subnet */}
+                <button
+                  id="btn-add-subnet-huawei"
+                  onClick={() => {
+                    onAddContainer('subnet', 'huawei');
+                    setIsSubnetDropdownOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-1.5 flex items-center justify-between text-xs transition-colors ${
+                    isLight ? 'hover:bg-slate-100 text-slate-900' : 'hover:bg-white/10 text-slate-200'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <span className="w-2 h-2 rounded-full bg-[#CF0A2C] inline-block shrink-0"></span>
+                    <span className={`font-semibold ${isLight ? 'text-rose-950' : 'text-rose-300'}`}>Huawei Subnet</span>
+                  </div>
+                  <span className={`text-[10px] ${isLight ? 'text-slate-600 font-medium' : 'text-slate-500'}`}>Huawei VPC Subnet</span>
+                </button>
+
+                {/* Alibaba VSwitch */}
+                <button
+                  id="btn-add-subnet-alibaba"
+                  onClick={() => {
+                    onAddContainer('subnet', 'alibaba');
+                    setIsSubnetDropdownOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-1.5 flex items-center justify-between text-xs transition-colors ${
+                    isLight ? 'hover:bg-slate-100 text-slate-900' : 'hover:bg-white/10 text-slate-200'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <span className="w-2 h-2 rounded-full bg-[#FF6A00] inline-block shrink-0"></span>
+                    <span className={`font-semibold ${isLight ? 'text-orange-950' : 'text-orange-300'}`}>Alibaba VSwitch</span>
+                  </div>
+                  <span className={`text-[10px] ${isLight ? 'text-slate-600 font-medium' : 'text-slate-500'}`}>VPC VSwitch</span>
+                </button>
               </div>
             </div>
           )}
 
-          {/* Container Scopes / Groups List Dropdown (AWS Region, Azure Region, GCP Region, OCI Region, Magalu Region, Compartment, ASG, etc.) */}
+          {/* Container Scopes / Groups List Dropdown */}
           <div className="relative" ref={containerDropdownRef}>
             {(() => {
               const currentContainerOption = (() => {
@@ -1077,6 +1203,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 if (selectedProvider === 'gcp') return CONTAINER_OPTIONS.find((o) => o.id === 'gcp_region') || CONTAINER_OPTIONS[0];
                 if (selectedProvider === 'oci') return CONTAINER_OPTIONS.find((o) => o.id === 'oci_region') || CONTAINER_OPTIONS[0];
                 if (selectedProvider === 'magalu') return CONTAINER_OPTIONS.find((o) => o.id === 'magalu_region') || CONTAINER_OPTIONS[0];
+                if (selectedProvider === 'huawei') return CONTAINER_OPTIONS.find((o) => o.id === 'huawei_region') || CONTAINER_OPTIONS[0];
+                if (selectedProvider === 'alibaba') return CONTAINER_OPTIONS.find((o) => o.id === 'alibaba_region') || CONTAINER_OPTIONS[0];
                 return CONTAINER_OPTIONS.find((o) => o.id === 'aws_region') || CONTAINER_OPTIONS[0];
               })();
 
@@ -1129,7 +1257,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                           isLight ? 'text-blue-900' : 'text-blue-400'
                         }`}>
                           <span>Regiões de Nuvem (Regions)</span>
-                          <span className="text-[8px] font-mono bg-blue-500/10 px-1 rounded">5 clouds</span>
+                          <span className="text-[8px] font-mono bg-blue-500/10 px-1 rounded">7 clouds</span>
                         </div>
                         <div className="space-y-0.5 mt-0.5">
                           {regions.map((opt) => (
@@ -1310,8 +1438,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
             </span>
           </div>
 
-          {/* Individual Cloud Group Buttons: AWS, Azure, GCP, OCI, Magalu, On-Premise */}
-          <div className="grid grid-cols-6 gap-1 pt-0.5">
+          {/* Individual Cloud Group Buttons: AWS, Azure, GCP, OCI, MGC, Huawei, Alibaba, On-Premise */}
+          <div className="grid grid-cols-4 gap-1 pt-0.5">
             {/* AWS */}
             <button
               id="btn-group-aws"
@@ -1402,6 +1530,42 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
               <span className="text-[9px] font-extrabold text-[#0086FF]">MGC</span>
             </button>
 
+            {/* Huawei Cloud */}
+            <button
+              id="btn-group-huawei"
+              onClick={() => onGroupByCloud ? onGroupByCloud('huawei') : onAddContainer('cloud_group', 'huawei')}
+              className={`flex flex-col items-center justify-center py-1.5 px-0.5 rounded-md border text-center transition-all group ${
+                isLight
+                  ? 'bg-white hover:bg-rose-50 border-slate-300 hover:border-[#CF0A2C] text-slate-900 shadow-sm'
+                  : 'bg-white/5 hover:bg-[#CF0A2C]/15 border-white/10 hover:border-[#CF0A2C]/60 text-slate-200'
+              }`}
+              title="Container Huawei Cloud (com título e ícone no topo à esquerda)"
+            >
+              <div
+                className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
+                dangerouslySetInnerHTML={{ __html: getCloudLogoSvg('huawei') }}
+              />
+              <span className="text-[9px] font-extrabold text-[#CF0A2C]">Huawei</span>
+            </button>
+
+            {/* Alibaba Cloud */}
+            <button
+              id="btn-group-alibaba"
+              onClick={() => onGroupByCloud ? onGroupByCloud('alibaba') : onAddContainer('cloud_group', 'alibaba')}
+              className={`flex flex-col items-center justify-center py-1.5 px-0.5 rounded-md border text-center transition-all group ${
+                isLight
+                  ? 'bg-white hover:bg-orange-50 border-slate-300 hover:border-[#FF6A00] text-slate-900 shadow-sm'
+                  : 'bg-white/5 hover:bg-[#FF6A00]/15 border-white/10 hover:border-[#FF6A00]/60 text-slate-200'
+              }`}
+              title="Container Alibaba Cloud (com título e ícone no topo à esquerda)"
+            >
+              <div
+                className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
+                dangerouslySetInnerHTML={{ __html: getCloudLogoSvg('alibaba') }}
+              />
+              <span className="text-[9px] font-extrabold text-[#FF6A00]">Alibaba</span>
+            </button>
+
             {/* On-Premise */}
             <button
               id="btn-group-onprem"
@@ -1435,6 +1599,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
             { id: 'gcp', label: 'GCP', color: isLight ? 'text-emerald-900' : 'text-emerald-400' },
             { id: 'oci', label: 'OCI', color: isLight ? 'text-red-900' : 'text-red-400' },
             { id: 'magalu', label: 'MGC', color: isLight ? 'text-[#0066CC] font-extrabold' : 'text-[#38BDF8] font-extrabold' },
+            { id: 'huawei', label: 'Huawei', color: isLight ? 'text-[#CF0A2C] font-extrabold' : 'text-[#F43F5E] font-extrabold' },
+            { id: 'alibaba', label: 'Alibaba', color: isLight ? 'text-[#EA580C] font-extrabold' : 'text-[#FF8A3D] font-extrabold' },
             { id: 'ai', label: 'IA', color: isLight ? 'text-purple-900' : 'text-purple-300' },
             { id: 'onprem', label: 'On-Premise', color: isLight ? 'text-slate-900 font-extrabold' : 'text-slate-300 font-extrabold' },
             { id: 'c4', label: 'C4 Model', color: isLight ? 'text-blue-900 font-extrabold' : 'text-blue-400 font-extrabold' },
@@ -1622,7 +1788,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                           className="absolute top-2 right-2 text-[8px] font-bold uppercase px-1.5 py-0.2 rounded opacity-90 group-hover:opacity-100"
                           style={{ backgroundColor: `${icon.brandColor}20`, color: icon.brandColor }}
                         >
-                          {icon.provider === 'magalu' ? 'MGC' : icon.provider}
+                          {icon.provider === 'magalu' ? 'MGC' : icon.provider === 'huawei' ? 'Huawei' : icon.provider === 'alibaba' ? 'Alibaba' : icon.provider}
                         </span>
 
                         {/* SVG Icon */}
@@ -1674,7 +1840,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                     className="absolute top-2 right-2 text-[9px] font-bold uppercase px-1.5 py-0.2 rounded opacity-90 group-hover:opacity-100"
                     style={{ backgroundColor: `${icon.brandColor}20`, color: icon.brandColor }}
                   >
-                    {icon.provider === 'generic' && icon.category === 'ai' ? 'AI' : icon.provider === 'magalu' ? 'MGC' : icon.provider}
+                    {icon.provider === 'generic' && icon.category === 'ai' ? 'AI' : icon.provider === 'magalu' ? 'MGC' : icon.provider === 'huawei' ? 'Huawei' : icon.provider === 'alibaba' ? 'Alibaba' : icon.provider}
                   </span>
 
                   {/* SVG Icon */}
