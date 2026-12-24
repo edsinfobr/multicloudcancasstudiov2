@@ -8,6 +8,12 @@ O formato segue as diretrizes do [Keep a Changelog](https://keepachangelog.com/p
 
 ## 📌 Sumário das Versões
 
+- [v2.0.0 (2026-12-24)](#v200---2026-12-24) - *Huawei Cloud & Alibaba Cloud, Internacionalização Completa (PT / EN / ES) & Inicialização Rápida do Servidor*
+- [v1.15.0 (2026-12-10)](#v1150---2026-12-10) - *Exportação em Planilhas (.xlsx / .csv), Mapa Global & DR Interativo e Edição de Arquitetura via Prompt com IA*
+- [v1.14.0 (2026-11-28)](#v1140---2026-11-28) - *Suporte Nativo à Magalu Cloud (MGC) — Serviços, Templates, FinOps & Terraform*
+- [v1.13.0 (2026-11-10)](#v1130---2026-11-10) - *Cloud Deploy Live, Motor Terraform CLI, Enterprise Architecture (C4/ArchiMate/TOGAF) & On-Premises*
+- [v1.12.0 (2026-10-19)](#v1120---2026-10-19) - *AWS Landing Zone & Security (SRA), Auto-Layout Inteligente & Rótulos de Conexão Orientados*
+- [v1.11.0 (2026-10-17)](#v1110---2026-10-17) - *Templates Corporativos de IA: OpenAI, Anthropic Claude, Google Gemini, Meta Llama & Multi-LLM Gateway*
 - [v1.10.0 (2026-10-06)](#v1100---2026-10-06) - *Calculadora de Custos com Modos Separados (Arquitetura Atual & Comparativo de Provedores)*
 - [v1.9.0 (2026-09-13)](#v190---2026-09-13) - *Novos Escopos e Grupos de Container (On-Premise, Cluster, App, Genérico, ASG, AWS Account & Azure RG)*
 - [v1.8.0 (2026-09-10)](#v180---2026-09-10) - *Preferências do Perfil de Usuário, Carimbo Padrão & Sincronização de Menus*
@@ -19,6 +25,141 @@ O formato segue as diretrizes do [Keep a Changelog](https://keepachangelog.com/p
 - [v1.2.0 (2026-08-20)](#v120---2026-08-20) - *Suporte OCI (Oracle Cloud) & Biblioteca de Templates Oficiais*
 - [v1.1.0 (2026-08-10)](#v110---2026-08-10) - *Calculadora FinOps Multicloud & Gerador Terraform IaC*
 - [v1.0.0 (2026-08-01)](#v100---2026-08-01) - *Lançamento Inicial da Plataforma*
+
+---
+
+## [v2.0.0] - 2026-12-24
+
+### 🌟 Destaque
+Grande marco **v2.0.0** consolidando o **MultiCloud Canvas Studio** com **7 nuvens globais e brasileiras** através da inclusão completa da **Huawei Cloud** e **Alibaba Cloud**, **internacionalização 100% integral em 3 idiomas (Português, English e Español)** em todos os menus, modais e fluxos da plataforma, além de otimização crítica da inicialização do servidor de desenvolvimento.
+
+### ✨ Adicionado
+- **Suporte Completo à Huawei Cloud (`huaweiIcons.ts`)**:
+  - 14 serviços oficiais categorizados: **ECS**, **CCE (Kubernetes)**, **FunctionGraph**, **OBS**, **EVS**, **RDS**, **GaussDB**, **DCS Redis**, **VPC**, **ELB**, **WAF**, **CDN**, **ModelArts** e **GaussDB (DWS)**.
+  - Regiões LATAM e globais mapeadas no catálogo e no Mapa Global (`sa-brazil-1`, `la-south-2`, `ap-southeast-3`, `eu-west-101`).
+  - 2 templates arquiteturais prontos: *Huawei Cloud CCE Microservices & GaussDB (`sa-brazil-1`)* e *Huawei Cloud LATAM Multi-Region DR (`sa-brazil-1` ↔ `la-south-2`)*.
+  - Estimativa FinOps dedicada, exportação em planilhas e geração de código Terraform com provider oficial `huaweicloud/huaweicloud`.
+- **Suporte Completo à Alibaba Cloud (`alibabaIcons.ts`)**:
+  - 14 serviços oficiais categorizados: **ECS**, **ACK (Kubernetes)**, **Function Compute**, **OSS**, **NAS**, **ApsaraDB RDS**, **PolarDB**, **Tair (Redis)**, **VPC / VSwitch**, **ALB / SLB**, **WAF**, **CDN**, **PAI / Qwen** e **MaxCompute**.
+  - Regiões globais mapeadas (`ap-southeast-1`, `eu-central-1`, `us-east-1`, `cn-hangzhou`).
+  - 2 templates arquiteturais prontos: *Alibaba Cloud ACK Microservices & PAI GenAI (`ap-southeast-1`)* e *Alibaba Cloud Global Multi-Region GDN (`ap-southeast-1` ↔ `eu-central-1` ↔ `us-east-1`)*.
+  - Estimativa FinOps dedicada, exportação em planilhas e geração de código Terraform com provider oficial `aliyun/alicloud`.
+- **Internacionalização Completa em 3 Idiomas (`PT-BR`, `EN`, `ES`)**:
+  - Novo sistema centralizado `LanguageContext`, dicionário `translations.ts` e seletor `LanguageSelector` na barra superior e na tela de autenticação.
+  - Tradução dinâmica e instantânea de todos os **28 componentes**, menus, barras de ferramentas, painéis laterais, Mapa Global, Calculadora FinOps, Modais de IA, Propostas, Cloud Deploy, Google Drive/Gmail, Documentação e Changelog.
+  - Persistência automática do idioma escolhido pelo usuário.
+
+### 🔄 Modificado
+- **Tela de Autenticação (`AuthScreen`)**: Reposicionamento e destaque visual do título principal e identidade da marca na tela de entrada.
+- **Performance e Estabilidade do Servidor (`server.ts`)**:
+  - Vinculação imediata da porta `3000` antes da inicialização assíncrona do middleware Vite, eliminando timeouts de inicialização em ambientes de container.
+  - Desativação explícita do WebSocket HMR (`ws: false`, `hmr: false`) e watchers de sistema de arquivos (`watch: null`) durante a execução em middleware para reduzir consumo de CPU/memória.
+  - Encerramento rápido de conexões *keep-alive* (`closeAllConnections`) durante `SIGTERM`/`SIGINT` para reinicializações instantâneas.
+
+---
+
+## [v1.15.0] - 2026-12-10
+
+### 🌟 Destaque
+Três grandes entregas voltadas para engenharia de dados, resiliência global e produtividade assistida por IA: **Exportação Estruturada em Planilhas (`.xlsx` e `.csv`)**, **Visão Interativa de Mapa Global & Disaster Recovery (DR)** e **Alteração Incremental de Arquitetura via Prompt em Linguagem Natural**.
+
+### ✨ Adicionado
+- **Exportação em Planilhas Excel (`.xlsx`) e CSV (`spreadsheetExport.ts`)**:
+  - Workbook Excel multi-abas gerado automaticamente com auto-ajuste de largura de colunas: **Resumo**, **Recursos**, **Redes e Containers**, **Conexoes** e **Comparativo Custos**.
+  - Exportação **CSV UTF-8 com BOM** preservando acentuação no Microsoft Excel, Google Sheets, Power BI e Python/pandas.
+  - Exportação dedicada de relatório FinOps multi-abas diretamente na Calculadora de Custos (com suporte a moeda USD/BRL e taxa de câmbio configurável).
+- **Visão de Mapa Global & Disaster Recovery (`GlobalMapView.tsx`, `cloudRegions.ts`, `globalDrTemplates.ts`)**:
+  - Mapa-múndi vetorial interativo em projeção Natural Earth (`d3-geo` + `world-atlas` + `topojson-client`) com presets de câmera (**Mundo**, **Brasil**, **Américas**, **Europa**, **APAC**) e zoom/pan fluidos.
+  - Mapeamento geográfico das regiões das principais nuvens com cálculo de distância geodésica (km) e latência estimada (RTT em ms) entre sites.
+  - Simulador de estratégias de Disaster Recovery (**Active-Active**, **Warm Standby**, **Pilot Light**, **Active-Passive**) com métricas de **RTO / RPO** e simulação interativa de falha regional (*Failover*).
+  - Templates prontos de topologias globais e transatlânticas de DR + exportação do mapa em PNG de alta resolução.
+- **Edição Incremental de Arquitetura por Prompt com IA (`AiModifyBar.tsx` + `/api/ai/modify`)**:
+  - Barra flutuante *"Alterar com IA"* diretamente sobre o canvas para solicitar modificações na arquitetura atual em linguagem natural (ex.: adicionar WAF, criar replicação multi-região, incluir cache Redis ou migrar provedor).
+  - Resumo estruturado de mudanças (*diff* visual de itens adicionados, modificados e removidos), histórico de edições da sessão, normalização automática anti-sobreposição de layout e botão de **Desfazer (Undo)** instantâneo.
+
+### 🛡️ Segurança
+- **Proteção contra Formula Injection em Planilhas**: Sanitização automática de células textuais iniciadas por `=`, `+`, `-`, `@`, `\t` ou `\r` tanto em `.xlsx` quanto em `.csv`, mantendo valores numéricos intactos.
+
+---
+
+## [v1.14.0] - 2026-11-28
+
+### 🌟 Destaque
+Suporte nativo e completo à **Magalu Cloud (MGC)**, trazendo a nuvem brasileira para modelagem visual, estimativa FinOps, templates prontos de soberania de dados (LGPD) e geração de código **Terraform (`magalucloud/mgc`)**.
+
+### ✨ Adicionado
+- **Catálogo Oficial Magalu Cloud (`magaluIcons.ts`)**:
+  - Serviços dedicados com identidade visual oficial: **Virtual Machines** (`mgc_virtual_machine_instances`), **Kubernetes MKS** (`mgc_kubernetes_cluster`), **Container Registry** (`mgc_container_registry`), **Block Storage NVMe** (`mgc_block_storage_volumes`), **Object Storage S3** (`mgc_object_storage_buckets`), **VPC** (`mgc_network_vpcs`) e **Databases DBaaS** (`mgc_dbaas_instances`).
+- **4 Templates Prontos para MGC (`mgcTemplates.ts`)**:
+  - *MGC Cloud-Native Microservices (MKS + Container Registry + DBaaS)*.
+  - *MGC 3-Tier Web App Alta Disponibilidade (VMs + NVMe + DBaaS)*.
+  - *MGC Data Lake & Disaster Recovery Multi-Região (`br-se1` → `br-ne1`)*.
+  - *MGC + AWS Multi-Cloud Soberania de Dados (LGPD Brasil)*.
+- **Regiões Brasileiras & IaC**:
+  - Suporte às regiões `br-se1` (Sudeste) e `br-ne1` (Nordeste) no catálogo de regiões, FinOps e geração automática de blocos Terraform para o provedor `magalucloud/mgc`.
+
+---
+
+## [v1.13.0] - 2026-11-10
+
+### 🌟 Destaque
+Evolução para plataforma de engenharia completa com **Cloud Deploy Live (AWS/GCP/Azure/OCI)**, **Motor de Execução Terraform CLI**, frameworks de **Arquitetura Corporativa (C4 Model, ArchiMate 3.2 e TOGAF ADM)**, catálogo **On-Premises** e **Modo Apresentação**.
+
+### ✨ Adicionado
+- **Cloud Deploy Live (`CloudDeployModal.tsx`, `server/cloudAuthVerifier.ts`, `server/cloudSessionStore.ts`)**:
+  - Conexão autenticada via APIs oficiais de **AWS, GCP, Azure e OCI** com credenciais efêmeras armazenadas exclusivamente em memória RAM no servidor.
+  - Descoberta e importação automática de recursos reais em execução diretamente para o canvas.
+  - Controle operacional direto (**Start / Stop / Reboot**) de recursos compatíveis com atualização de estado em tempo real.
+- **Motor Terraform CLI (`server/terraformEngine.ts`)**:
+  - Execução assíncrona real de `terraform init`, `validate`, `plan` (com resumo visual de adições, alterações e destruições), `apply`, `refresh`, `destroy` e ações direcionadas por recurso.
+- **Enterprise Architecture & On-Premises**:
+  - Novos catálogos e templates para **C4 Model** (`c4Icons.ts`), **ArchiMate 3.2** (`archimateIcons.ts`), **TOGAF ADM** (`togafIcons.ts`) e **On-Premises** (`onPremisesIcons.ts` — VMware vSphere/vCenter, Nutanix AHV, Hyper-V, Datacenter, Firewalls).
+- **Produtividade & Apresentação**:
+  - **Modo Apresentação (`PresentationHud.tsx`)** em tela cheia com controles limpos para demonstrações executivas.
+  - **Detector de Nós Órfãos (`OrphanNodesModal.tsx`)** para identificar componentes desconectados na topologia.
+  - **Normalizador de Layout de Templates (`templateLayout.ts`)** prevenindo sobreposição de nós e cabeçalhos de VPC/Subredes.
+  - Expansão completa do catálogo AWS em módulos especializados (Compute, Containers, Databases RDS/NoSQL, Networking, Security, AI/ML, Analytics, DevTools, Media, Migration, Blockchain, Braket e WorkSpaces).
+
+---
+
+## [v1.12.0] - 2026-10-19
+
+### 🌟 Destaque
+Adição dos **6 serviços essenciais de AWS Landing Zone, Governança & Segurança (AWS SRA)**, além do **Auto-Layout Inteligente** com 1 clique e **Rótulos de Conexão Orientados**.
+
+### ✨ Adicionado
+- **6 Novos Serviços AWS Security & Governance**:
+  - **AWS Control Tower**: setup multi-conta com guardrails preventivos e detectivos.
+  - **IAM Identity Center**: SSO corporativo unificado e federação SAML 2.0 / OIDC.
+  - **Central Log Archive (S3)**: bucket imutável com Object Lock e criptografia KMS CMK.
+  - **Amazon GuardDuty**: detecção contínua de ameaças com ML em DNS, VPC Flow Logs, CloudTrail e EKS.
+  - **AWS Config**: inventário contínuo e auditoria de conformidade de regras.
+  - **AWS Network Firewall**: inspeção profunda de pacotes (DPI) e IPS com regras Suricata na VPC.
+- **Template Oficial AWS Landing Zone & Security Architecture (SRA)** com suporte completo a Terraform IaC e FinOps.
+- **Auto-Layout Inteligente (`autoLayout.ts`)**: botão com 1 clique que reorganiza nós e contêineres eliminando sobreposições.
+- **Rótulos de Conexão Orientados & Compactos**: rótulos de protocolo/porta acompanham dinamicamente a orientação horizontal ou vertical das conexões.
+
+### 🔄 Modificado
+- Catálogo lateral e busca atualizados com tags de governança e segurança corporativa AWS.
+- Espaçamento otimizado entre nós para desobstruir badges de protocolos e linhas de fluxo.
+
+---
+
+## [v1.11.0] - 2026-10-17
+
+### 🌟 Destaque
+Adição de **Templates Corporativos de IA Generativa** cobrindo **OpenAI, Anthropic Claude, Google Gemini, Meta Llama** e um **Multi-LLM Enterprise Gateway**, com busca e filtro dedicados na galeria de templates.
+
+### ✨ Adicionado
+- **Template OpenAI Enterprise Platform**: GPT-4o, Assistants API, Pinecone Vector DB para RAG, LangChain, cache semântico Redis e S3.
+- **Template Anthropic Claude Agentic Swarm**: agentes autônomos com Claude 3.5/3.7 Sonnet no AWS Bedrock, CrewAI, Qdrant e DynamoDB.
+- **Template Google Gemini Multimodal AI**: processamento multimodal com Gemini Flash/Pro, Vertex AI Search e BigQuery.
+- **Template Meta Llama 3.3 Private Cloud**: inferência privada com cluster GPU NVIDIA H100 vLLM, ChromaDB e Llama Guard.
+- **Template Multi-LLM Enterprise Gateway**: roteamento unificado com failover automático e otimização de custo/latência entre OpenAI, Claude, Gemini e Meta.
+- **Aba de Filtro "Soluções de IA"** e campo de busca em tempo real no modal de templates (`TemplateModal`).
+
+### 🔄 Modificado
+- Galeria de templates aprimorada com badges coloridos por provedor de IA e tags de componentes-chave.
 
 ---
 

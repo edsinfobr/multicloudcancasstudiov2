@@ -10,6 +10,75 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_DATA: ChangelogEntry[] = [
   {
+    version: 'v2.0.0',
+    date: '24/12/2026',
+    title: 'Huawei Cloud & Alibaba Cloud, Internacionalização Completa (PT / EN / ES) & Inicialização Rápida do Servidor',
+    highlight: 'Expansão para 7 nuvens globais e brasileiras com inclusão completa de Huawei Cloud e Alibaba Cloud, tradução integral da plataforma em Português, Inglês e Espanhol, além de inicialização instantânea e estável do servidor.',
+    added: [
+      'Huawei Cloud: 14 serviços oficiais (ECS, CCE, FunctionGraph, OBS, EVS, RDS, GaussDB, DCS Redis, VPC, ELB, WAF, CDN, ModelArts, GaussDB DWS), regiões LATAM/globais (sa-brazil-1, la-south-2, ap-southeast-3, eu-west-101), 2 templates prontos, FinOps e Terraform (huaweicloud/huaweicloud)',
+      'Alibaba Cloud: 14 serviços oficiais (ECS, ACK, Function Compute, OSS, NAS, ApsaraDB RDS, PolarDB, Tair/Redis, VPC/VSwitch, ALB/SLB, WAF, CDN, PAI/Qwen, MaxCompute), regiões globais (ap-southeast-1, eu-central-1, us-east-1, cn-hangzhou), 2 templates prontos, FinOps e Terraform (aliyun/alicloud)',
+      'Internacionalização 100% completa em 3 idiomas (Português PT-BR, English EN e Español ES) em todos os 28 componentes, menus, modais, Mapa Global, Calculadora FinOps, Documentação e Changelog',
+      'Seletor de idioma dinâmico (LanguageSelector) na Navbar e na tela de autenticação com persistência da preferência do usuário'
+    ],
+    changed: [
+      'Reposicionamento e destaque visual do nome do projeto no cabeçalho da tela de autenticação (AuthScreen)',
+      'Inicialização não-bloqueante do servidor Express/Vite na porta 3000, desativação de WebSockets/watchers desnecessários e encerramento imediato de conexões keep-alive para máxima estabilidade'
+    ]
+  },
+  {
+    version: 'v1.15.0',
+    date: '10/12/2026',
+    title: 'Exportação em Planilhas (.xlsx / .csv), Visão de Mapa Global & DR e Edição de Arquitetura via Prompt com IA',
+    highlight: 'Novas ferramentas de produtividade e engenharia global: exportação estruturada em Excel multi-abas e CSV, mapa-múndi interativo para arquiteturas globais e Disaster Recovery, e alteração incremental do diagrama por linguagem natural com Gemini.',
+    added: [
+      'Exportação em Planilha Excel (.xlsx) multi-abas (Resumo, Recursos, Redes e Containers, Conexoes e Comparativo Custos) com ajuste automático de colunas',
+      'Exportação em CSV UTF-8 com BOM compatível com Excel, Google Sheets, Power BI e Python/pandas, além de exportação FinOps multi-abas na Calculadora de Custos',
+      'Visão de Mapa Global & DR (GlobalMapView): mapa-múndi vetorial interativo com presets de câmera (Mundo, Brasil, Américas, Europa, APAC), cálculo de distância (km) e latência estimada (RTT em ms)',
+      'Simulador de estratégias de Disaster Recovery (Active-Active, Warm Standby, Pilot Light, Active-Passive) com RTO/RPO, simulação de failover regional, templates globais/DR e exportação do mapa em PNG',
+      'Alteração de Arquitetura via Prompt com IA (AiModifyBar): peça mudanças em linguagem natural diretamente no canvas com diff visual de itens adicionados/modificados/removidos, histórico de alterações, normalização automática de layout e Undo instantâneo'
+    ],
+    changed: [
+      'Integração direta do Mapa Global e da barra Alterar com IA na barra de navegação principal e no fluxo de histórico Undo/Redo'
+    ],
+    security: [
+      'Proteção contra Formula Injection (CSV/Excel Injection) sanitizando automaticamente campos textuais exportados em .xlsx e .csv'
+    ]
+  },
+  {
+    version: 'v1.14.0',
+    date: '28/11/2026',
+    title: 'Suporte Nativo à Magalu Cloud (MGC) — Nuvem Brasileira, Templates & Terraform',
+    highlight: 'Integração completa da Magalu Cloud (MGC) com catálogo oficial, regiões brasileiras (br-se1 e br-ne1), 4 templates prontos de produção e LGPD, cálculo FinOps e geração de código Terraform.',
+    added: [
+      'Catálogo Magalu Cloud (MGC): Virtual Machines, Kubernetes MKS, Container Registry, Block Storage NVMe, Object Storage S3, VPC e Databases DBaaS',
+      '4 Templates Prontos MGC: Cloud-Native Microservices (MKS), 3-Tier Web App HA, Data Lake & DR Multi-Região (br-se1 → br-ne1) e Multi-Cloud Soberania de Dados LGPD (MGC + AWS)',
+      'Geração de código Infrastructure as Code com o provedor oficial Terraform magalucloud/mgc e regiões br-se1 / br-ne1'
+    ],
+    changed: [
+      'Calculadora de Custos FinOps e Comparador Multi-Cloud ampliados para incluir a Magalu Cloud (MGC)'
+    ]
+  },
+  {
+    version: 'v1.13.0',
+    date: '10/11/2026',
+    title: 'Cloud Deploy Live, Motor Terraform CLI, Enterprise Architecture (C4 / ArchiMate / TOGAF) & On-Premises',
+    highlight: 'Evolução para plataforma completa de arquitetura corporativa e operações reais em nuvem: autenticação live em AWS/GCP/Azure/OCI, execução assíncrona de Terraform CLI, catálogos C4/ArchiMate/TOGAF/On-Premises e Modo Apresentação.',
+    added: [
+      'Cloud Deploy Live: conexão autenticada via APIs oficiais de AWS, GCP, Azure e OCI (credenciais mantidas apenas em RAM no servidor), descoberta/importação de recursos reais e controle Start / Stop / Reboot',
+      'Motor Terraform CLI: execução assíncrona real de init, validate, plan, apply, refresh, destroy e ações direcionadas por recurso com status ao vivo no canvas',
+      'Enterprise Architecture: catálogos e templates oficiais para C4 Model (Context/Container/Component), ArchiMate 3.2 e TOGAF ADM',
+      'Catálogo On-Premises & Híbrido: ícones dedicados para VMware vSphere/vCenter, Nutanix AHV, Hyper-V, servidores físicos, datacenters e firewalls locais',
+      'Modo Apresentação em tela cheia (PresentationHud), Detector de Nós Órfãos (OrphanNodesModal) e normalização automática anti-sobreposição de templates',
+      'Expansão massiva do catálogo AWS em módulos dedicados (Compute, Containers, Databases, Networking, Security, AI/ML, Analytics, DevTools, Media, Migration, Blockchain, Braket e WorkSpaces)'
+    ],
+    changed: [
+      'Engine de roteamento de conexões e posicionamento automático de templates aprimorados para diagramas corporativos de grande porte'
+    ],
+    security: [
+      'Credenciais de Cloud Deploy armazenadas exclusivamente em sessão efêmera na memória RAM do backend sem persistência em disco ou cliente'
+    ]
+  },
+  {
     version: 'v1.12.0',
     date: '19/10/2026',
     title: 'Novos Ícones AWS: Landing Zone, Governança & Segurança (Control Tower, IAM Identity Center, GuardDuty, Config, S3 Log Archive & Network Firewall)',

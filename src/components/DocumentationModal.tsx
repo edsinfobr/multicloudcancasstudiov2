@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Zap,
   Network,
+  Globe,
   Lock,
   Info
 } from 'lucide-react';
@@ -38,6 +39,7 @@ type DocSectionId =
   | 'quickstart'
   | 'providers'
   | 'network'
+  | 'global-map'
   | 'ai'
   | 'finops'
   | 'terraform'
@@ -84,7 +86,8 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
       title: tr('Arquitetura & Redes', 'Architecture & Networking', 'Arquitectura y Redes'),
       items: [
         { id: 'providers', label: tr('Provedores & Ícones', 'Providers & Icons', 'Proveedores e Íconos'), icon: Cloud },
-        { id: 'network', label: tr('Redes & Conexões', 'Networks & Connections', 'Redes y Conexiones'), icon: Network }
+        { id: 'network', label: tr('Redes & Conexões', 'Networks & Connections', 'Redes y Conexiones'), icon: Network },
+        { id: 'global-map', label: tr('Mapa Global & DR', 'Global Map & DR', 'Mapa Global y DR'), icon: Globe, badge: tr('Novo', 'New', 'Nuevo') }
       ]
     },
     {
@@ -561,6 +564,53 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                       <div className="p-2 rounded bg-black/20 border border-white/5">PostgreSQL: 5432</div>
                       <div className="p-2 rounded bg-black/20 border border-white/5">Redis: 6379</div>
                     </div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {activeSection === 'global-map' && (
+              <section className="space-y-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>{tr('Topologia Geográfica & Continuidade de Negócios', 'Geographic Topology & Business Continuity', 'Topología Geográfica y Continuidad de Negocio')}</span>
+                  </div>
+                  <h2 className="text-xl font-bold tracking-tight">{tr('Visão de Mapa Global & Disaster Recovery (DR)', 'Global Map & Disaster Recovery (DR) View', 'Vista de Mapa Global y Disaster Recovery (DR)')}</h2>
+                  <p className={`text-sm ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                    {tr(
+                      'Planeje e apresente arquiteturas distribuídas globalmente e planos de contingência multi-região sobre um mapa-múndi vetorial interativo:',
+                      'Plan and present globally distributed architectures and multi-region contingency plans on an interactive vector world map:',
+                      'Planifica y presenta arquitecturas distribuidas globalmente y planes de contingencia multirregión sobre un mapamundi vectorial interactivo:'
+                    )}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className={`p-4 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.02] border-white/10'}`}>
+                    <h4 className="font-bold text-xs text-sky-400 uppercase tracking-wider mb-1">
+                      {tr('Cobertura das 7 Nuvens & Presets', '7-Cloud Coverage & Camera Presets', 'Cobertura de 7 Nubes y Presets')}
+                    </h4>
+                    <p className={`text-xs leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                      {tr(
+                        'Mapeia regiões de AWS, Azure, GCP, OCI, Magalu Cloud (br-se1/br-ne1), Huawei Cloud e Alibaba Cloud com enquadramento rápido para Mundo, Brasil, Américas, Europa e APAC.',
+                        'Maps regions across AWS, Azure, GCP, OCI, Magalu Cloud (br-se1/br-ne1), Huawei Cloud, and Alibaba Cloud with instant camera presets for World, Brazil, Americas, Europe, and APAC.',
+                        'Mapea regiones de AWS, Azure, GCP, OCI, Magalu Cloud (br-se1/br-ne1), Huawei Cloud y Alibaba Cloud con encuadres rápidos para Mundo, Brasil, Américas, Europa y APAC.'
+                      )}
+                    </p>
+                  </div>
+
+                  <div className={`p-4 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.02] border-white/10'}`}>
+                    <h4 className="font-bold text-xs text-emerald-400 uppercase tracking-wider mb-1">
+                      {tr('Latência (RTT), RTO/RPO & Failover', 'Latency (RTT), RTO/RPO & Failover', 'Latencia (RTT), RTO/RPO y Failover')}
+                    </h4>
+                    <p className={`text-xs leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                      {tr(
+                        'Calcula distância (km) e latência estimada (ms) entre regiões, simula estratégias Active-Active, Warm Standby, Pilot Light e Active-Passive, e testa falhas regionais em tempo real.',
+                        'Calculates geodesic distance (km) and estimated RTT (ms) across regions, simulates Active-Active, Warm Standby, Pilot Light, and Active-Passive strategies, and tests regional failover live.',
+                        'Calcula distancia (km) y latencia estimada (ms) entre regiones, simula estrategias Active-Active, Warm Standby, Pilot Light y Active-Passive, y prueba fallos regionales en vivo.'
+                      )}
+                    </p>
                   </div>
                 </div>
               </section>

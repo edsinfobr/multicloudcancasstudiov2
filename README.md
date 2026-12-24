@@ -2,12 +2,14 @@
 
 Uma plataforma web interativa para modelagem, documentação, estimativa de custos, geração de código **Terraform (IaC)** e **deploy/controle de infraestrutura real em nuvem** (**AWS, Azure, GCP, OCI, Magalu Cloud (MGC), Huawei Cloud, Alibaba Cloud, On-Premises, IA e Frameworks Corporativos**).
 
-🌐 **Acesse online:** [https://multicloudcanvas.com](https://multicloudcanvas.com)
+🌐 **Acesse online:** [https://multicloudcanvas.com](https://multicloudcanvas.com) · 📖 [Documentação Oficial](./DOCUMENTACAO.md) · 📝 [Histórico de Versões (v2.0.0)](./CHANGELOG.md)
 
+![Version](https://img.shields.io/badge/version-v2.0.0-6366f1.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![React](https://img.shields.io/badge/React-19.x-61dafb.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.x-38bdf8.svg)
+![i18n](https://img.shields.io/badge/i18n-PT--BR%20%7C%20EN%20%7C%20ES-10b981.svg)
 ![Terraform](https://img.shields.io/badge/IaC-Terraform%20CLI-7B42BC.svg)
 ![MGC](https://img.shields.io/badge/Cloud-Magalu%20Cloud%20(MGC)-0086FF.svg)
 ![Huawei Cloud](https://img.shields.io/badge/Cloud-Huawei%20Cloud-CF0A2C.svg)
@@ -53,13 +55,14 @@ A ferramenta também conta com **Assistente de IA integrado (Google Gemini)**, g
 ## ✨ Funcionalidades e Recursos Detalhados
 
 ### 🎨 Canvas Interativo & Catálogo Multicloud
-- **Arrastar e Soltar (Drag & Drop):** Adicione nós e serviços das principais nuvens (**AWS, Azure, GCP, OCI e Magalu Cloud / MGC**), On-Premises, IA e genéricos de infraestrutura/redes.
+- **Arrastar e Soltar (Drag & Drop):** Adicione nós e serviços das **7 nuvens suportadas (AWS, Azure, GCP, OCI, Magalu Cloud / MGC, Huawei Cloud e Alibaba Cloud)**, On-Premises, IA Generativa, Enterprise Architecture (C4, ArchiMate, TOGAF) e genéricos de infraestrutura/redes.
 - **Serviços Magalu Cloud (MGC):** Catálogo dedicado com identidade visual oficial da MGC incluindo **Virtual Machines** (`mgc_virtual_machine_instances`), **Kubernetes MKS** (`mgc_kubernetes_cluster`), **Container Registry** (`mgc_container_registry`), **Block Storage** (`mgc_block_storage_volumes`), **Object Storage** (`mgc_object_storage_buckets`), **VPC** (`mgc_network_vpcs`) e **Databases DBaaS** (`mgc_dbaas_instances`).
-- **Grupos & Camadas de Rede (Boundaries):** Agrupe componentes em VPCs, Subredes públicas/privadas (com campo CIDR dedicado exibido abaixo do nome), Regiões (incluindo `br-se1` e `br-ne1` da MGC), Clusters e Zonas de Disponibilidade.
-- **Conexões Inteligentes:** Crie links direcionais entre serviços com inferência automática de protocolo (HTTPS, gRPC, JDBC, PostgreSQL, Redis, AMQP, S3/Object Storage, etc.).
-- **Modo Grade e Alinhamento:** Canvas com navegação suave (Zoom, Pan, Minimapa) e grade de alinhamento configurável.
+- **Serviços Huawei Cloud & Alibaba Cloud:** 28 novos serviços oficiais (14 por provedor) cobrindo Compute, Containers (CCE/ACK), Serverless (FunctionGraph/FC), Storage (OBS/EVS/OSS/NAS), Databases (GaussDB/PolarDB/RDS/Redis), Networking (VPC/ELB/ALB/WAF/CDN) e AI/Analytics (ModelArts/PAI Qwen/DWS/MaxCompute).
+- **Grupos & Camadas de Rede (Boundaries):** Agrupe componentes em VPCs, Subredes públicas/privadas (com campo CIDR dedicado exibido abaixo do nome), Regiões globais e brasileiras (`br-se1`, `br-ne1`, `sa-brazil-1`), Contas/Assinaturas, Clusters, Auto Scaling Groups e Zonas de Disponibilidade.
+- **Conexões Inteligentes:** Crie links direcionais entre serviços com inferência automática de protocolo (HTTPS, gRPC, JDBC, PostgreSQL, Redis, AMQP, S3/Object Storage, etc.), rótulos orientados e animação de fluxo.
+- **Modo Grade, Auto-Layout & Apresentação:** Canvas com navegação suave (Zoom, Pan, Minimapa), Auto-Layout com 1 clique, detector de nós órfãos e Modo Apresentação em tela cheia.
 
-### 📐 Templates Prontos de Arquitetura (AWS, Azure, GCP, OCI, MGC)
+### 📐 Templates Prontos de Arquitetura (AWS, Azure, GCP, OCI, MGC, Huawei, Alibaba, IA & Global DR)
 - **AWS:**
   - **AWS High Availability 3-Tier Web App (IaaS):** Web app de 3 camadas em Multi-AZ com ALB, EC2 Auto Scaling e Multi-AZ RDS PostgreSQL.
   - **AWS Serverless & Event-Driven Microservices (PaaS):** Arquitetura orientada a eventos com Route 53, CloudFront, API Gateway, Lambda, DynamoDB, EventBridge, SQS e SNS.
@@ -101,22 +104,31 @@ A ferramenta também conta com **Assistente de IA integrado (Google Gemini)**, g
 - Suporte a carimbo de identificação técnica contendo **Projeto**, **Autor**, **Papel/Cargo** e **Data**.
 - Ativável sob demanda no painel de detalhes (desativado por padrão no canvas para manter o visual limpo).
 
+### 🌍 Visão de Mapa Global & Disaster Recovery (DR)
+- **Mapa-Múndi Vetorial Interativo:** Visualização geográfica (`d3-geo` + `world-atlas`) das regiões ativas nas **7 nuvens**, com presets de câmera (**Mundo**, **Brasil**, **Américas**, **Europa** e **APAC**).
+- **Latência & Simulador de Failover:** Cálculo automático de distância (km) e latência estimada (RTT em ms), simulação de estratégias de DR (**Active-Active**, **Warm Standby**, **Pilot Light**, **Active-Passive**) com métricas de **RTO / RPO**, simulação de falha regional e exportação do mapa em PNG.
+
 ### 🤖 Assistente de IA com Google Gemini
 - **Gerador de Arquitetura por Prompt:** Descreva um cenário (ex: *"Arquitetura serverless microsserviços AWS com Lambda, DynamoDB e API Gateway"*) e receba o diagrama montado automaticamente.
+- **Alteração Incremental via Prompt (`Alterar com IA`):** Barra dedicada no canvas para pedir alterações em linguagem natural sobre a arquitetura existente (ex: *"adicione WAF e failover multi-região"*, *"inclua cache Redis"* ou *"migre para Huawei Cloud"*), com resumo visual de mudanças (*diff*), normalização automática de layout e **Undo** instantâneo.
 - **Análise & Auditoria de Arquitetura:** Avaliação automática do diagrama quanto a Single Points of Failure (SPOF), melhores práticas de segurança e oportunidades de redução de custos.
 
-### 💰 Estimador de Custos em Tempo Real
-- Cálculo financeiro mensal dinâmico baseado nos nós selecionados no diagrama.
-- **Exportação Financeira:** Baixe a planilha de custos em **CSV** ou gere um **Relatório PDF de Custos** detalhado.
+### 💰 Estimador de Custos FinOps & Exportação em Planilhas (`.xlsx` / `.csv`)
+- **Cálculo em Tempo Real & Comparador Multi-Cloud:** Estimativa mensal e anual em **USD** e **BRL** (câmbio configurável) com modos separados para **Arquitetura Atual** e **Comparativo entre Provedores**.
+- **Exportação em Planilha Excel Multi-Abas (`.xlsx`):** Workbook estruturado contendo **Resumo**, **Recursos**, **Redes e Containers**, **Conexoes** e **Comparativo Custos**, com ajuste automático de colunas e proteção contra *Formula Injection*.
+- **Exportação CSV & PDF:** Arquivo **CSV UTF-8 (BOM)** pronto para Excel, Google Sheets, Power BI e Python/pandas, além de **Relatório Executivo em PDF**.
 
 ### 🏗️ Gerador de Código Infrastructure as Code (Terraform)
 - Transforma visualmente seu diagrama em código **Terraform (`.tf`)** limpo e estruturado para **AWS, Azure, GCP, OCI, Magalu Cloud (`magalucloud/mgc`), Huawei Cloud (`huaweicloud/huaweicloud`) e Alibaba Cloud (`aliyun/alicloud`)**.
-- Copie o código gerado ou faça o download direto dos arquivos `providers.tf`, `main.tf`, `variables.tf`, `terraform.tfvars` e `outputs.tf`.
+- Copie o código gerado ou faça o download direto dos arquivos `providers.tf`, `main.tf`, `variables.tf`, `terraform.tfvars` e `outputs.tf`, ou execute `init`, `validate`, `plan`, `apply` e `destroy` pelo motor **Terraform CLI** integrado.
 
-### 💾 Armazenamento & Nuvem
-- **Salvar & Carregar Localmente:** Persistência no armazenamento do navegador (`localStorage`).
-- **Integração com Google Drive:** Salve, abra e gerencie arquivos de arquitetura `.json` diretamente na sua conta do Google Drive.
-- **Exportação Visual de Alta Resolução:** Exporte seu diagrama em **PNG**, **SVG** e **PDF**.
+### 🌐 Internacionalização Completa (PT-BR, EN & ES)
+- Troca instantânea e integral de todos os menus, painéis, modais, Mapa Global, Calculadora FinOps, Documentação e Changelog entre **Português (Brasil)**, **English** e **Español**, com persistência da preferência do usuário.
+
+### 💾 Armazenamento, Documentação & Nuvem
+- **Cloud Firestore & Autenticação:** Persistência em nuvem isolada por UID (`Firebase Auth` + `firestore.rules`), preferências de perfil sincronizadas e fallback offline (`localStorage`).
+- **Integração com Google Workspace:** Salve e abra arquivos `.json` diretamente no **Google Drive** e envie resumos executivos via **Gmail**.
+- **Propostas Word & Exportação Visual:** Gere propostas comerciais editáveis em **DOCX**, além de exportar diagramas em **PNG**, **JPG**, **SVG**, **PDF** e **JSON**.
 
 ---
 
@@ -127,7 +139,7 @@ A aplicação utiliza uma estrutura full-stack moderna com React no frontend e E
 ```
                     ┌─────────────────────────────────────────┐
                     │               Navegador                 │
-                    │   React 18 + TypeScript + Tailwind CSS   │
+                    │   React 19 + TypeScript + Tailwind CSS  │
                     └────────────────────┬────────────────────┘
                                          │
                                    HTTP / REST
@@ -135,58 +147,77 @@ A aplicação utiliza uma estrutura full-stack moderna com React no frontend e E
                     ┌────────────────────▼────────────────────┐
                     │            Servidor Node.js             │
                     │         (Express.js + Vite App)         │
-                    └────────────────────┬────────────────────┘
-                                         │
-                                   @google/genai
-                                         │
-                    ┌────────────────────▼────────────────────┐
-                    │           Google Gemini API             │
-                    └─────────────────────────────────────────┘
+                    └──────┬───────────────────────────┬──────┘
+                           │                           │
+                     @google/genai           Cloud APIs / Terraform CLI
+                           │                           │
+            ┌──────────────▼──────────┐    ┌───────────▼──────────────┐
+            │    Google Gemini API    │    │ AWS / GCP / Azure / OCI  │
+            └─────────────────────────┘    └──────────────────────────┘
 ```
 
 ### Principais Bibliotecas Utilizadas
-- **React 18 & TypeScript:** Framework de interface e tipagem estática rigorosa.
-- **Tailwind CSS 4:** Estilização utilitária e design responsivo.
-- **Lucide React:** Conjunto completo de ícones minimalistas.
-- **html2canvas & jsPDF:** Renderização e geração de relatórios técnicos em PDF.
-- **@google/genai:** SDK oficial do Google Gemini para chamadas de IA generativa no backend.
+- **React 19 & TypeScript 5:** Framework de interface e tipagem estática rigorosa.
+- **Tailwind CSS 4:** Estilização utilitária, temas Claro/Escuro e design responsivo.
+- **@google/genai:** SDK oficial do Google Gemini para geração, edição incremental e auditoria arquitetural no backend.
+- **Firebase & Cloud Firestore:** Autenticação (E-mail/Senha e Google SSO) e persistência sincronizada em nuvem.
+- **SheetJS (`xlsx`), `docx`, `html-to-image` & `jsPDF`:** Exportação de planilhas Excel multi-abas (`.xlsx`), CSV, propostas Word (`.docx`), PNG/SVG e relatórios PDF.
+- **D3 Geo (`d3-geo`), `topojson-client` & `world-atlas`:** Renderização vetorial do Mapa Global & Disaster Recovery.
+- **Lucide React & Motion:** Biblioteca de ícones e animações fluidas de interface.
 
 ---
 
 ## 📁 Estrutura de Pastas
 
 ```
-├── public/                 # Assets estáticos
+├── public/                     # Assets estáticos
+├── server/                     # Módulos backend (Cloud Deploy & Terraform Engine)
+│   ├── cloudAuthVerifier.ts        # Verificação, descoberta e controle AWS/GCP/Azure/OCI
+│   ├── cloudSessionStore.ts        # Sessões efêmeras de credenciais em RAM
+│   └── terraformEngine.ts          # Execução assíncrona de Terraform CLI
 ├── src/
-│   ├── components/         # Componentes React
-│   │   ├── Canvas.tsx              # Área de desenho interativa
-│   │   ├── PropertyPanel.tsx       # Inspector de detalhes do recurso (Direita)
-│   │   ├── SidebarCatalog.tsx      # Catálogo de componentes & Canvas Tools (Esquerda)
+│   ├── components/             # 28 Componentes React (100% traduzidos em PT/EN/ES)
+│   │   ├── Canvas.tsx              # Área de desenho vetorial interativa
+│   │   ├── GlobalMapView.tsx       # Mapa-múndi interativo & simulador de DR
+│   │   ├── AiModifyBar.tsx         # Edição incremental da arquitetura via prompt IA
+│   │   ├── AiPromptModal.tsx       # Gerador e auditor arquitetural Gemini
+│   │   ├── CloudDeployModal.tsx    # Conexão live e controle real em nuvem
+│   │   ├── CostModal.tsx           # Calculadora FinOps, comparador e exportação
+│   │   ├── TerraformModal.tsx      # Gerador e executor IaC Terraform
+│   │   ├── ProposalModal.tsx       # Gerador de propostas comerciais DOCX
+│   │   ├── LanguageSelector.tsx    # Seletor de idiomas (PT-BR, EN, ES)
+│   │   ├── PropertyPanel.tsx       # Inspetor de propriedades (Direita)
+│   │   ├── SidebarCatalog.tsx      # Catálogo multi-cloud & ferramentas (Esquerda)
 │   │   ├── Navbar.tsx              # Barra superior de navegação e ações
-│   │   ├── CostModal.tsx           # Modal de estimativa e exportação de custos
-│   │   ├── TerraformModal.tsx      # Modal do gerador de código Terraform
-│   │   ├── AiPromptModal.tsx       # Interface do assistente de IA Gemini
 │   │   └── ...
-│   ├── data/               # Ícones de nuvem e templates padrão
-│   │   ├── cloudIcons.ts
-│   │   ├── cloudLogos.ts
-│   │   ├── magaluIcons.ts          # Serviços e ícones Magalu Cloud (MGC)
-│   │   ├── mgcTemplates.ts         # Templates arquiteturais prontos para MGC
-│   │   └── templates.ts
-│   ├── utils/              # Funções utilitárias, PDF, IaC, layout e storage
+│   ├── data/                   # Catálogos de 7 nuvens, regiões, templates e changelog
+│   │   ├── cloudIcons.ts / cloudLogos.ts / cloudRegions.ts
+│   │   ├── magaluIcons.ts / mgcTemplates.ts
+│   │   ├── huaweiIcons.ts / alibabaIcons.ts / huaweiAlibabaTemplates.ts
+│   │   ├── c4Icons.ts / archimateIcons.ts / togafIcons.ts / onPremisesIcons.ts
+│   │   ├── globalDrTemplates.ts / enterpriseTemplates.ts / templates.ts
+│   │   └── changelogData.ts        # Histórico de versões sincronizado com CHANGELOG.md
+│   ├── i18n/                   # Internacionalização completa (PT-BR, EN, ES)
+│   │   ├── LanguageContext.tsx
+│   │   └── translations.ts
+│   ├── utils/                  # Motores de custo, planilhas, DOCX, IaC e layout
 │   │   ├── costCalculator.ts
-│   │   ├── exportUtils.ts
+│   │   ├── spreadsheetExport.ts    # Exportação Excel (.xlsx) multi-abas e CSV
+│   │   ├── proposalDocxGenerator.ts
 │   │   ├── terraformGenerator.ts
-│   │   ├── templateLayout.ts       # Normalização anti-sobreposição de templates
-│   │   ├── protocolInfer.ts
-│   │   └── storageUtils.ts
-│   ├── types.ts            # Definições de tipos TypeScript do projeto
-│   ├── App.tsx             # Componente raiz da aplicação
-│   └── main.tsx            # Ponto de entrada React
-├── server.ts               # Servidor Express para Proxy da API Gemini
-├── .env.example            # Exemplo de variáveis de ambiente
-├── package.json            # Dependências e scripts do projeto
-└── tsconfig.json           # Configuração do TypeScript
+│   │   ├── autoLayout.ts / templateLayout.ts / linkRouting.ts
+│   │   └── exportUtils.ts / protocolInfer.ts / storageUtils.ts
+│   ├── types.ts                # Definições de tipos TypeScript do projeto
+│   ├── App.tsx                 # Componente raiz da aplicação
+│   └── main.tsx                # Ponto de entrada React
+├── server.ts                   # Servidor Express + Vite middleware + proxy Gemini
+├── CHANGELOG.md                # Histórico completo de versões (v1.0.0 → v2.0.0)
+├── DOCUMENTACAO.md             # Manual oficial detalhado do produto
+├── AWS_DEPLOY_GUIDE.md         # Guia de deploy em AWS
+├── GCP_DEPLOY_GUIDE.md         # Guia de deploy em Google Cloud
+├── .env.example                # Exemplo de variáveis de ambiente
+├── package.json                # Dependências e scripts do projeto
+└── tsconfig.json               # Configuração do TypeScript
 ```
 
 ---
@@ -237,9 +268,18 @@ A aplicação utiliza uma estrutura full-stack moderna com React no frontend e E
 
 ---
 
+## 📚 Documentação & Guias do Repositório
+
+- 📝 **[Histórico de Versões (`CHANGELOG.md`)](./CHANGELOG.md)** — Registro completo de todas as releases desde a `v1.0.0` até a `v2.0.0`.
+- 📖 **[Manual do Produto (`DOCUMENTACAO.md`)](./DOCUMENTACAO.md)** — Guia completo de recursos, provedores, Mapa Global, IA, FinOps, Terraform, Cloud Deploy e atalhos.
+- ☁️ **[Guia de Deploy AWS (`AWS_DEPLOY_GUIDE.md`)](./AWS_DEPLOY_GUIDE.md)** — Instruções para publicação em ambiente AWS.
+- ☁️ **[Guia de Deploy GCP (`GCP_DEPLOY_GUIDE.md`)](./GCP_DEPLOY_GUIDE.md)** — Instruções para publicação no Google Cloud Run / GCP.
+
+---
+
 ## 💬 Feedback, Sugestões e Suporte
 
-Sua opinião e colaboração são muito importantes para o aprimoramento contínuo do **CloudCraft**!
+Sua opinião e colaboração são muito importantes para o aprimoramento contínuo do **MultiCloud Canvas Studio**!
 
 Se você encontrou algum erro (bug), tem ideias de novas funcionalidades, dicas de melhoria de usabilidade ou gostaria de enviar um elogio:
 
