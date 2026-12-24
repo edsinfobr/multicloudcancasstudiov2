@@ -24,6 +24,7 @@ import {
   BookmarkCheck
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { DiagramState } from '../types';
 import {
   getVersionSnapshots,
@@ -52,9 +53,8 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
   theme = 'dark',
   showToast
 }) => {
-  if (!isOpen) return null;
-
   const { currentUser, userPreferences, updatePreferences } = useAuth();
+  const { tr, locale } = useLanguage();
   const [activeTab, setActiveTab] = useState<'metadata' | 'history'>('metadata');
   const [snapshots, setSnapshots] = useState<VersionSnapshot[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -75,11 +75,11 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
 
   // Metadata state
   const metadata = diagram.metadata || {
-    project: diagram.title || 'Projeto Cloud Architecture',
+    project: diagram.title || tr('Projeto Cloud Architecture', 'Cloud Architecture Project', 'Proyecto de Arquitectura Cloud'),
     author: '',
     role: '',
     company: '',
-    date: new Date().toLocaleDateString('pt-BR'),
+    date: new Date().toLocaleDateString(locale),
     tags: [],
     showOnCanvas: false,
     x: 30,
@@ -90,10 +90,12 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
   const [author, setAuthor] = useState(metadata.author || '');
   const [role, setRole] = useState(metadata.role || '');
   const [company, setCompany] = useState(metadata.company || '');
-  const [date, setDate] = useState(metadata.date || new Date().toLocaleDateString('pt-BR'));
+  const [date, setDate] = useState(metadata.date || new Date().toLocaleDateString(locale));
   const [tags, setTags] = useState<string[]>(metadata.tags || []);
   const [tagInput, setTagInput] = useState('');
   const [showOnCanvas, setShowOnCanvas] = useState(metadata.showOnCanvas === true);
+
+  if (!isOpen) return null;
 
   const PRESET_TAGS = ['Production', 'Staging', 'Development', 'Security', 'Compliance', 'Disaster Recovery', 'IaC'];
 
@@ -140,9 +142,19 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
     setDiagram(updatedDiagram);
 
     // Also record a snapshot when metadata is saved manually
-    saveVersionSnapshot(updatedDiagram, 'manual', 'Atualização dos dados e tags');
+    saveVersionSnapshot(
+      updatedDiagram,
+      'manual',
+      tr('Atualização dos dados e tags', 'Updated metadata and tags', 'Actualización de datos y etiquetas')
+    );
     if (showToast) {
-      showToast('Dados e tags da arquitetura atualizados!');
+      showToast(
+        tr(
+          'Dados e tags da arquitetura atualizados!',
+          'Architecture metadata and tags updated!',
+          '¡Datos y etiquetas de la arquitectura actualizados!'
+        )
+      );
     }
     onClose();
   };
@@ -156,11 +168,23 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
       if (defaultStamp.company) setCompany(defaultStamp.company);
       if (defaultStamp.showOnCanvas !== undefined) setShowOnCanvas(defaultStamp.showOnCanvas);
       if (showToast) {
-        showToast('Carimbo padrão do perfil carregado!');
+        showToast(
+          tr(
+            'Carimbo padrão do perfil carregado!',
+            'Profile default stamp loaded!',
+            '¡Sello predeterminado del perfil cargado!'
+          )
+        );
       }
     } else {
       if (showToast) {
-        showToast('Nenhum carimbo padrão configurado ainda no perfil.');
+        showToast(
+          tr(
+            'Nenhum carimbo padrão configurado ainda no perfil.',
+            'No default stamp configured in your profile yet.',
+            'Aún no hay un sello predeterminado configurado en tu perfil.'
+          )
+        );
       }
     }
   };
@@ -168,7 +192,13 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
   const handleSaveAsProfileDefaultStamp = async () => {
     if (!currentUser) {
       if (showToast) {
-        showToast('Faça login para salvar preferências no seu perfil da nuvem.');
+        showToast(
+          tr(
+            'Faça login para salvar preferências no seu perfil da nuvem.',
+            'Sign in to save preferences to your cloud profile.',
+            'Inicia sesión para guardar preferencias en tu perfil en la nube.'
+          )
+        );
       }
       return;
     }
@@ -184,12 +214,24 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
         }
       });
       if (showToast) {
-        showToast('Estes dados agora são o Carimbo Padrão para todos os seus novos desenhos!');
+        showToast(
+          tr(
+            'Estes dados agora são o Carimbo Padrão para todos os seus novos desenhos!',
+            'These details are now the Default Stamp for all your new diagrams!',
+            '¡Estos datos son ahora el Sello Predeterminado para todos tus nuevos diagramas!'
+          )
+        );
       }
     } catch (err) {
       console.error('Failed to save default stamp to profile:', err);
       if (showToast) {
-        showToast('Erro ao salvar carimbo padrão no perfil.');
+        showToast(
+          tr(
+            'Erro ao salvar carimbo padrão no perfil.',
+            'Error saving default stamp to profile.',
+            'Error al guardar el sello predeterminado en el perfil.'
+          )
+        );
       }
     } finally {
       setIsSavingToProfile(false);
@@ -201,13 +243,19 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
     const updatedList = saveVersionSnapshot(
       diagram,
       'checkpoint',
-      checkpointNote.trim() || 'Ponto de restauração manual'
+      checkpointNote.trim() || tr('Ponto de restauração manual', 'Manual restore point', 'Punto de restauración manual')
     );
     setSnapshots(updatedList);
     setCheckpointNote('');
     setIsCreatingCheckpoint(false);
     if (showToast) {
-      showToast('Novo ponto de restauração criado com sucesso!');
+      showToast(
+        tr(
+          'Novo ponto de restauração criado com sucesso!',
+          'New restore point created successfully!',
+          '¡Nuevo punto de restauración creado con éxito!'
+        )
+      );
     }
   };
 
@@ -217,7 +265,14 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
     setRestoredId(snapshot.id);
 
     if (showToast) {
-      showToast(`Versão "${snapshot.title}" (${new Date(snapshot.updatedAt).toLocaleTimeString('pt-BR')}) restaurada!`);
+      const timeStr = new Date(snapshot.updatedAt).toLocaleTimeString(locale);
+      showToast(
+        tr(
+          `Versão "${snapshot.title}" (${timeStr}) restaurada!`,
+          `Version "${snapshot.title}" (${timeStr}) restored!`,
+          `¡Versión "${snapshot.title}" (${timeStr}) restaurada!`
+        )
+      );
     }
 
     setTimeout(() => setRestoredId(null), 3000);
@@ -230,11 +285,21 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
   };
 
   const handleClearAllSnapshots = () => {
-    if (window.confirm('Tem certeza que deseja apagar todo o histórico de versões salvas?')) {
+    if (
+      window.confirm(
+        tr(
+          'Tem certeza que deseja apagar todo o histórico de versões salvas?',
+          'Are you sure you want to delete all saved version history?',
+          '¿Seguro que deseas borrar todo el historial de versiones guardadas?'
+        )
+      )
+    ) {
       const updated = clearVersionSnapshots(diagram.id);
       setSnapshots(updated);
       if (showToast) {
-        showToast('Histórico de versões limpo!');
+        showToast(
+          tr('Histórico de versões limpo!', 'Version history cleared!', '¡Historial de versiones limpiado!')
+        );
       }
     }
   };
@@ -242,7 +307,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
   const filteredSnapshots = snapshots.filter((snap) => {
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
-    const formattedDate = new Date(snap.updatedAt).toLocaleString('pt-BR').toLowerCase();
+    const formattedDate = new Date(snap.updatedAt).toLocaleString(locale).toLowerCase();
     const noteText = snap.note?.toLowerCase() || '';
     const snapTags = (snap.diagram.metadata?.tags || []).join(' ').toLowerCase();
     return snap.title.toLowerCase().includes(term) || formattedDate.includes(term) || noteText.includes(term) || snapTags.includes(term);
@@ -258,7 +323,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               : 'bg-amber-500/20 border-amber-500/40 text-amber-300'
           }`}>
             <Bookmark className="w-2.5 h-2.5" />
-            <span>Ponto de Restauração</span>
+            <span>{tr('Ponto de Restauração', 'Restore Point', 'Punto de Restauración')}</span>
           </span>
         );
       case 'manual':
@@ -269,7 +334,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               : 'bg-purple-500/20 border-purple-500/40 text-purple-300'
           }`}>
             <Sparkles className="w-2.5 h-2.5" />
-            <span>Salvo Manual</span>
+            <span>{tr('Salvo Manual', 'Manual Save', 'Guardado Manual')}</span>
           </span>
         );
       case 'autosave':
@@ -281,7 +346,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
           }`}>
             <Clock className="w-2.5 h-2.5" />
-            <span>Auto-Salvo</span>
+            <span>{tr('Auto-Salvo', 'Auto-Saved', 'Autoguardado')}</span>
           </span>
         );
     }
@@ -307,12 +372,22 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               </div>
               <div>
                 <h3 className={`text-base font-bold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                  {activeTab === 'metadata' ? 'Dados do Diagrama & Carimbo' : 'Histórico de Versões & Restauração'}
+                  {activeTab === 'metadata'
+                    ? tr('Dados do Diagrama & Carimbo', 'Diagram Details & Stamp', 'Datos del Diagrama y Sello')
+                    : tr('Histórico de Versões & Restauração', 'Version History & Restore', 'Historial de Versiones y Restauración')}
                 </h3>
                 <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                   {activeTab === 'metadata'
-                    ? 'Identificação do projeto, autor, posição e carimbo impresso no canvas'
-                    : 'Acompanhe auto-salvamentos, crie pontos de restauração e recupere estados anteriores'}
+                    ? tr(
+                        'Identificação do projeto, autor, posição e carimbo impresso no canvas',
+                        'Project identification, author, role, and stamp displayed on the canvas',
+                        'Identificación del proyecto, autor, cargo y sello impreso en el lienzo'
+                      )
+                    : tr(
+                        'Acompanhe auto-salvamentos, crie pontos de restauração e recupere estados anteriores',
+                        'Track auto-saves, create restore points, and recover previous states',
+                        'Sigue autoguardados, crea puntos de restauración y recupera estados anteriores'
+                      )}
                 </p>
               </div>
             </div>
@@ -340,7 +415,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               }`}
             >
               <FileSignature className="w-4 h-4" />
-              <span>Dados do Carimbo</span>
+              <span>{tr('Dados do Carimbo', 'Stamp Details', 'Datos del Sello')}</span>
             </button>
 
             <button
@@ -355,7 +430,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               }`}
             >
               <History className="w-4 h-4" />
-              <span>Histórico de Versões</span>
+              <span>{tr('Histórico de Versões', 'Version History', 'Historial de Versiones')}</span>
               <span className={`px-2 py-0.5 text-[10px] rounded-full font-bold ${
                 activeTab === 'history'
                   ? 'bg-blue-500/20 text-blue-500'
@@ -380,7 +455,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               <div className="flex items-center space-x-2">
                 <BookmarkCheck className="w-4 h-4 text-blue-500 shrink-0" />
                 <span className="text-xs font-semibold">
-                  Carimbo Padrão do Usuário
+                  {tr('Carimbo Padrão do Usuário', 'User Default Stamp', 'Sello Predeterminado del Usuario')}
                 </span>
               </div>
               <div className="flex items-center space-x-2 w-full sm:w-auto">
@@ -393,9 +468,13 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                       ? 'bg-white hover:bg-slate-100 text-blue-700 border-blue-300 shadow-sm'
                       : 'bg-white/10 hover:bg-white/20 text-blue-300 border-white/10'
                   }`}
-                  title="Preencher com os dados padrão do seu perfil salvo no Firestore"
+                  title={tr(
+                    'Preencher com os dados padrão do seu perfil salvo no Firestore',
+                    'Fill with default details saved in your Firestore profile',
+                    'Rellenar con los datos predeterminados guardados en tu perfil de Firestore'
+                  )}
                 >
-                  Usar Padrão do Perfil
+                  {tr('Usar Padrão do Perfil', 'Use Profile Default', 'Usar Predeterminado')}
                 </button>
                 <button
                   type="button"
@@ -407,9 +486,15 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                       ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600 shadow-sm'
                       : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-500'
                   }`}
-                  title="Salva estes dados de autor, cargo e empresa como padrão para todos os seus novos desenhos"
+                  title={tr(
+                    'Salva estes dados de autor, cargo e empresa como padrão para todos os seus novos desenhos',
+                    'Saves this author, role, and company as default for all your new diagrams',
+                    'Guarda este autor, cargo y empresa como predeterminado para todos tus nuevos diagramas'
+                  )}
                 >
-                  {isSavingToProfile ? 'Salvando...' : 'Definir como Padrão do Perfil'}
+                  {isSavingToProfile
+                    ? tr('Salvando...', 'Saving...', 'Guardando...')
+                    : tr('Definir como Padrão do Perfil', 'Set as Profile Default', 'Definir como Predeterminado')}
                 </button>
               </div>
             </div>
@@ -418,13 +503,13 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
             <div>
               <label className={`block text-xs font-semibold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                 <FolderKanban className="w-3.5 h-3.5 text-blue-500" />
-                <span>Projeto</span>
+                <span>{tr('Projeto', 'Project', 'Proyecto')}</span>
               </label>
               <input
                 type="text"
                 value={project}
                 onChange={(e) => setProject(e.target.value)}
-                placeholder="Ex: Infraestrutura E-commerce AWS"
+                placeholder={tr('Ex: Infraestrutura E-commerce AWS', 'E.g.: AWS E-commerce Infrastructure', 'Ej.: Infraestructura E-commerce AWS')}
                 className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                   isLight
                     ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -437,13 +522,13 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
             <div>
               <label className={`block text-xs font-semibold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                 <User className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Autor</span>
+                <span>{tr('Autor', 'Author', 'Autor')}</span>
               </label>
               <input
                 type="text"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
-                placeholder="Ex: João Silva"
+                placeholder={tr('Ex: João Silva', 'E.g.: Jane Doe', 'Ej.: Juan Pérez')}
                 className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                   isLight
                     ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -456,13 +541,13 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
             <div>
               <label className={`block text-xs font-semibold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                 <Briefcase className="w-3.5 h-3.5 text-amber-500" />
-                <span>Cargo / Posição</span>
+                <span>{tr('Cargo / Posição', 'Role / Title', 'Cargo / Posición')}</span>
               </label>
               <input
                 type="text"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                placeholder="Ex: Arquiteto de Soluções Cloud"
+                placeholder={tr('Ex: Arquiteto de Soluções Cloud', 'E.g.: Cloud Solutions Architect', 'Ej.: Arquitecto de Soluciones Cloud')}
                 className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                   isLight
                     ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -475,13 +560,13 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
             <div>
               <label className={`block text-xs font-semibold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                 <Building2 className="w-3.5 h-3.5 text-purple-500" />
-                <span>Empresa / Organização</span>
+                <span>{tr('Empresa / Organização', 'Company / Organization', 'Empresa / Organización')}</span>
               </label>
               <input
                 type="text"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder="Ex: EdsInfoBR Consultoria Cloud"
+                placeholder={tr('Ex: Consultoria Cloud', 'E.g.: Cloud Consulting Corp', 'Ej.: Consultoría Cloud')}
                 className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                   isLight
                     ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -494,13 +579,13 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
             <div>
               <label className={`block text-xs font-semibold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                 <Calendar className="w-3.5 h-3.5 text-indigo-500" />
-                <span>Data</span>
+                <span>{tr('Data', 'Date', 'Fecha')}</span>
               </label>
               <input
                 type="text"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                placeholder="Ex: 30/07/2026"
+                placeholder={tr('Ex: 30/07/2026', 'E.g.: 07/30/2026', 'Ej.: 30/07/2026')}
                 className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                   isLight
                     ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -514,9 +599,11 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               <label className={`block text-xs font-semibold mb-1 flex items-center justify-between ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                 <div className="flex items-center space-x-1.5">
                   <Tag className="w-3.5 h-3.5 text-pink-500" />
-                  <span>Tags & Categorias da Arquitetura</span>
+                  <span>{tr('Tags & Categorias da Arquitetura', 'Architecture Tags & Categories', 'Etiquetas y Categorías de la Arquitectura')}</span>
                 </div>
-                <span className="text-[10px] text-slate-400 font-normal">Ex: Production, Security, Staging</span>
+                <span className="text-[10px] text-slate-400 font-normal">
+                  {tr('Ex: Production, Security, Staging', 'E.g.: Production, Security, Staging', 'Ej.: Production, Security, Staging')}
+                </span>
               </label>
 
               {/* Active Tags Pills */}
@@ -536,7 +623,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                         type="button"
                         onClick={() => handleRemoveTag(tag)}
                         className="hover:text-red-400 p-0.5 rounded transition-colors"
-                        title={`Remover tag ${tag}`}
+                        title={tr(`Remover tag ${tag}`, `Remove tag ${tag}`, `Eliminar etiqueta ${tag}`)}
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -553,7 +640,11 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyDown={handleTagInputKeyDown}
-                  placeholder="Digite uma tag e pressione Enter (ex: Production)..."
+                  placeholder={tr(
+                    'Digite uma tag e pressione Enter (ex: Production)...',
+                    'Type a tag and press Enter (e.g. Production)...',
+                    'Escribe una etiqueta y presiona Enter (ej: Production)...'
+                  )}
                   className={`flex-1 border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                     isLight
                       ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -572,13 +663,15 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                   }`}
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Adicionar</span>
+                  <span>{tr('Adicionar', 'Add', 'Agregar')}</span>
                 </button>
               </div>
 
               {/* Preset Tag Suggestions */}
               <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
-                <span className={`text-[10px] font-medium mr-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Sugeridos:</span>
+                <span className={`text-[10px] font-medium mr-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                  {tr('Sugeridos:', 'Suggested:', 'Sugeridos:')}
+                </span>
                 {PRESET_TAGS.map((preset) => {
                   const isSelected = tags.some((t) => t.toLowerCase() === preset.toLowerCase());
                   return (
@@ -612,7 +705,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                   <EyeOff className="w-4 h-4 text-slate-400" />
                 )}
                 <span className={`text-xs font-semibold ${isLight ? 'text-slate-800' : 'text-slate-300'}`}>
-                  Exibir Carimbo no Canvas
+                  {tr('Exibir Carimbo no Canvas', 'Show Stamp on Canvas', 'Mostrar Sello en el Lienzo')}
                 </span>
               </div>
               <button
@@ -639,14 +732,14 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                   isLight ? 'text-slate-600 hover:bg-slate-100' : 'text-slate-300 hover:bg-white/10'
                 }`}
               >
-                Cancelar
+                {tr('Cancelar', 'Cancel', 'Cancelar')}
               </button>
               <button
                 type="submit"
                 className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-md flex items-center space-x-1.5 transition-all active:scale-95"
               >
                 <Check className="w-3.5 h-3.5" />
-                <span>Salvar Dados</span>
+                <span>{tr('Salvar Dados', 'Save Details', 'Guardar Datos')}</span>
               </button>
             </div>
           </form>
@@ -661,7 +754,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Filtrar por data, título ou nota..."
+                  placeholder={tr('Filtrar por data, título ou nota...', 'Filter by date, title, or note...', 'Filtrar por fecha, título o nota...')}
                   className={`w-full border rounded-xl pl-9 pr-3 py-2 text-xs outline-none transition-colors ${
                     isLight
                       ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -677,7 +770,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                 className="px-3 py-2 bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white rounded-xl text-xs font-bold shadow-md flex items-center justify-center space-x-1.5 transition-all whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Ponto de Restauração</span>
+                <span>{tr('Ponto de Restauração', 'Restore Point', 'Punto de Restauración')}</span>
               </button>
             </div>
 
@@ -688,13 +781,17 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
               }`}>
                 <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-500">
                   <Bookmark className="w-4 h-4" />
-                  <span>Criar Novo Ponto de Restauração (Snapshot)</span>
+                  <span>{tr('Criar Novo Ponto de Restauração (Snapshot)', 'Create New Restore Point (Snapshot)', 'Crear Nuevo Punto de Restauración (Snapshot)')}</span>
                 </div>
                 <input
                   type="text"
                   value={checkpointNote}
                   onChange={(e) => setCheckpointNote(e.target.value)}
-                  placeholder="Nome ou nota para este ponto (ex: Antes de refatorar banco)..."
+                  placeholder={tr(
+                    'Nome ou nota para este ponto (ex: Antes de refatorar banco)...',
+                    'Name or note for this point (e.g. Before DB refactor)...',
+                    'Nombre o nota para este punto (ej: Antes de refactorizar BD)...'
+                  )}
                   className={`w-full border rounded-xl px-3 py-2 text-xs outline-none ${
                     isLight
                       ? 'bg-white border-amber-300 text-slate-900 focus:border-amber-500'
@@ -708,13 +805,13 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                     onClick={() => setIsCreatingCheckpoint(false)}
                     className={`px-3 py-1.5 rounded-lg text-xs ${isLight ? 'text-slate-600 hover:bg-amber-100' : 'text-slate-300 hover:bg-white/10'}`}
                   >
-                    Cancelar
+                    {tr('Cancelar', 'Cancel', 'Cancelar')}
                   </button>
                   <button
                     type="submit"
                     className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold shadow-sm"
                   >
-                    Salvar Snapshot
+                    {tr('Salvar Snapshot', 'Save Snapshot', 'Guardar Snapshot')}
                   </button>
                 </div>
               </form>
@@ -730,10 +827,16 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                 </div>
                 <div>
                   <h4 className={`text-sm font-bold ${isLight ? 'text-slate-800' : 'text-white'}`}>
-                    {searchTerm ? 'Nenhum snapshot encontrado' : 'Nenhum histórico registrado'}
+                    {searchTerm
+                      ? tr('Nenhum snapshot encontrado', 'No snapshots found', 'No se encontraron snapshots')
+                      : tr('Nenhum histórico registrado', 'No history recorded', 'Sin historial registrado')}
                   </h4>
                   <p className={`text-xs mt-1 max-w-sm mx-auto ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                    O sistema salva snapshots automaticamente a cada 30 segundos. Você também pode criar pontos de restauração manuais a qualquer momento.
+                    {tr(
+                      'O sistema salva snapshots automaticamente a cada 30 segundos. Você também pode criar pontos de restauração manuais a qualquer momento.',
+                      'The system automatically saves snapshots every 30 seconds. You can also create manual restore points at any time.',
+                      'El sistema guarda snapshots automáticamente cada 30 segundos. También puedes crear puntos de restauración manuales en cualquier momento.'
+                    )}
                   </p>
                 </div>
                 {!searchTerm && (
@@ -743,27 +846,33 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                     className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-md inline-flex items-center space-x-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Criar Primeiro Snapshot</span>
+                    <span>{tr('Criar Primeiro Snapshot', 'Create First Snapshot', 'Crear Primer Snapshot')}</span>
                   </button>
                 )}
               </div>
             ) : (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-[11px] px-1 text-slate-400">
-                  <span>Exibindo {filteredSnapshots.length} snapshot(s)</span>
+                  <span>
+                    {tr(
+                      `Exibindo ${filteredSnapshots.length} snapshot(s)`,
+                      `Showing ${filteredSnapshots.length} snapshot(s)`,
+                      `Mostrando ${filteredSnapshots.length} snapshot(s)`
+                    )}
+                  </span>
                   <button
                     type="button"
                     onClick={handleClearAllSnapshots}
                     className="hover:text-red-400 transition-colors flex items-center space-x-1"
                   >
                     <Trash2 className="w-3 h-3" />
-                    <span>Limpar histórico</span>
+                    <span>{tr('Limpar histórico', 'Clear history', 'Limpiar historial')}</span>
                   </button>
                 </div>
 
                 {filteredSnapshots.map((snap) => {
                   const isJustRestored = restoredId === snap.id;
-                  const formattedDate = new Date(snap.updatedAt).toLocaleString('pt-BR', {
+                  const formattedDate = new Date(snap.updatedAt).toLocaleString(locale, {
                     day: '2-digit',
                     month: '2-digit',
                     year: 'numeric',
@@ -772,7 +881,9 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                     second: '2-digit'
                   });
 
-                  const providers = Array.from(new Set(snap.diagram.nodes.map((n) => n.provider.toUpperCase()))).join(', ') || 'Nenhum';
+                  const providers =
+                    Array.from(new Set(snap.diagram.nodes.map((n) => n.provider.toUpperCase()))).join(', ') ||
+                    tr('Nenhum', 'None', 'Ninguno');
 
                   return (
                     <div
@@ -792,7 +903,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                         <div className="flex items-center space-x-2 flex-wrap gap-y-1">
                           {getTriggerBadge(snap.triggerType)}
                           <span className={`text-xs font-bold truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                            {snap.title || 'Arquitetura Sem Título'}
+                            {snap.title || tr('Arquitetura Sem Título', 'Untitled Architecture', 'Arquitectura Sin Título')}
                           </span>
                         </div>
 
@@ -808,9 +919,9 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                             <span>{formattedDate}</span>
                           </span>
                           <span>•</span>
-                          <span>{snap.nodeCount} nós ({providers})</span>
+                          <span>{snap.nodeCount} {tr('nós', 'nodes', 'nodos')} ({providers})</span>
                           <span>•</span>
-                          <span>{snap.linkCount} conexões</span>
+                          <span>{snap.linkCount} {tr('conexões', 'links', 'conexiones')}</span>
                         </div>
                       </div>
 
@@ -826,10 +937,18 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                               ? 'bg-blue-50 hover:bg-blue-100 border-blue-300 text-blue-900'
                               : 'bg-blue-600/20 hover:bg-blue-600/30 border-blue-500/40 text-blue-300'
                           }`}
-                          title="Restaurar este diagrama exatamente como estava neste momento"
+                          title={tr(
+                            'Restaurar este diagrama exatamente como estava neste momento',
+                            'Restore this diagram exactly as it was at this point in time',
+                            'Restaurar este diagrama exactamente como estaba en este momento'
+                          )}
                         >
                           <RotateCcw className={`w-3.5 h-3.5 ${isJustRestored ? 'animate-spin' : ''}`} />
-                          <span>{isJustRestored ? 'Restaurado!' : 'Restaurar'}</span>
+                          <span>
+                            {isJustRestored
+                              ? tr('Restaurado!', 'Restored!', '¡Restaurado!')
+                              : tr('Restaurar', 'Restore', 'Restaurar')}
+                          </span>
                         </button>
 
                         <button
@@ -840,7 +959,7 @@ export const MetadataModal: React.FC<MetadataModalProps> = ({
                               ? 'text-slate-400 hover:text-red-600 hover:bg-red-50 border-slate-200'
                               : 'text-slate-400 hover:text-red-400 hover:bg-red-500/10 border-white/10'
                           }`}
-                          title="Excluir este snapshot"
+                          title={tr('Excluir este snapshot', 'Delete this snapshot', 'Eliminar este snapshot')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

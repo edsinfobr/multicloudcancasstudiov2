@@ -49,7 +49,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   onOpenDocumentation,
 }) => {
   const isLight = theme === 'light';
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
   const {
     signInWithEmail,
     signUpWithEmail,
@@ -149,7 +149,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       setSubmitting(true);
       await signInWithGoogle();
     } catch (err: any) {
-      setLocalMessage({ type: 'error', text: err.message || 'Erro ao autenticar com o Google.' });
+      setLocalMessage({ type: 'error', text: err.message || tr('Erro ao autenticar com o Google.', 'Failed to authenticate with Google.', 'Error al autenticar con Google.') });
     } finally {
       setSubmitting(false);
     }
@@ -208,7 +208,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               </span>
             </div>
             <p className={`text-[11px] hidden sm:block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-              Modelagem de Arquitetura MultiCloud e Documentação de Sistemas
+              {tr('Modelagem de Arquitetura MultiCloud e Documentação de Sistemas', 'MultiCloud Architecture Modeling & Systems Documentation', 'Modelado de Arquitectura MultiCloud y Documentación de Sistemas')}
             </p>
           </div>
         </div>
@@ -227,6 +227,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             <span className="text-emerald-500 font-bold">GCP</span>
             <span className="opacity-30">•</span>
             <span className="text-red-500 font-bold">OCI</span>
+            <span className="opacity-30">•</span>
+            <span className="text-blue-500 font-bold">MGC</span>
+            <span className="opacity-30">•</span>
+            <span className="text-rose-500 font-bold">HUAWEI</span>
+            <span className="opacity-30">•</span>
+            <span className="text-orange-500 font-bold">ALIBABA</span>
           </div>
 
           {/* Documentation Button */}
@@ -454,7 +460,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                         }`}
                       >
                         <HelpCircle className="w-3 h-3" />
-                        <span>Como ativar E-mail no Firebase?</span>
+                        <span>{tr('Como ativar E-mail no Firebase?', 'How to enable Email in Firebase?', '¿Cómo activar el correo en Firebase?')}</span>
                         {showFirebaseHelp ? <ChevronUp className="w-2.5 h-2.5" /> : <ChevronDown className="w-2.5 h-2.5" />}
                       </button>
                     </div>
@@ -476,7 +482,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center justify-between">
                           <h4 className="font-bold text-xs">
-                            Ativar Login por E-mail no Firebase Console
+                            {tr('Ativar Login por E-mail no Firebase Console', 'Enable Email Login in Firebase Console', 'Activar inicio de sesión por correo en Firebase Console')}
                           </h4>
                           <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
                             isLight ? 'bg-amber-100 text-amber-800' : 'bg-amber-500/20 text-amber-300'
@@ -485,12 +491,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                           </span>
                         </div>
                         <p className={`text-[11px] leading-relaxed ${isLight ? 'text-amber-900' : 'text-amber-200/90'}`}>
-                          No Firebase, o método <strong>E-mail/senha</strong> vem desabilitado inicialmente por padrão. Siga os 3 passos para ativá-lo:
+                          {tr(
+                            'No Firebase, o método E-mail/senha vem desabilitado inicialmente por padrão. Siga os 3 passos para ativá-lo:',
+                            'In Firebase, the Email/Password method is disabled by default. Follow these 3 steps to enable it:',
+                            'En Firebase, el método Correo/contraseña viene desactivado por defecto. Sigue estos 3 pasos para activarlo:'
+                          )}
                         </p>
                         <ol className={`text-[11px] list-decimal list-inside space-y-1 ${isLight ? 'text-amber-950 font-medium' : 'text-amber-200'}`}>
-                          <li>Clique no botão abaixo para abrir a tela de <strong>Sign-in method</strong>.</li>
-                          <li>Clique sobre a linha do provedor <strong>E-mail/senha (Email/Password)</strong>.</li>
-                          <li>Ative a primeira opção <strong>Habilitar (Enable)</strong> e clique em <strong>Salvar</strong>.</li>
+                          <li>{tr('Clique no botão abaixo para abrir a tela de Sign-in method.', 'Click the button below to open the Sign-in method screen.', 'Haz clic en el botón de abajo para abrir la pantalla Sign-in method.')}</li>
+                          <li>{tr('Clique sobre a linha do provedor E-mail/senha (Email/Password).', 'Click the Email/Password provider row.', 'Haz clic en la fila del proveedor Correo electrónico/contraseña.')}</li>
+                          <li>{tr('Ative a primeira opção Habilitar (Enable) e clique em Salvar.', 'Toggle the Enable switch on and click Save.', 'Activa la opción Habilitar y haz clic en Guardar.')}</li>
                         </ol>
                         <div className="pt-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                           <a
@@ -500,7 +510,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                             rel="noopener noreferrer"
                             className="inline-flex items-center justify-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow-sm transition-colors"
                           >
-                            <span>Abrir Firebase Console</span>
+                            <span>{tr('Abrir Firebase Console', 'Open Firebase Console', 'Abrir Firebase Console')}</span>
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                           <button
@@ -512,7 +522,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                                 : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
                             }`}
                           >
-                            <span>Ou Entrar com Google</span>
+                            <span>{tr('Ou Entrar com Google', 'Or Sign In with Google', 'O iniciar sesión con Google')}</span>
                           </button>
                         </div>
                       </div>
@@ -783,7 +793,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   }`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                  <span>Autenticação Firebase & Dados Privados no Firestore</span>
+                  <span>{tr('Autenticação Firebase & Dados Privados no Firestore', 'Firebase Authentication & Private Firestore Data', 'Autenticación Firebase y Datos Privados en Firestore')}</span>
                 </div>
               </div>
             </div>
@@ -799,7 +809,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         }`}
       >
         <p className="flex items-center justify-center space-x-2 flex-wrap gap-y-1">
-          <span>MultiCloud Canvas Studio • Modelagem Arquitetural AWS, Azure, GCP, OCI & Kubernetes</span>
+          <span>{tr('MultiCloud Canvas Studio • Modelagem Arquitetural AWS, Azure, GCP, OCI, MGC, Huawei, Alibaba & Kubernetes', 'MultiCloud Canvas Studio • Architectural Modeling for AWS, Azure, GCP, OCI, MGC, Huawei, Alibaba & Kubernetes', 'MultiCloud Canvas Studio • Modelado Arquitectónico AWS, Azure, GCP, OCI, MGC, Huawei, Alibaba y Kubernetes')}</span>
           {onOpenChangelog && (
             <>
               <span className="opacity-40">•</span>
@@ -811,7 +821,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   isLight ? 'text-blue-600 hover:text-blue-800' : 'text-blue-400 hover:text-blue-300'
                 }`}
               >
-                Histórico ({LATEST_APP_VERSION})
+                {tr('Histórico', 'Changelog', 'Historial')} ({LATEST_APP_VERSION})
               </button>
             </>
           )}
@@ -827,7 +837,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5 inline" />
-                <span>Documentação do Produto</span>
+                <span>{tr('Documentação do Produto', 'Product Documentation', 'Documentación del Producto')}</span>
               </button>
             </>
           )}
@@ -840,10 +850,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             className={`font-semibold hover:underline transition-colors flex items-center space-x-1 ${
               isLight ? 'text-slate-700 hover:text-slate-950' : 'text-slate-300 hover:text-white'
             }`}
-            title="Projeto no GitHub (https://github.com/edsinfobr/multicloudcancasstudiov2)"
+            title={tr('Projeto no GitHub', 'GitHub Project', 'Proyecto en GitHub')}
           >
             <Github className="w-3.5 h-3.5 inline" />
-            <span>Projeto no GitHub</span>
+            <span>{tr('Projeto no GitHub', 'GitHub Project', 'Proyecto en GitHub')}</span>
           </a>
         </p>
       </footer>

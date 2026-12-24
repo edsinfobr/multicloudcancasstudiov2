@@ -63,7 +63,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
   showToast
 }) => {
   const { currentUser, userPreferences, updatePreferences } = useAuth();
-  const { language, setLanguage, t, supportedLanguages } = useLanguage();
+  const { language, locale, setLanguage, t, tr, supportedLanguages } = useLanguage();
   const effectiveTheme: 'dark' | 'light' = currentTheme || theme || 'light';
   const isLight = effectiveTheme === 'light';
 
@@ -101,7 +101,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
         currentUser?.email?.split('@')[0] ??
         ''
       );
-      setStampRole(existingStamp?.role ?? 'Arquiteto de Soluções Cloud');
+      setStampRole(existingStamp?.role ?? tr('Arquiteto de Soluções Cloud', 'Cloud Solutions Architect', 'Arquitecto de Soluciones Cloud'));
       setStampCompany(existingStamp?.company ?? '');
       setStampShowOnCanvas(existingStamp?.showOnCanvas ?? true);
       setSaveSuccess(false);
@@ -154,8 +154,8 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
       if (showToast) {
         showToast(
           currentUser
-            ? 'Preferências salvas e sincronizadas na nuvem!'
-            : 'Preferências salvas com sucesso no seu navegador!'
+            ? t.preferences.successSavedCloud
+            : t.preferences.successSavedLocal
         );
       }
 
@@ -165,7 +165,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
     } catch (err: any) {
       console.error('Failed to save preferences:', err);
       if (showToast) {
-        showToast(`Erro ao salvar preferências: ${err?.message || 'Verifique sua conexão.'}`);
+        showToast(tr(`Erro ao salvar preferências: ${err?.message || 'Verifique sua conexão.'}`, `Error saving preferences: ${err?.message || 'Check your connection.'}`, `Error al guardar preferencias: ${err?.message || 'Verifica tu conexión.'}`));
       }
     } finally {
       setIsSaving(false);
@@ -185,7 +185,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
         role: stampRole.trim() || prev.metadata?.role || '',
         company: stampCompany.trim() || prev.metadata?.company || '',
         showOnCanvas: stampShowOnCanvas,
-        date: prev.metadata?.date || new Date().toLocaleDateString('pt-BR'),
+        date: prev.metadata?.date || new Date().toLocaleDateString(locale),
         project: prev.metadata?.project || prev.title,
         x: prev.metadata?.x ?? 30,
         y: prev.metadata?.y ?? 30,
@@ -194,7 +194,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
     }));
 
     if (showToast) {
-      showToast('Carimbo padrão aplicado na arquitetura atual!');
+      showToast(t.preferences.appliedToCurrentMsg);
     }
   };
 
@@ -206,11 +206,11 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
       if (diagram.metadata.company) setStampCompany(diagram.metadata.company);
       if (diagram.metadata.showOnCanvas !== undefined) setStampShowOnCanvas(diagram.metadata.showOnCanvas);
       if (showToast) {
-        showToast('Dados do diagrama atual importados para o formulário!');
+        showToast(t.preferences.capturedFromCurrentMsg);
       }
     } else {
       if (showToast) {
-        showToast('O diagrama atual não possui dados de carimbo.');
+        showToast(tr('O diagrama atual não possui dados de carimbo.', 'The current diagram has no stamp data.', 'El diagrama actual no tiene datos de sello.'));
       }
     }
   };
@@ -252,7 +252,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
             className={`p-1.5 rounded-lg transition-colors ${
               isLight ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-200' : 'text-slate-400 hover:text-white hover:bg-white/10'
             }`}
-            title="Fechar (Esc)"
+            title={`${t.common.close} (Esc)`}
           >
             <X className="w-5 h-5" />
           </button>
@@ -333,9 +333,9 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
               }`}>
                 <Sparkles className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
                 <div className="text-xs leading-relaxed">
-                  <p className="font-bold">Padronização Automática para Todos os Desenhos</p>
+                  <p className="font-bold">{t.preferences.stampBannerTitle}</p>
                   <p className="opacity-90 mt-0.5">
-                    Os dados definidos abaixo serão aplicados automaticamente sempre que você criar uma nova arquitetura ou desenho no MultiCloud Canvas Studio.
+                    {t.preferences.stampBannerDesc}
                   </p>
                 </div>
               </div>
@@ -348,14 +348,14 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     isLight ? 'text-slate-700' : 'text-slate-300'
                   }`}>
                     <User className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Autor Padrão</span>
+                    <span>{t.preferences.authorLabel}</span>
                   </label>
                   <input
                     id="input-pref-stamp-author"
                     type="text"
                     value={stampAuthor}
                     onChange={(e) => setStampAuthor(e.target.value)}
-                    placeholder="Ex: Edson Silva"
+                    placeholder={tr('Ex: Edson Silva', 'e.g. Alex Rivera', 'Ej: Carlos Silva')}
                     maxLength={100}
                     className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                       isLight
@@ -363,7 +363,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                         : 'bg-black/40 border-white/10 text-slate-100 focus:border-blue-500'
                     }`}
                   />
-                  <p className="text-[10px] text-slate-500">Nome exibido na assinatura técnica dos diagramas</p>
+                  <p className="text-[10px] text-slate-500">{tr('Nome exibido na assinatura técnica dos diagramas', 'Name displayed on diagram technical signature', 'Nombre mostrado en la firma técnica de los diagramas')}</p>
                 </div>
 
                 {/* Cargo Padrão */}
@@ -372,14 +372,14 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     isLight ? 'text-slate-700' : 'text-slate-300'
                   }`}>
                     <Briefcase className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Cargo / Especialidade Padrão</span>
+                    <span>{t.preferences.roleLabel}</span>
                   </label>
                   <input
                     id="input-pref-stamp-role"
                     type="text"
                     value={stampRole}
                     onChange={(e) => setStampRole(e.target.value)}
-                    placeholder="Ex: Arquiteto de Soluções Multi-Cloud"
+                    placeholder={tr('Ex: Arquiteto de Soluções Multi-Cloud', 'e.g. Multi-Cloud Solutions Architect', 'Ej: Arquitecto de Soluciones Multi-Cloud')}
                     maxLength={100}
                     className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                       isLight
@@ -387,7 +387,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                         : 'bg-black/40 border-white/10 text-slate-100 focus:border-blue-500'
                     }`}
                   />
-                  <p className="text-[10px] text-slate-500">Ex: Arquiteto Cloud, Tech Lead, DevOps Engineer</p>
+                  <p className="text-[10px] text-slate-500">{tr('Ex: Arquiteto Cloud, Tech Lead, DevOps Engineer', 'e.g. Cloud Architect, Tech Lead, DevOps Engineer', 'Ej: Arquitecto Cloud, Tech Lead, DevOps Engineer')}</p>
                 </div>
 
                 {/* Empresa / Organização Padrão */}
@@ -396,14 +396,14 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     isLight ? 'text-slate-700' : 'text-slate-300'
                   }`}>
                     <Building2 className="w-3.5 h-3.5 text-purple-500" />
-                    <span>Empresa / Organização Padrão</span>
+                    <span>{t.preferences.companyLabel}</span>
                   </label>
                   <input
                     id="input-pref-stamp-company"
                     type="text"
                     value={stampCompany}
                     onChange={(e) => setStampCompany(e.target.value)}
-                    placeholder="Ex: EdsInfoBR - Consultoria Cloud & IA"
+                    placeholder={tr('Ex: EdsInfoBR - Consultoria Cloud & IA', 'e.g. Acme Cloud Consulting', 'Ej: Consultoría Cloud e IA')}
                     maxLength={100}
                     className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                       isLight
@@ -411,7 +411,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                         : 'bg-black/40 border-white/10 text-slate-100 focus:border-blue-500'
                     }`}
                   />
-                  <p className="text-[10px] text-slate-500">Nome da consultoria, empresa ou departamento padrão</p>
+                  <p className="text-[10px] text-slate-500">{tr('Nome da consultoria, empresa ou departamento padrão', 'Default consulting firm, company, or department name', 'Nombre de la consultora, empresa o departamento predeterminado')}</p>
                 </div>
               </div>
 
@@ -428,9 +428,9 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     {stampShowOnCanvas ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold">Exibir Carimbo no Canvas por Padrão</h4>
+                    <h4 className="text-xs font-bold">{tr('Exibir Carimbo no Canvas por Padrão', 'Show Stamp on Canvas by Default', 'Mostrar Sello en el Lienzo por Defecto')}</h4>
                     <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                      Se ativo, os novos desenhos já serão criados com a caixa de identificação visível no canto do diagrama
+                      {t.preferences.showStampCanvas}
                     </p>
                   </div>
                 </div>
@@ -454,7 +454,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
               {/* Stamp Live Preview Card */}
               <div className="space-y-1.5">
                 <span className={`text-[11px] font-bold uppercase tracking-wider ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                  Prévia do Carimbo Padronizado:
+                  {tr('Prévia do Carimbo Padronizado:', 'Standard Stamp Preview:', 'Vista Previa del Sello Predeterminado:')}
                 </span>
                 <div className={`p-4 rounded-xl border shadow-md flex flex-col space-y-2 ${
                   isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-[#181c28] border-white/15 text-slate-100'
@@ -462,24 +462,24 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                   <div className="flex items-center justify-between pb-1.5 border-b border-blue-500/20">
                     <span className="text-[10px] font-bold uppercase text-blue-500 flex items-center space-x-1">
                       <FileSignature className="w-3 h-3" />
-                      <span>Carimbo Oficial do Diagrama</span>
+                      <span>{tr('Carimbo Oficial do Diagrama', 'Official Diagram Stamp', 'Sello Oficial del Diagrama')}</span>
                     </span>
                     <span className="text-[9px] px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-semibold">
-                      {stampShowOnCanvas ? 'Visível no Canvas' : 'Oculto por padrão'}
+                      {stampShowOnCanvas ? tr('Visível no Canvas', 'Visible on Canvas', 'Visible en el Lienzo') : tr('Oculto por padrão', 'Hidden by default', 'Oculto por defecto')}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <span className="block text-[9px] uppercase text-slate-500 font-bold">Autor</span>
-                      <span className="font-bold truncate">{stampAuthor || '— (Defina o autor)'}</span>
+                      <span className="block text-[9px] uppercase text-slate-500 font-bold">{t.canvas.stampAuthor}</span>
+                      <span className="font-bold truncate">{stampAuthor || tr('— (Defina o autor)', '— (Set author)', '— (Define el autor)')}</span>
                     </div>
                     <div>
-                      <span className="block text-[9px] uppercase text-slate-500 font-bold">Cargo</span>
-                      <span className="font-bold truncate">{stampRole || '— (Defina o cargo)'}</span>
+                      <span className="block text-[9px] uppercase text-slate-500 font-bold">{t.canvas.stampRole}</span>
+                      <span className="font-bold truncate">{stampRole || tr('— (Defina o cargo)', '— (Set role)', '— (Define el cargo)')}</span>
                     </div>
                     {stampCompany && (
                       <div className="col-span-2 pt-1 border-t border-white/5">
-                        <span className="block text-[9px] uppercase text-slate-500 font-bold">Organização</span>
+                        <span className="block text-[9px] uppercase text-slate-500 font-bold">{t.canvas.stampCompany}</span>
                         <span className="font-bold truncate">{stampCompany}</span>
                       </div>
                     )}
@@ -498,10 +498,10 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                       ? 'bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-300'
                       : 'bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border-blue-500/40'
                   }`}
-                  title="Aplica estes dados diretamente nos metadados da arquitetura em edição"
+                  title={tr('Aplica estes dados diretamente nos metadados da arquitetura em edição', 'Applies this data directly to the current architecture metadata', 'Aplica estos datos directamente a los metadatos de la arquitectura actual')}
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
-                  <span>Aplicar no Diagrama Atual Agora</span>
+                  <span>{t.preferences.applyToCurrent}</span>
                 </button>
 
                 <button
@@ -513,10 +513,10 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                       ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
                       : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
                   }`}
-                  title="Copia autor e cargo da arquitetura atualmente aberta no canvas"
+                  title={tr('Copia autor e cargo da arquitetura atualmente aberta no canvas', 'Copies author and role from the currently open architecture', 'Copia el autor y cargo de la arquitectura actualmente abierta')}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Copiar do Diagrama Atual</span>
+                  <span>{t.preferences.captureFromCurrent}</span>
                 </button>
               </div>
             </div>
@@ -611,9 +611,13 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                   <Sun className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                 )}
                 <div className="text-xs leading-relaxed">
-                  <p className="font-bold">Preferência Pessoal de Interface</p>
+                  <p className="font-bold">{t.preferences.themeHeader}</p>
                   <p className="opacity-90 mt-0.5">
-                    Escolha se deseja trabalhar prioritariamente com o modo escuro de alto contraste ou o modo claro profissional. Sua escolha será lembrada sempre que fizer login.
+                    {tr(
+                      'Escolha se deseja trabalhar prioritariamente com o modo escuro de alto contraste ou o modo claro profissional. Sua escolha será lembrada sempre que fizer login.',
+                      'Choose whether to work primarily in high-contrast dark mode or clean professional light mode. Your choice is remembered whenever you sign in.',
+                      'Elige si prefieres trabajar principalmente en modo oscuro de alto contraste o modo claro profesional. Tu preferencia se recordará al iniciar sesión.'
+                    )}
                   </p>
                 </div>
               </div>
@@ -637,7 +641,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                         <div className="p-2 rounded-lg bg-indigo-900/60 text-indigo-300">
                           <Moon className="w-4 h-4" />
                         </div>
-                        <span className="text-xs font-bold text-white">Modo Escuro (Dark)</span>
+                        <span className={`text-xs font-bold ${isLight && prefTheme !== 'dark' ? 'text-slate-900' : 'text-white'}`}>{t.preferences.themeDarkTitle}</span>
                       </div>
                       {prefTheme === 'dark' && (
                         <span className="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center text-[10px] font-bold">
@@ -655,7 +659,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     </div>
                   </div>
                   <p className="text-[11px] text-slate-400 mt-3">
-                    Recomendado para ambientes com pouca luz e longas jornadas de modelagem técnica.
+                    {t.preferences.themeDarkDesc}
                   </p>
                 </div>
 
@@ -678,7 +682,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                           <Sun className="w-4 h-4" />
                         </div>
                         <span className={`text-xs font-bold ${isLight ? 'text-slate-900' : 'text-slate-200'}`}>
-                          Modo Claro (Light)
+                          {t.preferences.themeLightTitle}
                         </span>
                       </div>
                       {prefTheme === 'light' && (
@@ -697,7 +701,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     </div>
                   </div>
                   <p className={`text-[11px] mt-3 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                    Ideal para apresentações para clientes, exportações de relatórios e luz natural.
+                    {t.preferences.themeLightDesc}
                   </p>
                 </div>
               </div>
@@ -712,9 +716,13 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
               }`}>
                 <Layers className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
                 <div className="text-xs leading-relaxed">
-                  <p className="font-bold">Comportamento Inicial do Espaço de Trabalho</p>
+                  <p className="font-bold">{t.preferences.sidebarsHeader}</p>
                   <p className="opacity-90 mt-0.5">
-                    Configure se as barras laterais devem iniciar abertas (expandidas) para acesso imediato às ferramentas ou recolhidas (contraídas) para dar máxima área útil ao canvas.
+                    {tr(
+                      'Configure se as barras laterais devem iniciar abertas (expandidas) para acesso imediato às ferramentas ou recolhidas (contraídas) para dar máxima área útil ao canvas.',
+                      'Configure whether the sidebars start expanded for quick tool access or collapsed for maximum canvas workspace.',
+                      'Configura si las barras laterales inician expandidas para acceso rápido o contraídas para dar máxima área al lienzo.'
+                    )}
                   </p>
                 </div>
               </div>
@@ -734,17 +742,17 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     </div>
                     <div>
                       <h4 className="text-xs font-bold flex items-center space-x-2">
-                        <span>Menu Lateral Esquerdo (Catálogo de Recursos & Provedores)</span>
+                        <span>{tr('Menu Lateral Esquerdo (Catálogo de Recursos & Provedores)', 'Left Sidebar (Resource Catalog & Providers)', 'Barra Lateral Izquierda (Catálogo de Recursos y Proveedores)')}</span>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
                           prefLeftCollapsed
                             ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                             : 'bg-blue-500/10 border-blue-500/30 text-blue-400'
                         }`}>
-                          {prefLeftCollapsed ? 'Contraído por Padrão' : 'Expandido por Padrão'}
+                          {prefLeftCollapsed ? tr('Contraído por Padrão', 'Collapsed by Default', 'Contraído por Defecto') : tr('Expandido por Padrão', 'Expanded by Default', 'Expandido por Defecto')}
                         </span>
                       </h4>
                       <p className={`text-[11px] mt-0.5 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                        Contém a paleta de serviços da AWS, Azure, GCP e OCI, além dos containers de rede VPC e Subnets.
+                        {tr('Contém a paleta de serviços de AWS, Azure, GCP, OCI, MGC, Huawei e Alibaba, além de VPCs e Subnets.', 'Contains the service palette for AWS, Azure, GCP, OCI, MGC, Huawei, and Alibaba, plus VPC and Subnet containers.', 'Contiene la paleta de servicios de AWS, Azure, GCP, OCI, MGC, Huawei y Alibaba, además de VPC y Subnets.')}
                       </p>
                     </div>
                   </div>
@@ -756,7 +764,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                       prefLeftCollapsed ? 'bg-amber-500' : isLight ? 'bg-blue-600' : 'bg-blue-600'
                     }`}
-                    title={prefLeftCollapsed ? 'Alternar para Expandido' : 'Alternar para Contraído'}
+                    title={prefLeftCollapsed ? tr('Alternar para Expandido', 'Switch to Expanded', 'Cambiar a Expandido') : tr('Alternar para Contraído', 'Switch to Collapsed', 'Cambiar a Contraído')}
                   >
                     <span
                       className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
@@ -782,17 +790,17 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     </div>
                     <div>
                       <h4 className="text-xs font-bold flex items-center space-x-2">
-                        <span>Menu Lateral Direito (Inspetor de Propriedades & IaC)</span>
+                        <span>{tr('Menu Lateral Direito (Inspetor de Propriedades & IaC)', 'Right Sidebar (Properties & IaC Inspector)', 'Barra Lateral Derecha (Inspector de Propiedades e IaC)')}</span>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
                           prefRightCollapsed
                             ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
                             : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400'
                         }`}>
-                          {prefRightCollapsed ? 'Contraído por Padrão' : 'Expandido por Padrão'}
+                          {prefRightCollapsed ? tr('Contraído por Padrão', 'Collapsed by Default', 'Contraído por Defecto') : tr('Expandido por Padrão', 'Expanded by Default', 'Expandido por Defecto')}
                         </span>
                       </h4>
                       <p className={`text-[11px] mt-0.5 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                        Exibe o painel de especificações de nós, instâncias, protocolos de rede e tags de recursos.
+                        {tr('Exibe o painel de especificações de nós, instâncias, protocolos de rede e tags de recursos.', 'Displays node specifications, instance sizing, network protocols, and resource tags.', 'Muestra el panel de especificaciones de nodos, instancias, protocolos de red y etiquetas.')}
                       </p>
                     </div>
                   </div>
@@ -804,7 +812,7 @@ export const ProfilePreferencesModal: React.FC<ProfilePreferencesModalProps> = (
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                       prefRightCollapsed ? 'bg-amber-500' : isLight ? 'bg-indigo-600' : 'bg-indigo-600'
                     }`}
-                    title={prefRightCollapsed ? 'Alternar para Expandido' : 'Alternar para Contraído'}
+                    title={prefRightCollapsed ? tr('Alternar para Expandido', 'Switch to Expanded', 'Cambiar a Expandido') : tr('Alternar para Contraído', 'Switch to Collapsed', 'Cambiar a Contraído')}
                   >
                     <span
                       className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${

@@ -3,6 +3,7 @@ import { Search, Box, Boxes, Layers, ArrowRightLeft, Shield, Server, Database, C
 import { CLOUD_ICONS } from '../data/cloudIcons';
 import { getCloudLogoSvg } from '../data/cloudLogos';
 import { CloudProvider, ServiceCategory, CloudIconDefinition, DiagramContainer, ContainerType } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ContainerOptionItem {
   id: string;
@@ -406,7 +407,50 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
   isCollapsed: controlledIsCollapsed,
   onToggleCollapse
 }) => {
+  const { language, tr } = useLanguage();
   const isLight = theme === 'light';
+
+  const getLocalizedContainerOption = (opt: ContainerOptionItem) => {
+    const map: Record<string, { label?: string; badge?: string; description: string }> = {
+      aws_region: { description: tr('Região AWS (ex: us-east-1, sa-east-1)', 'AWS Region (e.g. us-east-1, sa-east-1)', 'Región AWS (ej: us-east-1, sa-east-1)') },
+      azure_region: { description: tr('Região Azure (ex: East US, Brazil South)', 'Azure Region (e.g. East US, Brazil South)', 'Región Azure (ej: East US, Brazil South)') },
+      gcp_region: { description: tr('Região GCP (ex: us-central1, southamerica-east1)', 'GCP Region (e.g. us-central1, southamerica-east1)', 'Región GCP (ej: us-central1, southamerica-east1)') },
+      oci_region: { description: tr('Região OCI (ex: us-ashburn-1, sa-saopaulo-1)', 'OCI Region (e.g. us-ashburn-1, sa-saopaulo-1)', 'Región OCI (ej: us-ashburn-1, sa-saopaulo-1)') },
+      magalu_region: { description: tr('Região MGC (ex: br-se1, br-ne1)', 'MGC Region (e.g. br-se1, br-ne1)', 'Región MGC (ej: br-se1, br-ne1)') },
+      huawei_region: { description: tr('Região Huawei Cloud (ex: sa-brazil-1, la-south-2)', 'Huawei Cloud Region (e.g. sa-brazil-1, la-south-2)', 'Región Huawei Cloud (ej: sa-brazil-1, la-south-2)') },
+      alibaba_region: { description: tr('Região Alibaba Cloud (ex: ap-southeast-1, eu-central-1)', 'Alibaba Cloud Region (e.g. ap-southeast-1, eu-central-1)', 'Región Alibaba Cloud (ej: ap-southeast-1, eu-central-1)') },
+      compartment: { description: tr('Compartimento OCI', 'OCI Compartment', 'Compartimento OCI') },
+      on_premise: { description: tr('Rede Local / Datacenter', 'Local Network / Datacenter', 'Red Local / Datacenter') },
+      cluster: { description: tr('Kubernetes / Cluster de Containers', 'Kubernetes / Container Cluster', 'Kubernetes / Clúster de Contenedores') },
+      ai_stack: { description: tr('Agrupamento para Modelos de IA, Agentes e Bancos Vetoriais', 'Group for AI Models, Agents & Vector Databases', 'Agrupación para Modelos de IA, Agentes y Bases Vectoriales') },
+      app: { badge: tr('Aplicação', 'App', 'Aplicación'), description: tr('Fronteira lógica de aplicação', 'Logical application boundary', 'Frontera lógica de aplicación') },
+      generic: { label: tr('Genérico', 'Generic', 'Genérico'), badge: tr('Genérico', 'Generic', 'Genérico'), description: tr('Container genérico livre', 'Free generic container', 'Contenedor genérico libre') },
+      c4_boundary_enterprise: { description: tr('Fronteira corporativa / limite da organização', 'Enterprise / organization boundary', 'Frontera corporativa / límite de la organización') },
+      c4_boundary_system: { description: tr('Fronteira do Software System agrupando containers', 'Software System boundary grouping containers', 'Frontera de Software System agrupando contenedores') },
+      c4_boundary_container: { description: tr('Fronteira de Container agrupando componentes internos', 'Container boundary grouping internal components', 'Frontera de Contenedor agrupando componentes internos') },
+      archimate_group: { description: tr('Agrupamento visual ou conceitual de elementos ArchiMate', 'Visual or conceptual ArchiMate element group', 'Agrupación visual o conceptual de elementos ArchiMate') },
+      archimate_plateau: { description: tr('Fronteira de Estado Arquitetural (Baseline / Target / Transition)', 'Architectural State Boundary (Baseline / Target / Transition)', 'Frontera de Estado Arquitectónico (Baseline / Target / Transition)') },
+      togaf_adm_phase: { description: tr('Fronteira de Fase ADM (Fase A, B, C, D, E, F, G ou H)', 'ADM Phase Boundary (Phase A, B, C, D, E, F, G or H)', 'Frontera de Fase ADM (Fase A, B, C, D, E, F, G o H)') },
+      asg: { description: tr('Escalonamento automático AWS', 'AWS automatic scaling group', 'Escalado automático AWS') },
+      aws_account: { badge: tr('Conta AWS', 'AWS Account', 'Cuenta AWS'), description: tr('Fronteira de conta AWS', 'AWS account boundary', 'Frontera de cuenta AWS') },
+      resource_group: { description: tr('Grupo de recursos Azure', 'Azure Resource Group', 'Grupo de recursos Azure') },
+      azure_subscription: { description: tr('Fronteira de assinatura Azure', 'Azure subscription boundary', 'Frontera de suscripción Azure') },
+      azure_subnet: { description: tr('Sub-rede (Subnet) da Azure Virtual Network', 'Azure Virtual Network Subnet', 'Subred (Subnet) de Azure Virtual Network') },
+      oci_subnet: { description: tr('Sub-rede (Subnet) da Oracle Cloud VCN', 'Oracle Cloud VCN Subnet', 'Subred (Subnet) de Oracle Cloud VCN') },
+      gcp_subnet: { description: tr('Sub-rede (Subnetwork) da Google Cloud VPC', 'Google Cloud VPC Subnetwork', 'Subred (Subnetwork) de Google Cloud VPC') },
+      aws_subnet: { description: tr('Sub-rede (Subnet) da Amazon VPC', 'Amazon VPC Subnet', 'Subred (Subnet) de Amazon VPC') },
+      magalu_subnet: { description: tr('Sub-rede (Subnet) da MGC VPC', 'MGC VPC Subnet', 'Subred (Subnet) de MGC VPC') },
+      huawei_subnet: { description: tr('Sub-rede (Subnet) da Huawei Cloud VPC', 'Huawei Cloud VPC Subnet', 'Subred (Subnet) de Huawei Cloud VPC') },
+      alibaba_subnet: { description: tr('Sub-rede (VSwitch) da Alibaba Cloud VPC', 'Alibaba Cloud VPC VSwitch', 'Subred (VSwitch) de Alibaba Cloud VPC') },
+    };
+    const localized = map[opt.id];
+    return {
+      ...opt,
+      label: localized?.label || opt.label,
+      badge: localized?.badge || opt.badge,
+      description: localized?.description || opt.description,
+    };
+  };
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   const isCollapsed = controlledIsCollapsed !== undefined ? controlledIsCollapsed : internalCollapsed;
   const setIsCollapsed = (collapsed: boolean) => {
@@ -635,18 +679,18 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
   const groupedAiIcons = useMemo(() => {
     if (!isAiView) return null;
 
-    const groupOrder = [
-      'Modelos Fundacionais & LLMs',
-      'Aceleração & Inferência',
-      'Bancos Vetoriais & RAG',
-      'Agentes & Orquestração',
-      'Pesquisa & Plataformas',
-      'Multimodal & Geração',
-      'Nuvem & Outros Serviços de IA',
+    const groupDefs = [
+      { key: 'Modelos Fundacionais & LLMs', label: tr('Modelos Fundacionais & LLMs', 'Foundation Models & LLMs', 'Modelos Fundacionales y LLMs') },
+      { key: 'Aceleração & Inferência', label: tr('Aceleração & Inferência', 'Acceleration & Inference', 'Aceleración e Inferencia') },
+      { key: 'Bancos Vetoriais & RAG', label: tr('Bancos Vetoriais & RAG', 'Vector Databases & RAG', 'Bases Vectoriales y RAG') },
+      { key: 'Agentes & Orquestração', label: tr('Agentes & Orquestração', 'Agents & Orchestration', 'Agentes y Orquestación') },
+      { key: 'Pesquisa & Plataformas', label: tr('Pesquisa & Plataformas', 'Search & Platforms', 'Búsqueda y Plataformas') },
+      { key: 'Multimodal & Geração', label: tr('Multimodal & Geração', 'Multimodal & Generation', 'Multimodal y Generación') },
+      { key: 'Nuvem & Outros Serviços de IA', label: tr('Nuvem & Outros Serviços de IA', 'Cloud & Other AI Services', 'Nube y Otros Servicios de IA') },
     ];
 
     const map: Record<string, CloudIconDefinition[]> = {};
-    groupOrder.forEach((g) => { map[g] = []; });
+    groupDefs.forEach((g) => { map[g.key] = []; });
 
     filteredIcons.forEach((icon) => {
       let g = icon.aiGroup;
@@ -661,108 +705,111 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
       map[g].push(icon);
     });
 
-    return groupOrder
-      .map((name) => ({ name, icons: map[name] || [] }))
+    return groupDefs
+      .map((g) => ({ name: g.label, icons: map[g.key] || [] }))
       .filter((grp) => grp.icons.length > 0);
-  }, [isAiView, filteredIcons]);
+  }, [isAiView, filteredIcons, language]);
 
   const groupedC4Icons = useMemo(() => {
     if (!isC4View) return null;
-    const groupOrder = [
-      'Nível 1: Contexto de Sistema (System Context)',
-      'Nível 2: Containers de Software (Containers)',
-      'Nível 3: Componentes de Aplicação (Components)',
-      'Nível 4: Código & Interfaces (Code)'
+    const groupDefs = [
+      { key: 'l1', label: tr('Nível 1: Contexto de Sistema (System Context)', 'Level 1: System Context', 'Nivel 1: Contexto de Sistema (System Context)') },
+      { key: 'l2', label: tr('Nível 2: Containers de Software (Containers)', 'Level 2: Software Containers', 'Nivel 2: Contenedores de Software (Containers)') },
+      { key: 'l3', label: tr('Nível 3: Componentes de Aplicação (Components)', 'Level 3: Application Components', 'Nivel 3: Componentes de Aplicación (Components)') },
+      { key: 'l4', label: tr('Nível 4: Código & Interfaces (Code)', 'Level 4: Code & Interfaces', 'Nivel 4: Código e Interfaces (Code)') }
     ];
-    const map: Record<string, CloudIconDefinition[]> = {};
-    groupOrder.forEach((g) => { map[g] = []; });
+    const map: Record<string, CloudIconDefinition[]> = { l1: [], l2: [], l3: [], l4: [] };
 
     filteredIcons.forEach((icon) => {
       const k = icon.key;
       if (k.startsWith('c4_person') || k.startsWith('c4_software_system') || k.startsWith('c4_external_system')) {
-        map['Nível 1: Contexto de Sistema (System Context)'].push(icon);
+        map.l1.push(icon);
       } else if (k.startsWith('c4_container')) {
-        map['Nível 2: Containers de Software (Containers)'].push(icon);
+        map.l2.push(icon);
       } else if (k.startsWith('c4_component')) {
-        map['Nível 3: Componentes de Aplicação (Components)'].push(icon);
+        map.l3.push(icon);
       } else if (k.startsWith('c4_code')) {
-        map['Nível 4: Código & Interfaces (Code)'].push(icon);
+        map.l4.push(icon);
       } else {
-        map['Nível 1: Contexto de Sistema (System Context)'].push(icon);
+        map.l1.push(icon);
       }
     });
 
-    return groupOrder
-      .map((name) => ({ name, color: '#1168BD', icons: map[name] || [] }))
+    return groupDefs
+      .map((g) => ({ name: g.label, color: '#1168BD', icons: map[g.key] || [] }))
       .filter((grp) => grp.icons.length > 0);
-  }, [isC4View, filteredIcons]);
+  }, [isC4View, filteredIcons, language]);
 
   const groupedArchimateIcons = useMemo(() => {
     if (!isArchimateView) return null;
-    const groupOrder = [
-      'Camada de Motivação & Estratégia',
-      'Camada de Negócio (Business Layer)',
-      'Camada de Aplicação (Application Layer)',
-      'Camada de Tecnologia (Technology Layer)',
-      'Implementação & Migração (Implementation Layer)'
+    const groupDefs = [
+      { key: 'motivation', color: '#8B5CF6', label: tr('Camada de Motivação & Estratégia', 'Motivation & Strategy Layer', 'Capa de Motivación y Estrategia') },
+      { key: 'business', color: '#CA8A04', label: tr('Camada de Negócio (Business Layer)', 'Business Layer', 'Capa de Negocio (Business Layer)') },
+      { key: 'application', color: '#0284C7', label: tr('Camada de Aplicação (Application Layer)', 'Application Layer', 'Capa de Aplicación (Application Layer)') },
+      { key: 'technology', color: '#16A34A', label: tr('Camada de Tecnologia (Technology Layer)', 'Technology Layer', 'Capa de Tecnología (Technology Layer)') },
+      { key: 'implementation', color: '#DB2777', label: tr('Implementação & Migração (Implementation Layer)', 'Implementation & Migration Layer', 'Implementación y Migración (Implementation Layer)') }
     ];
-    const map: Record<string, CloudIconDefinition[]> = {};
-    groupOrder.forEach((g) => { map[g] = []; });
+    const map: Record<string, CloudIconDefinition[]> = {
+      motivation: [],
+      business: [],
+      application: [],
+      technology: [],
+      implementation: []
+    };
 
     filteredIcons.forEach((icon) => {
       const k = icon.key;
       if (k.includes('stakeholder') || k.includes('driver') || k.includes('goal') || k.includes('principle') || k.includes('requirement') || k.includes('capability') || k.includes('value_stream')) {
-        map['Camada de Motivação & Estratégia'].push(icon);
+        map.motivation.push(icon);
       } else if (k.includes('business')) {
-        map['Camada de Negócio (Business Layer)'].push(icon);
+        map.business.push(icon);
       } else if (k.includes('app_') || k.includes('data_object')) {
-        map['Camada de Aplicação (Application Layer)'].push(icon);
+        map.application.push(icon);
       } else if (k.includes('node') || k.includes('device') || k.includes('system_software') || k.includes('artifact') || k.includes('comm_network')) {
-        map['Camada de Tecnologia (Technology Layer)'].push(icon);
+        map.technology.push(icon);
       } else if (k.includes('work_package') || k.includes('plateau') || k.includes('gap')) {
-        map['Implementação & Migração (Implementation Layer)'].push(icon);
+        map.implementation.push(icon);
       } else {
-        map['Camada de Aplicação (Application Layer)'].push(icon);
+        map.application.push(icon);
       }
     });
 
-    return groupOrder
-      .map((name) => ({
-        name,
-        color: name.includes('Motivação') ? '#8B5CF6' : name.includes('Negócio') ? '#CA8A04' : name.includes('Aplicação') ? '#0284C7' : name.includes('Tecnologia') ? '#16A34A' : '#DB2777',
-        icons: map[name] || []
+    return groupDefs
+      .map((g) => ({
+        name: g.label,
+        color: g.color,
+        icons: map[g.key] || []
       }))
       .filter((grp) => grp.icons.length > 0);
-  }, [isArchimateView, filteredIcons]);
+  }, [isArchimateView, filteredIcons, language]);
 
   const groupedTogafIcons = useMemo(() => {
     if (!isTogafView) return null;
-    const groupOrder = [
-      'Blocos de Construção (ABB & SBB)',
-      'Fases ADM: Visão & Negócio (A & B)',
-      'Fases ADM: Sistemas de Informação & Tecnologia (C & D)',
-      'Fases ADM: Oportunidades, Migração & Governança (E, F, G, H)'
+    const groupDefs = [
+      { key: 'bb', label: tr('Blocos de Construção (ABB & SBB)', 'Building Blocks (ABB & SBB)', 'Bloques de Construcción (ABB y SBB)') },
+      { key: 'ab', label: tr('Fases ADM: Visão & Negócio (A & B)', 'ADM Phases: Vision & Business (A & B)', 'Fases ADM: Visión y Negocio (A y B)') },
+      { key: 'cd', label: tr('Fases ADM: Sistemas de Informação & Tecnologia (C & D)', 'ADM Phases: Information Systems & Technology (C & D)', 'Fases ADM: Sistemas de Información y Tecnología (C y D)') },
+      { key: 'efgh', label: tr('Fases ADM: Oportunidades, Migração & Governança (E, F, G, H)', 'ADM Phases: Opportunities, Migration & Governance (E, F, G, H)', 'Fases ADM: Oportunidades, Migración y Gobernanza (E, F, G, H)') }
     ];
-    const map: Record<string, CloudIconDefinition[]> = {};
-    groupOrder.forEach((g) => { map[g] = []; });
+    const map: Record<string, CloudIconDefinition[]> = { bb: [], ab: [], cd: [], efgh: [] };
 
     filteredIcons.forEach((icon) => {
       const k = icon.key;
       if (k === 'togaf_abb' || k === 'togaf_sbb') {
-        map['Blocos de Construção (ABB & SBB)'].push(icon);
+        map.bb.push(icon);
       } else if (k === 'togaf_phase_a' || k === 'togaf_phase_b') {
-        map['Fases ADM: Visão & Negócio (A & B)'].push(icon);
+        map.ab.push(icon);
       } else if (k === 'togaf_phase_c' || k === 'togaf_phase_d') {
-        map['Fases ADM: Sistemas de Informação & Tecnologia (C & D)'].push(icon);
+        map.cd.push(icon);
       } else {
-        map['Fases ADM: Oportunidades, Migração & Governança (E, F, G, H)'].push(icon);
+        map.efgh.push(icon);
       }
     });
 
-    return groupOrder
-      .map((name) => ({ name, color: '#0D9488', icons: map[name] || [] }))
+    return groupDefs
+      .map((g) => ({ name: g.label, color: '#0D9488', icons: map[g.key] || [] }))
       .filter((grp) => grp.icons.length > 0);
-  }, [isTogafView, filteredIcons]);
+  }, [isTogafView, filteredIcons, language]);
 
   if (isCollapsed) {
     return (
@@ -779,7 +826,11 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
               ? 'bg-[#ADE8F4]/30 hover:bg-[#ADE8F4]/60 text-[#023E8A] border-[#ADE8F4]'
               : 'bg-[#023E8A]/30 hover:bg-[#023E8A]/50 text-[#48CAE4] border-[#0077B6]/30'
           }`}
-          title="Expandir Canvas Tools & Catálogo (clique para abrir para a direita)"
+          title={tr(
+            'Expandir Ferramentas & Catálogo (clique para abrir)',
+            'Expand Canvas Tools & Catalog (click to open)',
+            'Expandir Herramientas y Catálogo (clic para abrir)'
+          )}
         >
           <ChevronRight className="w-5 h-5 text-[#0077B6] dark:text-[#48CAE4]" />
         </button>
@@ -792,7 +843,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
             }`}
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
-            Canvas Tools & Catálogo
+            {tr('Ferramentas & Catálogo', 'Canvas Tools & Catalog', 'Herramientas y Catálogo')}
           </span>
         </div>
       </aside>
@@ -811,7 +862,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
           <span className={`text-[10px] font-bold uppercase tracking-wider block ${
             isLight ? 'text-slate-900' : 'text-slate-500'
           }`}>
-            Canvas Tools & Boundaries
+            {tr('Ferramentas & Fronteiras', 'Canvas Tools & Boundaries', 'Herramientas y Fronteras')}
           </span>
           <button
             onClick={() => setIsCollapsed(true)}
@@ -820,7 +871,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 ? 'hover:bg-slate-200 text-slate-800 border-slate-300'
                 : 'hover:bg-white/10 text-slate-300 border-white/10'
             }`}
-            title="Recolher Canvas Tools para a esquerda"
+            title={tr('Recolher painel de ferramentas para a esquerda', 'Collapse Canvas Tools panel', 'Contraer panel de herramientas')}
           >
             <ChevronLeft className="w-4 h-4 text-blue-500" />
           </button>
@@ -839,14 +890,18 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
             }`}
           >
             <ArrowRightLeft className="w-3.5 h-3.5 text-amber-500" />
-            <span>{isConnectingMode ? 'Connecting Mode' : 'Connect Nodes'}</span>
+            <span>
+              {isConnectingMode
+                ? tr('Modo Conexão', 'Connecting Mode', 'Modo Conexión')
+                : tr('Conectar Nós', 'Connect Nodes', 'Conectar Nodos')}
+            </span>
           </button>
 
           {/* VPC / VNet / VCN Boundary Selector Button with Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
               id="btn-add-vpc"
-              title="Network"
+              title={tr('Rede (Network Boundary)', 'Network Boundary', 'Red (Network Boundary)')}
               onClick={() => {
                 if (selectedProvider === 'all' || selectedProvider === 'generic') {
                   setIsNetworkDropdownOpen(!isNetworkDropdownOpen);
@@ -883,7 +938,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 <div className={`px-2 py-1 text-[9px] font-bold uppercase tracking-wider ${
                   isLight ? 'text-slate-800' : 'text-slate-400'
                 }`}>
-                  Selecione a Rede (Network Boundary)
+                  {tr('Selecione a Rede (Network Boundary)', 'Select Network Boundary', 'Selecciona la Red (Network Boundary)')}
                 </div>
 
                 <div className="py-1">
@@ -1019,7 +1074,11 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
                 : 'bg-white/5 hover:bg-white/10 border-white/5 text-slate-300'
             }`}
-            title="Adicionar Subnet (AWS, Azure, GCP, OCI, MGC, Huawei ou Alibaba)"
+            title={tr(
+              'Adicionar Subnet (AWS, Azure, GCP, OCI, MGC, Huawei ou Alibaba)',
+              'Add Subnet (AWS, Azure, GCP, OCI, MGC, Huawei or Alibaba)',
+              'Agregar Subnet (AWS, Azure, GCP, OCI, MGC, Huawei o Alibaba)'
+            )}
           >
             <div className="flex items-center space-x-1.5 truncate">
               <Box className={`w-3.5 h-3.5 shrink-0 ${
@@ -1057,7 +1116,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
               <div className={`px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${
                 isLight ? 'text-slate-800' : 'text-slate-400'
               }`}>
-                Opções de Subnet por Nuvem
+                {tr('Opções de Subnet por Nuvem', 'Subnet Options by Cloud', 'Opciones de Subnet por Nube')}
               </div>
 
               <div className="py-1">
@@ -1208,10 +1267,11 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 return CONTAINER_OPTIONS.find((o) => o.id === 'aws_region') || CONTAINER_OPTIONS[0];
               })();
 
-              const regions = CONTAINER_OPTIONS.filter((o) => o.category === 'region');
-              const scopes = CONTAINER_OPTIONS.filter((o) => o.category === 'scope');
-              const subnets = CONTAINER_OPTIONS.filter((o) => o.category === 'subnet');
-              const infra = CONTAINER_OPTIONS.filter((o) => o.category === 'infra');
+              const localizedOptions = CONTAINER_OPTIONS.map(getLocalizedContainerOption);
+              const regions = localizedOptions.filter((o) => o.category === 'region');
+              const scopes = localizedOptions.filter((o) => o.category === 'scope');
+              const subnets = localizedOptions.filter((o) => o.category === 'subnet');
+              const infra = localizedOptions.filter((o) => o.category === 'infra');
 
               return (
                 <>
@@ -1224,11 +1284,15 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                         ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-900'
                         : 'bg-white/5 hover:bg-white/10 border-white/5 text-slate-300'
                     }`}
-                    title="Groups (Regions, Accounts, Compartments, Clusters)"
+                    title={tr(
+                      'Grupos (Regiões, Contas, Compartimentos, Clusters)',
+                      'Groups (Regions, Accounts, Compartments, Clusters)',
+                      'Grupos (Regiones, Cuentas, Compartimentos, Clústeres)'
+                    )}
                   >
                     <div className="flex items-center space-x-1.5 truncate">
                       <Boxes className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                      <span className="truncate">Groups</span>
+                      <span className="truncate">{tr('Grupos', 'Groups', 'Grupos')}</span>
                     </div>
                     <ChevronDown
                       className={`w-3 h-3 transition-transform duration-150 shrink-0 ${
@@ -1247,8 +1311,10 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                       }`}
                     >
                       <div className="px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                        <span>Regiões & Escopos Cloud</span>
-                        <span className="text-[9px] font-mono font-semibold px-1 rounded bg-slate-500/10">{CONTAINER_OPTIONS.length} opções</span>
+                        <span>{tr('Regiões & Escopos Cloud', 'Cloud Regions & Scopes', 'Regiones y Alcances Cloud')}</span>
+                        <span className="text-[9px] font-mono font-semibold px-1 rounded bg-slate-500/10">
+                          {CONTAINER_OPTIONS.length} {tr('opções', 'options', 'opciones')}
+                        </span>
                       </div>
 
                       {/* Section 1: Regiões de Nuvem (Cloud Regions) */}
@@ -1256,8 +1322,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                         <div className={`px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider flex items-center justify-between ${
                           isLight ? 'text-blue-900' : 'text-blue-400'
                         }`}>
-                          <span>Regiões de Nuvem (Regions)</span>
-                          <span className="text-[8px] font-mono bg-blue-500/10 px-1 rounded">7 clouds</span>
+                          <span>{tr('Regiões de Nuvem (Regions)', 'Cloud Regions', 'Regiones de Nube (Regions)')}</span>
+                          <span className="text-[8px] font-mono bg-blue-500/10 px-1 rounded">7 {tr('nuvens', 'clouds', 'nubes')}</span>
                         </div>
                         <div className="space-y-0.5 mt-0.5">
                           {regions.map((opt) => (
@@ -1298,7 +1364,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                         <div className={`px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
                           isLight ? 'text-slate-600' : 'text-slate-400'
                         }`}>
-                          Escopos de Nuvem & Grupos
+                          {tr('Escopos de Nuvem & Grupos', 'Cloud Scopes & Groups', 'Alcances de Nube y Grupos')}
                         </div>
                         <div className="space-y-0.5 mt-0.5">
                           {scopes.map((opt) => (
@@ -1339,7 +1405,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                         <div className={`px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
                           isLight ? 'text-slate-600' : 'text-slate-400'
                         }`}>
-                          Subnets por Nuvem
+                          {tr('Subnets por Nuvem', 'Subnets by Cloud', 'Subnets por Nube')}
                         </div>
                         <div className="space-y-0.5 mt-0.5">
                           {subnets.map((opt) => (
@@ -1380,7 +1446,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                         <div className={`px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
                           isLight ? 'text-slate-600' : 'text-slate-400'
                         }`}>
-                          Infraestrutura & Aplicações
+                          {tr('Infraestrutura & Aplicações', 'Infrastructure & Applications', 'Infraestructura y Aplicaciones')}
                         </div>
                         <div className="space-y-0.5 mt-0.5">
                           {infra.map((opt) => (
@@ -1429,12 +1495,12 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
             <span className={`text-[10px] font-bold uppercase tracking-wider block ${
               isLight ? 'text-slate-900' : 'text-slate-400'
             }`}>
-              Grupo por Cloud
+              {tr('Grupo por Cloud', 'Group by Cloud', 'Grupo por Nube')}
             </span>
             <span className={`text-[9px] font-semibold px-1.5 py-0.2 rounded ${
               isLight ? 'bg-blue-100 text-blue-800' : 'bg-blue-500/20 text-blue-300'
             }`}>
-              Containers
+              {tr('Containers', 'Containers', 'Contenedores')}
             </span>
           </div>
 
@@ -1449,7 +1515,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   ? 'bg-white hover:bg-amber-50 border-slate-300 hover:border-amber-500 text-slate-900 shadow-sm'
                   : 'bg-white/5 hover:bg-amber-500/10 border-white/10 hover:border-amber-500/50 text-slate-200'
               }`}
-              title="Container AWS (com título e ícone no topo à esquerda)"
+              title={tr('Container AWS (com título e ícone no topo à esquerda)', 'AWS Container (with top-left title & icon)', 'Contenedor AWS (con título e ícono arriba a la izquierda)')}
             >
               <div 
                 className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
@@ -1467,7 +1533,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   ? 'bg-white hover:bg-sky-50 border-slate-300 hover:border-sky-500 text-slate-900 shadow-sm'
                   : 'bg-white/5 hover:bg-sky-500/10 border-white/10 hover:border-sky-500/50 text-slate-200'
               }`}
-              title="Container Azure (com título e ícone no topo à esquerda)"
+              title={tr('Container Azure (com título e ícone no topo à esquerda)', 'Azure Container (with top-left title & icon)', 'Contenedor Azure (con título e ícono arriba a la izquierda)')}
             >
               <div 
                 className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
@@ -1485,7 +1551,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   ? 'bg-white hover:bg-blue-50 border-slate-300 hover:border-blue-500 text-slate-900 shadow-sm'
                   : 'bg-white/5 hover:bg-blue-500/10 border-white/10 hover:border-blue-500/50 text-slate-200'
               }`}
-              title="Container GCP (com título e ícone no topo à esquerda)"
+              title={tr('Container GCP (com título e ícone no topo à esquerda)', 'GCP Container (with top-left title & icon)', 'Contenedor GCP (con título e ícono arriba a la izquierda)')}
             >
               <div 
                 className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
@@ -1503,7 +1569,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   ? 'bg-white hover:bg-red-50 border-slate-300 hover:border-red-500 text-slate-900 shadow-sm'
                   : 'bg-white/5 hover:bg-red-500/10 border-white/10 hover:border-red-500/50 text-slate-200'
               }`}
-              title="Container OCI (com título e ícone no topo à esquerda)"
+              title={tr('Container OCI (com título e ícone no topo à esquerda)', 'OCI Container (with top-left title & icon)', 'Contenedor OCI (con título e ícono arriba a la izquierda)')}
             >
               <div 
                 className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
@@ -1521,7 +1587,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   ? 'bg-white hover:bg-sky-50 border-slate-300 hover:border-[#0086FF] text-slate-900 shadow-sm'
                   : 'bg-white/5 hover:bg-[#0086FF]/15 border-white/10 hover:border-[#0086FF]/60 text-slate-200'
               }`}
-              title="Container MGC (com título e ícone no topo à esquerda)"
+              title={tr('Container MGC (com título e ícone no topo à esquerda)', 'MGC Container (with top-left title & icon)', 'Contenedor MGC (con título e ícono arriba a la izquierda)')}
             >
               <div
                 className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
@@ -1539,7 +1605,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   ? 'bg-white hover:bg-rose-50 border-slate-300 hover:border-[#CF0A2C] text-slate-900 shadow-sm'
                   : 'bg-white/5 hover:bg-[#CF0A2C]/15 border-white/10 hover:border-[#CF0A2C]/60 text-slate-200'
               }`}
-              title="Container Huawei Cloud (com título e ícone no topo à esquerda)"
+              title={tr('Container Huawei Cloud (com título e ícone no topo à esquerda)', 'Huawei Cloud Container (with top-left title & icon)', 'Contenedor Huawei Cloud (con título e ícono arriba a la izquierda)')}
             >
               <div
                 className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
@@ -1557,7 +1623,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   ? 'bg-white hover:bg-orange-50 border-slate-300 hover:border-[#FF6A00] text-slate-900 shadow-sm'
                   : 'bg-white/5 hover:bg-[#FF6A00]/15 border-white/10 hover:border-[#FF6A00]/60 text-slate-200'
               }`}
-              title="Container Alibaba Cloud (com título e ícone no topo à esquerda)"
+              title={tr('Container Alibaba Cloud (com título e ícone no topo à esquerda)', 'Alibaba Cloud Container (with top-left title & icon)', 'Contenedor Alibaba Cloud (con título e ícono arriba a la izquierda)')}
             >
               <div
                 className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
@@ -1575,7 +1641,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                   ? 'bg-white hover:bg-slate-100 border-slate-300 hover:border-slate-500 text-slate-900 shadow-sm'
                   : 'bg-white/5 hover:bg-slate-500/10 border-white/10 hover:border-slate-400/50 text-slate-200'
               }`}
-              title="Container On-Premises (Datacenter / Infra Local)"
+              title={tr('Container On-Premises (Datacenter / Infra Local)', 'On-Premises Container (Datacenter / Local Infra)', 'Contenedor On-Premises (Datacenter / Infra Local)')}
             >
               <div 
                 className="w-4 h-4 mb-0.5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform"
@@ -1593,7 +1659,7 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
           isLight ? 'bg-slate-200/80 border-slate-300' : 'bg-black/40 border-white/5'
         }`}>
           {[
-            { id: 'all', label: 'Todos' },
+            { id: 'all', label: tr('Todos', 'All', 'Todos') },
             { id: 'aws', label: 'AWS', color: isLight ? 'text-amber-900' : 'text-amber-400' },
             { id: 'azure', label: 'Azure', color: isLight ? 'text-sky-900' : 'text-sky-400' },
             { id: 'gcp', label: 'GCP', color: isLight ? 'text-emerald-900' : 'text-emerald-400' },
@@ -1601,12 +1667,12 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
             { id: 'magalu', label: 'MGC', color: isLight ? 'text-[#0066CC] font-extrabold' : 'text-[#38BDF8] font-extrabold' },
             { id: 'huawei', label: 'Huawei', color: isLight ? 'text-[#CF0A2C] font-extrabold' : 'text-[#F43F5E] font-extrabold' },
             { id: 'alibaba', label: 'Alibaba', color: isLight ? 'text-[#EA580C] font-extrabold' : 'text-[#FF8A3D] font-extrabold' },
-            { id: 'ai', label: 'IA', color: isLight ? 'text-purple-900' : 'text-purple-300' },
+            { id: 'ai', label: tr('IA', 'AI', 'IA'), color: isLight ? 'text-purple-900' : 'text-purple-300' },
             { id: 'onprem', label: 'On-Premise', color: isLight ? 'text-slate-900 font-extrabold' : 'text-slate-300 font-extrabold' },
             { id: 'c4', label: 'C4 Model', color: isLight ? 'text-blue-900 font-extrabold' : 'text-blue-400 font-extrabold' },
             { id: 'archimate', label: 'ArchiMate', color: isLight ? 'text-amber-900 font-extrabold' : 'text-amber-400 font-extrabold' },
             { id: 'togaf', label: 'TOGAF', color: isLight ? 'text-teal-900 font-extrabold' : 'text-teal-400 font-extrabold' },
-            { id: 'generic', label: 'Comuns', color: isLight ? 'text-slate-700' : 'text-slate-400' },
+            { id: 'generic', label: tr('Comuns', 'Common', 'Comunes'), color: isLight ? 'text-slate-700' : 'text-slate-400' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -1636,7 +1702,11 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Buscar serviços (ex: OpenAI, Claude, Gemini, EC2)..."
+            placeholder={tr(
+              'Buscar serviços (ex: OpenAI, Claude, Gemini, EC2)...',
+              'Search services (e.g. OpenAI, Claude, Gemini, EC2)...',
+              'Buscar servicios (ej: OpenAI, Claude, Gemini, EC2)...'
+            )}
             className={`w-full border rounded-md pl-8 pr-14 py-1.5 text-xs outline-none transition-colors ${
               isLight
                 ? 'bg-white border-slate-300 focus:border-blue-600 text-slate-950 placeholder-slate-500 font-medium'
@@ -1671,8 +1741,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 : 'hover:bg-white/10 text-slate-300 hover:text-white active:scale-95'
               : 'opacity-30 cursor-default text-slate-400'
           }`}
-          title="Rolar categorias para esquerda"
-          aria-label="Rolar categorias para esquerda"
+          title={tr('Rolar categorias para esquerda', 'Scroll categories left', 'Desplazar categorías a la izquierda')}
+          aria-label={tr('Rolar categorias para esquerda', 'Scroll categories left', 'Desplazar categorías a la izquierda')}
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
@@ -1682,16 +1752,16 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
           className="flex-1 flex items-center space-x-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
         >
           {[
-            { id: 'all', label: 'Todos' },
-            { id: 'ai', label: 'IA' },
-            { id: 'compute', label: 'Compute' },
-            { id: 'storage', label: 'Storage' },
-            { id: 'database', label: 'Database' },
-            { id: 'analytics', label: 'Analytics' },
-            { id: 'networking', label: 'Network' },
-            { id: 'security', label: 'Security' },
+            { id: 'all', label: tr('Todos', 'All', 'Todos') },
+            { id: 'ai', label: tr('IA', 'AI', 'IA') },
+            { id: 'compute', label: tr('Computação', 'Compute', 'Cómputo') },
+            { id: 'storage', label: tr('Armazenamento', 'Storage', 'Almacenamiento') },
+            { id: 'database', label: tr('Banco de Dados', 'Database', 'Base de Datos') },
+            { id: 'analytics', label: tr('Analytics', 'Analytics', 'Analítica') },
+            { id: 'networking', label: tr('Rede', 'Network', 'Red') },
+            { id: 'security', label: tr('Segurança', 'Security', 'Seguridad') },
             { id: 'devops', label: 'DevOps' },
-            { id: 'container', label: 'Containers' }
+            { id: 'container', label: tr('Containers', 'Containers', 'Contenedores') }
           ].map((cat) => (
             <button
               key={cat.id}
@@ -1728,8 +1798,8 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
                 : 'hover:bg-white/10 text-slate-300 hover:text-white active:scale-95'
               : 'opacity-30 cursor-default text-slate-400'
           }`}
-          title="Rolar categorias para direita"
-          aria-label="Rolar categorias para direita"
+          title={tr('Rolar categorias para direita', 'Scroll categories right', 'Desplazar categorías a la derecha')}
+          aria-label={tr('Rolar categorias para direita', 'Scroll categories right', 'Desplazar categorías a la derecha')}
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
@@ -1739,7 +1809,11 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
       <div className="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar">
         {filteredIcons.length === 0 ? (
           <div className={`text-center py-12 text-xs font-medium ${isLight ? 'text-slate-700' : 'text-slate-500'}`}>
-            Nenhum serviço em nuvem ou modelo encontrado para "{searchTerm}"
+            {tr(
+              `Nenhum serviço em nuvem ou modelo encontrado para "${searchTerm}"`,
+              `No cloud service or model found for "${searchTerm}"`,
+              `No se encontró ningún servicio en la nube o modelo para "${searchTerm}"`
+            )}
           </div>
         ) : ((isAiView && groupedAiIcons && groupedAiIcons.length > 0) ||
             (isC4View && groupedC4Icons && groupedC4Icons.length > 0) ||
@@ -1872,8 +1946,10 @@ export const SidebarCatalog: React.FC<SidebarCatalogProps> = ({
       <div className={`p-3 border-t text-[10px] flex items-center justify-between ${
         isLight ? 'bg-slate-100 border-slate-200 text-slate-800 font-medium' : 'bg-black/40 border-white/10 text-slate-500'
       }`}>
-        <span>Click or Drag to canvas</span>
-        <span className="text-blue-600 font-bold">{filteredIcons.length} Services</span>
+        <span>{tr('Clique ou arraste para o canvas', 'Click or drag to canvas', 'Haz clic o arrastra al lienzo')}</span>
+        <span className="text-blue-600 font-bold">
+          {filteredIcons.length} {tr('Serviços', 'Services', 'Servicios')}
+        </span>
       </div>
     </aside>
   );

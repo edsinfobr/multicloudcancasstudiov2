@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { DiagramState } from '../types';
 import { runCloudSecurityLinter, SecurityLinterReport, SecurityFinding, SecuritySeverity } from '../utils/cloudLinter';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface CloudSecurityLinterModalProps {
   isOpen: boolean;
@@ -33,6 +34,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
   theme = 'dark'
 }) => {
   const isLight = theme === 'light';
+  const { tr } = useLanguage();
   const [selectedSeverity, setSelectedSeverity] = useState<SecuritySeverity | 'all'>('all');
   const [report, setReport] = useState<SecurityLinterReport>(() => runCloudSecurityLinter(diagram));
 
@@ -53,30 +55,40 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
     return 'text-rose-500';
   };
 
+  const severityLabel = (sev: SecuritySeverity | 'all') => {
+    switch (sev) {
+      case 'all': return tr('Todos', 'All', 'Todos');
+      case 'critical': return tr('Crítica', 'Critical', 'Crítica');
+      case 'high': return tr('Alta', 'High', 'Alta');
+      case 'medium': return tr('Média', 'Medium', 'Media');
+      case 'low': return tr('Baixa', 'Low', 'Baja');
+    }
+  };
+
   const getSeverityBadge = (severity: SecuritySeverity) => {
     switch (severity) {
       case 'critical':
         return (
           <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-rose-500/20 text-rose-500 border border-rose-500/30">
-            Crítica
+            {severityLabel('critical')}
           </span>
         );
       case 'high':
         return (
           <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">
-            Alta
+            {severityLabel('high')}
           </span>
         );
       case 'medium':
         return (
           <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-yellow-500/20 text-yellow-500 border border-yellow-500/30">
-            Média
+            {severityLabel('medium')}
           </span>
         );
       case 'low':
         return (
           <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-blue-500/20 text-blue-500 border border-blue-500/30">
-            Baixa
+            {severityLabel('low')}
           </span>
         );
     }
@@ -118,17 +130,23 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
             </div>
             <div>
               <h2 className="text-base font-bold flex items-center space-x-2">
-                <span>Linter de Segurança em Nuvem</span>
+                <span>{tr('Linter de Segurança em Nuvem', 'Cloud Security Linter', 'Linter de Seguridad en la Nube')}</span>
                 <span className={`text-xs px-2 py-0.5 rounded-full font-bold border ${
                   report.criticalCount > 0
                     ? 'bg-rose-500/10 text-rose-500 border-rose-500/20'
                     : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
                 }`}>
-                  {report.totalFindings === 0 ? 'Conforme' : `${report.totalFindings} Apontamentos`}
+                  {report.totalFindings === 0
+                    ? tr('Conforme', 'Compliant', 'Conforme')
+                    : `${report.totalFindings} ${tr('Apontamentos', 'Findings', 'Hallazgos')}`}
                 </span>
               </h2>
               <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                Análise de conformidade e mitigação de vulnerabilidades (instâncias públicas, firewalls, bancos e tráfego)
+                {tr(
+                  'Análise de conformidade e mitigação de vulnerabilidades (instâncias públicas, firewalls, bancos e tráfego)',
+                  'Compliance analysis and vulnerability mitigation (public instances, firewalls, databases, and traffic)',
+                  'Análisis de cumplimiento y mitigación de vulnerabilidades (instancias públicas, firewalls, bases de datos y tráfico)'
+                )}
               </p>
             </div>
           </div>
@@ -139,10 +157,10 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
               className={`p-2 rounded-lg border text-xs font-semibold flex items-center space-x-1.5 transition-colors ${
                 isLight ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700' : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200'
               }`}
-              title="Recalcular auditoria"
+              title={tr('Recalcular auditoria', 'Recalculate audit', 'Recalcular auditoría')}
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Reavaliar</span>
+              <span>{tr('Reavaliar', 'Re-evaluate', 'Reevaluar')}</span>
             </button>
             <button
               onClick={onClose}
@@ -166,7 +184,9 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
               {report.overallScore}
               <span className="text-xs font-medium text-slate-400">/100</span>
             </span>
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mt-1">Score Geral</span>
+            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mt-1">
+              {tr('Score Geral', 'Overall Score', 'Puntaje General')}
+            </span>
           </div>
 
           <button
@@ -176,7 +196,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
             } ${isLight ? 'bg-white border-slate-200 hover:border-rose-300 shadow-sm' : 'bg-white/5 border-white/5 hover:bg-white/10'}`}
           >
             <span className="text-2xl font-black text-rose-500">{report.criticalCount}</span>
-            <div className="text-[11px] font-bold text-rose-500 uppercase tracking-wide mt-1">Crítica</div>
+            <div className="text-[11px] font-bold text-rose-500 uppercase tracking-wide mt-1">{severityLabel('critical')}</div>
           </button>
 
           <button
@@ -186,7 +206,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
             } ${isLight ? 'bg-white border-slate-200 hover:border-amber-300 shadow-sm' : 'bg-white/5 border-white/5 hover:bg-white/10'}`}
           >
             <span className="text-2xl font-black text-amber-500">{report.highCount}</span>
-            <div className="text-[11px] font-bold text-amber-500 uppercase tracking-wide mt-1">Alta</div>
+            <div className="text-[11px] font-bold text-amber-500 uppercase tracking-wide mt-1">{severityLabel('high')}</div>
           </button>
 
           <button
@@ -196,7 +216,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
             } ${isLight ? 'bg-white border-slate-200 hover:border-yellow-300 shadow-sm' : 'bg-white/5 border-white/5 hover:bg-white/10'}`}
           >
             <span className="text-2xl font-black text-yellow-500">{report.mediumCount}</span>
-            <div className="text-[11px] font-bold text-yellow-500 uppercase tracking-wide mt-1">Média</div>
+            <div className="text-[11px] font-bold text-yellow-500 uppercase tracking-wide mt-1">{severityLabel('medium')}</div>
           </button>
 
           <button
@@ -206,7 +226,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
             } ${isLight ? 'bg-white border-slate-200 hover:border-blue-300 shadow-sm' : 'bg-white/5 border-white/5 hover:bg-white/10'}`}
           >
             <span className="text-2xl font-black text-blue-500">{report.lowCount}</span>
-            <div className="text-[11px] font-bold text-blue-500 uppercase tracking-wide mt-1">Baixa</div>
+            <div className="text-[11px] font-bold text-blue-500 uppercase tracking-wide mt-1">{severityLabel('low')}</div>
           </button>
         </div>
 
@@ -215,7 +235,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
           isLight ? 'border-slate-200 bg-white' : 'border-white/10 bg-[#12141A]'
         }`}>
           <div className="flex items-center space-x-2">
-            <span className="text-slate-500 font-semibold">Filtro:</span>
+            <span className="text-slate-500 font-semibold">{tr('Filtro:', 'Filter:', 'Filtro:')}</span>
             {(['all', 'critical', 'high', 'medium', 'low'] as const).map((sev) => (
               <button
                 key={sev}
@@ -228,12 +248,16 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
                     : 'text-slate-400 hover:bg-white/5'
                 }`}
               >
-                {sev === 'all' ? 'Todos' : sev.charAt(0).toUpperCase() + sev.slice(1)}
+                {severityLabel(sev)}
               </button>
             ))}
           </div>
           <span className="text-slate-400 text-xs">
-            Exibindo {filteredFindings.length} de {report.totalFindings} achados
+            {tr(
+              `Exibindo ${filteredFindings.length} de ${report.totalFindings} achados`,
+              `Showing ${filteredFindings.length} of ${report.totalFindings} findings`,
+              `Mostrando ${filteredFindings.length} de ${report.totalFindings} hallazgos`
+            )}
           </span>
         </div>
 
@@ -242,9 +266,19 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
           {filteredFindings.length === 0 ? (
             <div className="py-16 text-center">
               <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
-              <h3 className="text-sm font-bold">Nenhum apontamento de segurança nesta categoria!</h3>
+              <h3 className="text-sm font-bold">
+                {tr(
+                  'Nenhum apontamento de segurança nesta categoria!',
+                  'No security findings in this category!',
+                  '¡Sin hallazgos de seguridad en esta categoría!'
+                )}
+              </h3>
               <p className={`text-xs max-w-md mx-auto mt-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                A topologia atual respeita as boas práticas avaliadas de conectividade e isolamento seguro.
+                {tr(
+                  'A topologia atual respeita as boas práticas avaliadas de conectividade e isolamento seguro.',
+                  'The current topology complies with evaluated connectivity and secure isolation best practices.',
+                  'La topología actual cumple con las buenas prácticas evaluadas de conectividad y aislamiento seguro.'
+                )}
               </p>
             </div>
           ) : (
@@ -269,7 +303,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
                       </div>
                       {finding.resourceName && (
                         <div className="text-[11px] font-mono text-slate-400 mt-1 flex items-center space-x-1">
-                          <span>Recurso afetado:</span>
+                          <span>{tr('Recurso afetado:', 'Affected resource:', 'Recurso afectado:')}</span>
                           <span className="font-semibold text-blue-400">{finding.resourceName}</span>
                           {finding.resourceId && onSelectResource && (
                             <button
@@ -279,7 +313,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
                               }}
                               className="ml-2 text-xs text-blue-500 hover:underline flex items-center space-x-0.5"
                             >
-                              <span>Visualizar</span>
+                              <span>{tr('Visualizar', 'Inspect', 'Inspeccionar')}</span>
                               <ExternalLink className="w-3 h-3 inline" />
                             </button>
                           )}
@@ -299,7 +333,7 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
                 }`}>
                   <div className="font-bold flex items-center space-x-1.5 mb-1">
                     <AlertTriangle className="w-3.5 h-3.5 text-blue-500" />
-                    <span>Solução Recomendada:</span>
+                    <span>{tr('Solução Recomendada:', 'Recommended Solution:', 'Solución Recomendada:')}</span>
                   </div>
                   <p className="leading-relaxed">{finding.recommendation}</p>
 
@@ -322,13 +356,19 @@ export const CloudSecurityLinterModal: React.FC<CloudSecurityLinterModalProps> =
         }`}>
           <div className="flex items-center space-x-2 text-slate-500">
             <Info className="w-4 h-4 text-blue-500" />
-            <span>Auditoria executada com base no CIS Benchmarks e Well-Architected Framework.</span>
+            <span>
+              {tr(
+                'Auditoria executada com base no CIS Benchmarks e Well-Architected Framework.',
+                'Audit performed based on CIS Benchmarks and the Well-Architected Framework.',
+                'Auditoría ejecutada según CIS Benchmarks y Well-Architected Framework.'
+              )}
+            </span>
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs transition-colors shadow-sm"
           >
-            Fechar
+            {tr('Fechar', 'Close', 'Cerrar')}
           </button>
         </div>
       </div>

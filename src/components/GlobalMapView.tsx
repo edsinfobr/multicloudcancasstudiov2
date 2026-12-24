@@ -31,6 +31,7 @@ import {
   formatProviderShort
 } from '../data/cloudRegions';
 import { STARTER_TEMPLATES } from '../data/templates';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface GlobalMapViewProps {
   diagram: DiagramState;
@@ -52,49 +53,12 @@ interface CameraState {
 const MAP_WIDTH = 1200;
 const MAP_HEIGHT = 620;
 
-const CAMERA_PRESETS: Record<CameraPresetId, { label: string; cam: CameraState }> = {
-  world: { label: 'Mundo', cam: { scale: 1, tx: 0, ty: 0 } },
-  brazil: { label: 'Brasil', cam: { scale: 3.1, tx: 460, ty: -435 } },
-  americas: { label: 'Américas', cam: { scale: 1.75, tx: 375, ty: -45 } },
-  europe: { label: 'Europa', cam: { scale: 2.8, tx: -115, ty: 385 } },
-  apac: { label: 'Ásia-Pacífico', cam: { scale: 2.0, tx: -515, ty: 45 } }
-};
-
-const DR_STRATEGIES: Record<
-  DrStrategyId,
-  { label: string; rto: string; rpo: string; summary: string }
-> = {
-  active_active: {
-    label: 'Ativo-Ativo Multi-Região',
-    rto: '< 1 min',
-    rpo: 'Near-Zero (< 1s)',
-    summary: 'Tráfego balanceado globalmente com failover automático instantâneo via DNS Anycast.'
-  },
-  warm_standby: {
-    label: 'Warm Standby',
-    rto: '5 – 15 min',
-    rpo: '< 1 min',
-    summary: 'Versão reduzida em execução contínua na região DR, escalada sob demanda em falha.'
-  },
-  pilot_light: {
-    label: 'Pilot Light',
-    rto: '15 – 45 min',
-    rpo: '1 – 5 min',
-    summary: 'Banco de dados replicado continuamente; camada de computação provisionada no failover.'
-  },
-  active_passive: {
-    label: 'Ativo-Passivo (Backup/DR)',
-    rto: '1 – 4 horas',
-    rpo: '15 – 60 min',
-    summary: 'Snapshots e replicação assíncrona cross-region com ativação planejada de contingência.'
-  }
-};
-
-const ROLE_LABELS: Record<RegionSiteRole, string> = {
-  primary: 'Primária',
-  dr_standby: 'DR Standby',
-  active_active: 'Ativo-Ativo',
-  edge: 'Global Edge'
+const CAMERA_PRESET_CAMS: Record<CameraPresetId, CameraState> = {
+  world: { scale: 1, tx: 0, ty: 0 },
+  brazil: { scale: 3.1, tx: 460, ty: -435 },
+  americas: { scale: 1.75, tx: 375, ty: -45 },
+  europe: { scale: 2.8, tx: -115, ty: 385 },
+  apac: { scale: 2.0, tx: -515, ty: 45 }
 };
 
 const QUICK_GEO_TEMPLATE_IDS = [
@@ -113,9 +77,79 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
   onBackToCanvas
 }) => {
   const isLight = theme === 'light';
+  const { language, locale, tr } = useLanguage();
   const mapExportRef = useRef<HTMLDivElement>(null);
 
-  const [camera, setCamera] = useState<CameraState>(CAMERA_PRESETS.world.cam);
+  const cameraPresets = useMemo<Record<CameraPresetId, { label: string; cam: CameraState }>>(
+    () => ({
+      world: { label: tr('Mundo', 'World', 'Mundo'), cam: CAMERA_PRESET_CAMS.world },
+      brazil: { label: tr('Brasil', 'Brazil', 'Brasil'), cam: CAMERA_PRESET_CAMS.brazil },
+      americas: { label: tr('Américas', 'Americas', 'Américas'), cam: CAMERA_PRESET_CAMS.americas },
+      europe: { label: tr('Europa', 'Europe', 'Europa'), cam: CAMERA_PRESET_CAMS.europe },
+      apac: { label: tr('Ásia-Pacífico', 'Asia-Pacific', 'Asia-Pacífico'), cam: CAMERA_PRESET_CAMS.apac }
+    }),
+    [language]
+  );
+
+  const drStrategies = useMemo<
+    Record<DrStrategyId, { label: string; rto: string; rpo: string; summary: string }>
+  >(
+    () => ({
+      active_active: {
+        label: tr('Ativo-Ativo Multi-Região', 'Multi-Region Active-Active', 'Activo-Activo Multi-Región'),
+        rto: '< 1 min',
+        rpo: tr('Quase Zero (< 1s)', 'Near-Zero (< 1s)', 'Casi Cero (< 1s)'),
+        summary: tr(
+          'Tráfego balanceado globalmente com failover automático instantâneo via DNS Anycast.',
+          'Globally load-balanced traffic with instant automatic failover via Anycast DNS.',
+          'Tráfico balanceado globalmente con failover automático instantáneo vía DNS Anycast.'
+        )
+      },
+      warm_standby: {
+        label: 'Warm Standby',
+        rto: '5 – 15 min',
+        rpo: '< 1 min',
+        summary: tr(
+          'Versão reduzida em execução contínua na região DR, escalada sob demanda em falha.',
+          'Scaled-down version continuously running in the DR region, scaled on demand during an outage.',
+          'Versión reducida en ejecución continua en la región DR, escalada bajo demanda ante fallos.'
+        )
+      },
+      pilot_light: {
+        label: 'Pilot Light',
+        rto: '15 – 45 min',
+        rpo: '1 – 5 min',
+        summary: tr(
+          'Banco de dados replicado continuamente; camada de computação provisionada no failover.',
+          'Database continuously replicated; compute tier provisioned upon failover.',
+          'Base de datos replicada continuamente; capa de cómputo aprovisionada en el failover.'
+        )
+      },
+      active_passive: {
+        label: tr('Ativo-Passivo (Backup/DR)', 'Active-Passive (Backup/DR)', 'Activo-Pasivo (Backup/DR)'),
+        rto: tr('1 – 4 horas', '1 – 4 hours', '1 – 4 horas'),
+        rpo: '15 – 60 min',
+        summary: tr(
+          'Snapshots e replicação assíncrona cross-region com ativação planejada de contingência.',
+          'Snapshots and cross-region async replication with planned contingency activation.',
+          'Snapshots y replicación asíncrona entre regiones con activación planificada de contingencia.'
+        )
+      }
+    }),
+    [language]
+  );
+
+  const roleLabels = useMemo<Record<RegionSiteRole, string>>(
+    () => ({
+      primary: tr('Primária', 'Primary', 'Primaria'),
+      dr_standby: 'DR Standby',
+      active_active: tr('Ativo-Ativo', 'Active-Active', 'Activo-Activo'),
+      edge: 'Global Edge'
+    }),
+    [language]
+  );
+
+  const [camera, setCamera] = useState<CameraState>(CAMERA_PRESET_CAMS.world);
   const [activePreset, setActivePreset] = useState<CameraPresetId>('world');
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
@@ -321,7 +355,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
   // Handlers
   const applyPreset = (id: CameraPresetId) => {
     setActivePreset(id);
-    setCamera(CAMERA_PRESETS[id].cam);
+    setCamera(CAMERA_PRESET_CAMS[id]);
   };
 
   const handleZoomBy = (factor: number) => {
@@ -468,7 +502,27 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
     primarySimCandidates[0]?.key ||
     '';
 
-  const activeDrProfile = DR_STRATEGIES[drStrategy];
+  const activeDrProfile = drStrategies[drStrategy];
+
+  const localizedStrategyLabel = useMemo(() => {
+    if (topology.sites.some((s) => s.role === 'active_active')) {
+      return topology.isMultiCloud
+        ? tr('Multi-Cloud Ativo-Ativo', 'Multi-Cloud Active-Active', 'Multi-Cloud Activo-Activo')
+        : tr('Global Ativo-Ativo', 'Global Active-Active', 'Global Activo-Activo');
+    }
+    if (topology.hasDrTopology) {
+      return topology.isMultiCloud
+        ? tr('Multi-Cloud DR (Ativo-Passivo)', 'Multi-Cloud DR (Active-Passive)', 'Multi-Cloud DR (Activo-Pasivo)')
+        : tr('Multi-Região DR (Ativo-Passivo)', 'Multi-Region DR (Active-Passive)', 'Multi-Región DR (Activo-Pasivo)');
+    }
+    if (topology.isMultiCloud) {
+      return tr('Arquitetura Multi-Cloud', 'Multi-Cloud Architecture', 'Arquitectura Multi-Cloud');
+    }
+    if (topology.isMultiRegion) {
+      return tr('Multi-Região Global', 'Global Multi-Region', 'Multi-Región Global');
+    }
+    return tr('Região Única', 'Single Region', 'Región Única');
+  }, [topology, language]);
 
   return (
     <div
@@ -498,14 +552,14 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
               }`}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Voltar ao Canvas</span>
+              <span>{tr('Voltar ao Canvas', 'Back to Canvas', 'Volver al Lienzo')}</span>
             </button>
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Globe className={`w-4 h-4 shrink-0 ${isLight ? 'text-[#0077B6]' : 'text-[#48CAE4]'}`} />
                 <h2 className="text-sm font-semibold tracking-tight truncate">
-                  Mapa Global & Disaster Recovery
+                  {tr('Mapa Global & Disaster Recovery', 'Global Map & Disaster Recovery', 'Mapa Global y Recuperación ante Desastres')}
                 </h2>
               </div>
               <div
@@ -513,11 +567,15 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                   isLight ? 'text-slate-500' : 'text-slate-400'
                 }`}
               >
-                {topology.strategyLabel} ·{' '}
+                {localizedStrategyLabel} ·{' '}
                 <span className="font-mono tabular-nums">{topology.sites.length}</span>{' '}
-                {topology.sites.length === 1 ? 'região' : 'regiões'} ·{' '}
-                <span className="font-mono tabular-nums">{topology.arcs.length}</span>{' '}
-                {topology.arcs.length === 1 ? 'rota inter-região' : 'rotas inter-região'}
+                {topology.sites.length === 1
+                  ? tr('região', 'region', 'región')
+                  : tr('regiões', 'regions', 'regiones')}{' '}
+                · <span className="font-mono tabular-nums">{topology.arcs.length}</span>{' '}
+                {topology.arcs.length === 1
+                  ? tr('rota inter-região', 'inter-region route', 'ruta inter-región')
+                  : tr('rotas inter-região', 'inter-region routes', 'rutas inter-región')}
               </div>
             </div>
           </div>
@@ -529,7 +587,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                 isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#0B0E14] border-white/10'
               }`}
             >
-              {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((presetId) => {
+              {(Object.keys(cameraPresets) as CameraPresetId[]).map((presetId) => {
                 const isSelected = activePreset === presetId;
                 return (
                   <button
@@ -545,7 +603,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                         : 'text-slate-400 hover:text-slate-100'
                     }`}
                   >
-                    {CAMERA_PRESETS[presetId].label}
+                    {cameraPresets[presetId].label}
                   </button>
                 );
               })}
@@ -562,10 +620,14 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                   ? 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
                   : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
               }`}
-              title="Exibir todas as regiões globais disponíveis de AWS, Azure, GCP, OCI e MGC"
+              title={tr(
+                'Exibir todas as regiões globais disponíveis de AWS, Azure, GCP, OCI, MGC, Huawei e Alibaba',
+                'Show all available global regions for AWS, Azure, GCP, OCI, MGC, Huawei, and Alibaba',
+                'Mostrar todas las regiones globales disponibles de AWS, Azure, GCP, OCI, MGC, Huawei y Alibaba'
+              )}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Cobertura Global</span>
+              <span className="hidden md:inline">{tr('Cobertura Global', 'Global Coverage', 'Cobertura Global')}</span>
             </button>
 
             <div
@@ -578,7 +640,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                 className={`p-1.5 transition-colors ${
                   isLight ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/10 text-slate-300'
                 }`}
-                title="Reduzir Zoom"
+                title={tr('Reduzir Zoom', 'Zoom Out', 'Alejar')}
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
@@ -589,7 +651,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                     ? 'border-slate-200 text-slate-600 hover:bg-slate-100'
                     : 'border-white/10 text-slate-300 hover:bg-white/10'
                 }`}
-                title="Resetar Visão Global"
+                title={tr('Resetar Visão Global', 'Reset Global View', 'Restablecer Vista Global')}
               >
                 {Math.round(camera.scale * 100)}%
               </button>
@@ -598,7 +660,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                 className={`p-1.5 transition-colors ${
                   isLight ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/10 text-slate-300'
                 }`}
-                title="Aumentar Zoom"
+                title={tr('Aumentar Zoom', 'Zoom In', 'Acercar')}
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
@@ -612,10 +674,16 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                   ? 'bg-[#0077B6] hover:bg-[#023E8A] text-white'
                   : 'bg-[#0096C7] hover:bg-[#00B4D8] text-slate-950'
               }`}
-              title="Exportar mapa de arquitetura global em PNG de alta resolução"
+              title={tr(
+                'Exportar mapa de arquitetura global em PNG de alta resolução',
+                'Export global architecture map as high-resolution PNG',
+                'Exportar mapa de arquitectura global en PNG de alta resolución'
+              )}
             >
               <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isExportingPng ? 'Exportando...' : 'PNG'}</span>
+              <span className="hidden sm:inline">
+                {isExportingPng ? tr('Exportando...', 'Exporting...', 'Exportando...') : 'PNG'}
+              </span>
             </button>
           </div>
         </div>
@@ -632,15 +700,18 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
             <div className="flex items-center gap-2.5 min-w-0">
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
               <div className="truncate">
-                <span className="font-semibold">SIMULAÇÃO DE FALHA ATIVA:</span>{' '}
+                <span className="font-semibold">
+                  {tr('SIMULAÇÃO DE FALHA ATIVA:', 'ACTIVE OUTAGE SIMULATION:', 'SIMULACIÓN DE FALLO ACTIVA:')}
+                </span>{' '}
                 <span>
-                  Região <strong>{failoverInfo.failedSite.region.code}</strong> indisponível (
+                  {tr('Região', 'Region', 'Región')} <strong>{failoverInfo.failedSite.region.code}</strong>{' '}
+                  {tr('indisponível', 'unavailable', 'no disponible')} (
                   <span className="font-mono tabular-nums">{failoverInfo.impactedNodesCount}</span>{' '}
-                  recursos afetados).{' '}
+                  {tr('recursos afetados', 'affected resources', 'recursos afectados')}).{' '}
                 </span>
                 {failoverInfo.promotedSite ? (
                   <span>
-                    Tráfego redirecionado para{' '}
+                    {tr('Tráfego redirecionado para', 'Traffic rerouted to', 'Tráfico redirigido a')}{' '}
                     <strong className="text-emerald-600 dark:text-emerald-400">
                       {failoverInfo.promotedSite.region.code} ({failoverInfo.promotedSite.region.city})
                     </strong>{' '}
@@ -649,7 +720,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                     {failoverInfo.avgDeltaMs !== 0 && (
                       <>
                         {' '}
-                        · Latência{' '}
+                        · {tr('Latência', 'Latency', 'Latencia')}{' '}
                         <span className="font-mono tabular-nums">
                           {failoverInfo.avgDeltaMs > 0 ? `+${failoverInfo.avgDeltaMs}` : failoverInfo.avgDeltaMs} ms
                         </span>
@@ -658,7 +729,11 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                   </span>
                 ) : (
                   <span className="text-rose-600 dark:text-rose-400 font-semibold">
-                    Nenhuma região secundária de contingência detectada (Ponto Único de Falha!).
+                    {tr(
+                      'Nenhuma região secundária de contingência detectada (Ponto Único de Falha!).',
+                      'No secondary contingency region detected (Single Point of Failure!).',
+                      'No se detectó ninguna región secundaria de contingencia (¡Punto Único de Fallo!).'
+                    )}
                   </span>
                 )}
               </div>
@@ -672,7 +747,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
               }`}
             >
               <RefreshCw className="w-3 h-3" />
-              <span>Restaurar Operação</span>
+              <span>{tr('Restaurar Operação', 'Restore Operation', 'Restaurar Operación')}</span>
             </button>
           </div>
         )}
@@ -693,7 +768,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                   : 'bg-[#121620]/90 border-white/10 text-slate-300'
               }`}
             >
-              <span className="font-semibold mr-1">Provedores:</span>
+              <span className="font-semibold mr-1">{tr('Provedores:', 'Providers:', 'Proveedores:')}</span>
               {(['all', 'aws', 'azure', 'gcp', 'oci', 'magalu', 'huawei', 'alibaba'] as const).map((p) => (
                 <button
                   key={p}
@@ -708,7 +783,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                       : 'hover:bg-white/10 text-slate-400'
                   }`}
                 >
-                  {p === 'all' ? 'Todos' : formatProviderShort(p)}
+                  {p === 'all' ? tr('Todos', 'All', 'Todos') : formatProviderShort(p)}
                 </button>
               ))}
             </div>
@@ -728,7 +803,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                 isLight ? 'text-slate-500' : 'text-slate-500'
               }`}
             >
-              {topology.strategyLabel}
+              {localizedStrategyLabel}
             </div>
           </div>
 
@@ -944,7 +1019,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                           fontWeight={600}
                           fontFamily="ui-monospace, SFMono-Regular, monospace"
                         >
-                          {arc.latencyMs}ms · {arc.distanceKm.toLocaleString('pt-BR')}km
+                          {arc.latencyMs}ms · {arc.distanceKm.toLocaleString(locale)}km
                         </text>
                       </g>
                     )}
@@ -1019,16 +1094,16 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                   : brandColor;
 
                 const statusTag = isFailed
-                  ? 'OUTAGE'
+                  ? tr('FALHA', 'OUTAGE', 'CAÍDA')
                   : isPromoted
-                  ? 'DR ATIVO'
+                  ? tr('DR ATIVO', 'DR ACTIVE', 'DR ACTIVO')
                   : site.role === 'dr_standby'
                   ? 'STANDBY'
                   : site.role === 'active_active'
-                  ? 'ACTIVE'
+                  ? tr('ATIVO', 'ACTIVE', 'ACTIVO')
                   : site.role === 'edge'
                   ? 'EDGE'
-                  : 'PRIMARY';
+                  : tr('PRIMÁRIA', 'PRIMARY', 'PRIMARIA');
 
                 const s = 1 / camera.scale;
 
@@ -1152,11 +1227,11 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
           >
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-sky-500" />
-              <span>Região Primária / Tráfego</span>
+              <span>{tr('Região Primária / Tráfego', 'Primary Region / Traffic', 'Región Primaria / Tráfico')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-              <span>DR Standby / Replicação</span>
+              <span>{tr('DR Standby / Replicação', 'DR Standby / Replication', 'DR Standby / Replicación')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
@@ -1164,11 +1239,11 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span>Failover Ativo</span>
+              <span>{tr('Failover Ativo', 'Active Failover', 'Failover Activo')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              <span>Falha Simulada</span>
+              <span>{tr('Falha Simulada', 'Simulated Outage', 'Fallo Simulado')}</span>
             </div>
           </div>
 
@@ -1183,15 +1258,21 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                 }`}
               >
                 <Globe className="w-8 h-8 mx-auto mb-2 text-sky-500" />
-                <h3 className="text-sm font-semibold mb-1">Nenhum recurso geograficamente mapeado</h3>
+                <h3 className="text-sm font-semibold mb-1">
+                  {tr('Nenhum recurso geograficamente mapeado', 'No geographically mapped resources', 'Ningún recurso mapeado geográficamente')}
+                </h3>
                 <p className={`text-xs mb-4 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                  Carregue um modelo Global ou DR no painel à direita ou adicione serviços no Canvas.
+                  {tr(
+                    'Carregue um modelo Global ou DR no painel à direita ou adicione serviços no Canvas.',
+                    'Load a Global or DR template from the right panel or add services on the Canvas.',
+                    'Carga una plantilla Global o DR desde el panel derecho o agrega servicios en el Lienzo.'
+                  )}
                 </p>
                 <button
                   onClick={onBackToCanvas}
                   className="px-3 py-1.5 rounded-md bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold"
                 >
-                  Ir para o Canvas
+                  {tr('Ir para o Canvas', 'Go to Canvas', 'Ir al Lienzo')}
                 </button>
               </div>
             </div>
@@ -1213,7 +1294,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
         <div className={`grid grid-cols-2 border-b ${isLight ? 'border-slate-200' : 'border-white/10'}`}>
           <div className={`p-3.5 border-r border-b ${isLight ? 'border-slate-200' : 'border-white/10'}`}>
             <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-              Regiões Ativas
+              {tr('Regiões Ativas', 'Active Regions', 'Regiones Activas')}
             </div>
             <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums">
               {topology.sites.length}
@@ -1221,7 +1302,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
           </div>
           <div className={`p-3.5 border-b ${isLight ? 'border-slate-200' : 'border-white/10'}`}>
             <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-              Latência Inter-Região
+              {tr('Latência Inter-Região', 'Inter-Region Latency', 'Latencia Inter-Región')}
             </div>
             <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums">
               {topology.avgInterRegionLatencyMs > 0 ? `${topology.avgInterRegionLatencyMs} ms` : '—'}
@@ -1229,7 +1310,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
           </div>
           <div className={`p-3.5 border-r ${isLight ? 'border-slate-200' : 'border-white/10'}`}>
             <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-              Recursos Mapeados
+              {tr('Recursos Mapeados', 'Mapped Resources', 'Recursos Mapeados')}
             </div>
             <div className="mt-0.5 text-lg font-semibold font-mono tabular-nums">
               {diagram.nodes.length}
@@ -1237,7 +1318,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
           </div>
           <div className="p-3.5">
             <div className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-              Resiliência DR
+              {tr('Resiliência DR', 'DR Resilience', 'Resiliencia DR')}
             </div>
             <div
               className={`mt-1 text-xs font-semibold flex items-center gap-1.5 ${
@@ -1251,17 +1332,17 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
               {topology.hasDrTopology ? (
                 <>
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>DR Configurado</span>
+                  <span>{tr('DR Configurado', 'DR Configured', 'DR Configurado')}</span>
                 </>
               ) : topology.isMultiRegion ? (
                 <>
                   <Globe className="w-3.5 h-3.5 shrink-0" />
-                  <span>Multi-Região</span>
+                  <span>{tr('Multi-Região', 'Multi-Region', 'Multi-Región')}</span>
                 </>
               ) : (
                 <>
                   <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-                  <span>Região Única</span>
+                  <span>{tr('Região Única', 'Single Region', 'Región Única')}</span>
                 </>
               )}
             </div>
@@ -1272,7 +1353,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
         <div className={`p-4 border-b ${isLight ? 'border-slate-200' : 'border-white/10'}`}>
           <div className="flex items-center justify-between mb-2.5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Simulador de Failover DR
+              {tr('Simulador de Failover DR', 'DR Failover Simulator', 'Simulador de Failover DR')}
             </h3>
             <span
               className={`text-[10px] font-mono font-semibold ${
@@ -1281,14 +1362,16 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                   : 'text-emerald-600 dark:text-emerald-400'
               }`}
             >
-              {failedSiteKey ? 'EM CONTINGÊNCIA' : 'OPERAÇÃO NORMAL'}
+              {failedSiteKey
+                ? tr('EM CONTINGÊNCIA', 'IN FAILOVER', 'EN CONTINGENCIA')
+                : tr('OPERAÇÃO NORMAL', 'NORMAL OPERATION', 'OPERACIÓN NORMAL')}
             </span>
           </div>
 
           <div className="space-y-2.5">
             <div>
               <label className={`block text-[11px] mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                Estratégia de Continuidade (RTO / RPO)
+                {tr('Estratégia de Continuidade (RTO / RPO)', 'Continuity Strategy (RTO / RPO)', 'Estrategia de Continuidad (RTO / RPO)')}
               </label>
               <select
                 value={drStrategy}
@@ -1299,9 +1382,9 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                     : 'bg-[#0B0E14] border-white/10 text-slate-100'
                 }`}
               >
-                {(Object.keys(DR_STRATEGIES) as DrStrategyId[]).map((key) => (
+                {(Object.keys(drStrategies) as DrStrategyId[]).map((key) => (
                   <option key={key} value={key}>
-                    {DR_STRATEGIES[key].label}
+                    {drStrategies[key].label}
                   </option>
                 ))}
               </select>
@@ -1345,14 +1428,14 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                     onClick={() => setFailedSiteKey(null)}
                     className="px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 transition-colors"
                   >
-                    Restaurar
+                    {tr('Restaurar', 'Restore', 'Restaurar')}
                   </button>
                 ) : (
                   <button
                     onClick={() => effectiveSimTargetKey && setFailedSiteKey(effectiveSimTargetKey)}
                     className="px-3 py-1.5 rounded-md text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shrink-0 transition-colors"
                   >
-                    Simular Queda
+                    {tr('Simular Queda', 'Simulate Outage', 'Simular Caída')}
                   </button>
                 )}
               </div>
@@ -1364,7 +1447,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
         <div className={`p-4 border-b ${isLight ? 'border-slate-200' : 'border-white/10'}`}>
           <div className="flex items-center justify-between mb-2.5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Regiões na Arquitetura
+              {tr('Regiões na Arquitetura', 'Regions in Architecture', 'Regiones en la Arquitectura')}
             </h3>
             <span className="text-[11px] font-mono text-slate-500 tabular-nums">
               {topology.sites.length}
@@ -1416,16 +1499,19 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                       }`}
                     >
                       {isFailed
-                        ? 'FALHA'
+                        ? tr('FALHA', 'OUTAGE', 'CAÍDA')
                         : isPromoted
-                        ? 'DR ATIVO'
-                        : ROLE_LABELS[site.role]}
+                        ? tr('DR ATIVO', 'DR ACTIVE', 'DR ACTIVO')
+                        : roleLabels[site.role]}
                     </span>
                   </div>
                   <div className={`mt-0.5 text-[11px] flex items-center justify-between ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                     <span className="truncate">{site.region.city}, {site.region.country}</span>
                     <span className="font-mono tabular-nums shrink-0 ml-2">
-                      {site.nodes.length} {site.nodes.length === 1 ? 'recurso' : 'recursos'}
+                      {site.nodes.length}{' '}
+                      {site.nodes.length === 1
+                        ? tr('recurso', 'resource', 'recurso')
+                        : tr('recursos', 'resources', 'recursos')}
                     </span>
                   </div>
                 </button>
@@ -1454,12 +1540,12 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                       ? 'bg-slate-50 border-slate-200 text-slate-800'
                       : 'bg-[#0B0E14] border-white/10 text-slate-200'
                   }`}
-                  title="Papel desta região na estratégia Global/DR"
+                  title={tr('Papel desta região na estratégia Global/DR', 'Role of this region in Global/DR strategy', 'Rol de esta región en la estrategia Global/DR')}
                 >
-                  <option value="primary">Primária</option>
-                  <option value="dr_standby">DR Standby</option>
-                  <option value="active_active">Ativo-Ativo</option>
-                  <option value="edge">Global Edge</option>
+                  <option value="primary">{roleLabels.primary}</option>
+                  <option value="dr_standby">{roleLabels.dr_standby}</option>
+                  <option value="active_active">{roleLabels.active_active}</option>
+                  <option value="edge">{roleLabels.edge}</option>
                 </select>
               </div>
 
@@ -1489,7 +1575,11 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                           ? 'bg-slate-50 border-slate-200 text-slate-800'
                           : 'bg-[#0B0E14] border-white/10 text-slate-200'
                       }`}
-                      title="Mover recurso para outra região (atualiza Canvas e Terraform)"
+                      title={tr(
+                        'Mover recurso para outra região (atualiza Canvas e Terraform)',
+                        'Move resource to another region (updates Canvas & Terraform)',
+                        'Mover recurso a otra región (actualiza Lienzo y Terraform)'
+                      )}
                     >
                       {(Object.entries(regionsByProvider) as Array<[string, CloudRegionGeo[]]>).map(
                         ([provLabel, regs]) => (
@@ -1515,7 +1605,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Route className="w-3.5 h-3.5" />
-              <span>Rotas & Replicação DR</span>
+              <span>{tr('Rotas & Replicação DR', 'Routes & DR Replication', 'Rutas y Replicación DR')}</span>
             </h3>
             <span className="text-[11px] font-mono text-slate-500 tabular-nums">
               {topology.arcs.length}
@@ -1524,7 +1614,11 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
 
           {topology.arcs.length === 0 ? (
             <p className={`text-xs leading-relaxed ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-              Ainda não há conexões entre regiões distintas. Mova um recurso acima para outra região ou carregue um modelo Global/DR abaixo.
+              {tr(
+                'Ainda não há conexões entre regiões distintas. Mova um recurso acima para outra região ou carregue um modelo Global/DR abaixo.',
+                'There are no connections between distinct regions yet. Move a resource above to another region or load a Global/DR template below.',
+                'Aún no hay conexiones entre regiones distintas. Mueve un recurso arriba a otra región o carga una plantilla Global/DR abajo.'
+              )}
             </p>
           ) : (
             <div className="divide-y divide-slate-200/70 dark:divide-white/5">
@@ -1552,7 +1646,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                           : 'text-sky-600 dark:text-sky-400'
                       }`}
                     >
-                      {arc.isDrReplication ? 'DR SYNC' : 'TRÁFEGO'}
+                      {arc.isDrReplication ? 'DR SYNC' : tr('TRÁFEGO', 'TRAFFIC', 'TRÁFICO')}
                     </span>
                   </div>
                   <div
@@ -1562,7 +1656,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
                   >
                     <span className="truncate pr-2">{arc.label}</span>
                     <span className="font-mono tabular-nums shrink-0">
-                      {arc.latencyMs}ms · {arc.distanceKm.toLocaleString('pt-BR')}km
+                      {arc.latencyMs}ms · {arc.distanceKm.toLocaleString(locale)}km
                     </span>
                   </div>
                 </div>
@@ -1576,7 +1670,7 @@ export const GlobalMapView: React.FC<GlobalMapViewProps> = ({
           <div className="flex items-center gap-1.5 mb-2.5">
             <Sparkles className="w-3.5 h-3.5 text-sky-500" />
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Modelos Globais & DR (1 Clique)
+              {tr('Modelos Globais & DR (1 Clique)', 'Global & DR Templates (1-Click)', 'Plantillas Globales y DR (1 Clic)')}
             </h3>
           </div>
           <div className="space-y-2">

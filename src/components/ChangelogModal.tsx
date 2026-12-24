@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   X,
   History,
-  Tag,
   Calendar,
   Sparkles,
   PlusCircle,
@@ -13,7 +12,8 @@ import {
   Download,
   FileText
 } from 'lucide-react';
-import { CHANGELOG_DATA, ChangelogEntry, LATEST_APP_VERSION } from '../data/changelogData';
+import { CHANGELOG_DATA, LATEST_APP_VERSION } from '../data/changelogData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ChangelogModalProps {
   isOpen: boolean;
@@ -26,11 +26,12 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
   onClose,
   theme = 'dark'
 }) => {
-  if (!isOpen) return null;
-
+  const { tr } = useLanguage();
   const isLight = theme === 'light';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVersion, setSelectedVersion] = useState<string>(LATEST_APP_VERSION);
+
+  if (!isOpen) return null;
 
   const filteredEntries = CHANGELOG_DATA.filter(entry => {
     if (!searchQuery) return true;
@@ -47,7 +48,10 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
   const activeEntry = CHANGELOG_DATA.find(e => e.version === selectedVersion) || filteredEntries[0] || CHANGELOG_DATA[0];
 
   const handleDownloadChangelog = () => {
-    const markdownContent = CHANGELOG_DATA.map(e => `## [${e.version}] - ${e.date}\n### ${e.title}\n*${e.highlight}*\n\n#### ✨ Adicionado:\n${e.added.map(a => `- ${a}`).join('\n')}\n\n#### 🔄 Modificado:\n${e.changed.map(c => `- ${c}`).join('\n')}${e.security ? `\n\n#### 🛡️ Segurança:\n${e.security.map(s => `- ${s}`).join('\n')}` : ''}`).join('\n\n---\n\n');
+    const addedLbl = tr('Adicionado', 'Added', 'Añadido');
+    const changedLbl = tr('Modificado', 'Changed', 'Modificado');
+    const securityLbl = tr('Segurança', 'Security', 'Seguridad');
+    const markdownContent = CHANGELOG_DATA.map(e => `## [${e.version}] - ${e.date}\n### ${e.title}\n*${e.highlight}*\n\n#### ✨ ${addedLbl}:\n${e.added.map(a => `- ${a}`).join('\n')}\n\n#### 🔄 ${changedLbl}:\n${e.changed.map(c => `- ${c}`).join('\n')}${e.security ? `\n\n#### 🛡️ ${securityLbl}:\n${e.security.map(s => `- ${s}`).join('\n')}` : ''}`).join('\n\n---\n\n');
     const blob = new Blob([markdownContent], { type: 'text/markdown;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -82,13 +86,13 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="font-bold text-base tracking-tight">Registro de Mudanças & Versões</h3>
+                <h3 className="font-bold text-base tracking-tight">{tr('Registro de Mudanças & Versões', 'Changelog & Releases', 'Registro de Cambios y Versiones')}</h3>
                 <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
                   CHANGELOG.md
                 </span>
               </div>
               <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                Histórico detalhado de todas as alterações, novos recursos e melhorias desde a v1.0.0
+                {tr('Histórico detalhado de todas as alterações, novos recursos e melhorias desde a v1.0.0', 'Detailed history of all changes, new features, and improvements since v1.0.0', 'Historial detallado de todos los cambios, nuevas funciones y mejoras desde la v1.0.0')}
               </p>
             </div>
           </div>
@@ -97,7 +101,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
             <button
               id="btn-download-changelog-md"
               onClick={handleDownloadChangelog}
-              title="Baixar arquivo CHANGELOG.md"
+              title={tr('Baixar arquivo CHANGELOG.md', 'Download CHANGELOG.md file', 'Descargar archivo CHANGELOG.md')}
               className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
                 isLight
                   ? 'bg-white hover:bg-slate-100 border-slate-200 text-slate-700'
@@ -105,7 +109,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
               }`}
             >
               <Download className="w-3.5 h-3.5 text-blue-500" />
-              <span className="hidden sm:inline">Baixar .md</span>
+              <span className="hidden sm:inline">{tr('Baixar .md', 'Download .md', 'Descargar .md')}</span>
             </button>
 
             <button
@@ -132,7 +136,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Buscar por recurso, versão ou termo..."
+              placeholder={tr('Buscar por recurso, versão ou termo...', 'Search by feature, version, or term...', 'Buscar por función, versión o término...')}
               className={`w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border focus:outline-none transition-all ${
                 isLight
                   ? 'bg-white border-slate-200 focus:border-blue-500 text-slate-800'
@@ -142,8 +146,8 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
           </div>
 
           <div className="text-xs text-slate-400 flex items-center space-x-2">
-            <span>Total de Versões:</span>
-            <span className="font-bold text-blue-500 font-mono">{CHANGELOG_DATA.length} releases</span>
+            <span>{tr('Total de Versões:', 'Total Releases:', 'Total de Versiones:')}</span>
+            <span className="font-bold text-blue-500 font-mono">{CHANGELOG_DATA.length} {tr('releases', 'releases', 'versiones')}</span>
           </div>
         </div>
 
@@ -198,7 +202,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
 
             {filteredEntries.length === 0 && (
               <div className="p-4 text-center text-xs text-slate-400">
-                Nenhuma versão encontrada para "{searchQuery}".
+                {tr(`Nenhuma versão encontrada para "${searchQuery}".`, `No release found for "${searchQuery}".`, `No se encontró ninguna versión para "${searchQuery}".`)}
               </div>
             )}
           </div>
@@ -238,7 +242,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-emerald-500">
                     <PlusCircle className="w-4 h-4" />
-                    <span>Recursos Adicionados ({activeEntry.added.length})</span>
+                    <span>{tr(`Recursos Adicionados (${activeEntry.added.length})`, `Added Features (${activeEntry.added.length})`, `Funciones Añadidas (${activeEntry.added.length})`)}</span>
                   </div>
                   <div className={`rounded-xl border overflow-hidden divide-y ${
                     isLight ? 'border-slate-200 divide-slate-100 bg-white' : 'border-white/10 divide-white/5 bg-white/[0.01]'
@@ -260,7 +264,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-blue-500">
                     <RefreshCw className="w-4 h-4" />
-                    <span>Modificações & Melhorias ({activeEntry.changed.length})</span>
+                    <span>{tr(`Modificações & Melhorias (${activeEntry.changed.length})`, `Changes & Improvements (${activeEntry.changed.length})`, `Cambios y Mejoras (${activeEntry.changed.length})`)}</span>
                   </div>
                   <div className={`rounded-xl border overflow-hidden divide-y ${
                     isLight ? 'border-slate-200 divide-slate-100 bg-white' : 'border-white/10 divide-white/5 bg-white/[0.01]'
@@ -282,7 +286,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-purple-400">
                     <ShieldCheck className="w-4 h-4" />
-                    <span>Segurança & Governança ({activeEntry.security.length})</span>
+                    <span>{tr(`Segurança & Governança (${activeEntry.security.length})`, `Security & Governance (${activeEntry.security.length})`, `Seguridad y Gobernanza (${activeEntry.security.length})`)}</span>
                   </div>
                   <div className={`rounded-xl border overflow-hidden divide-y ${
                     isLight ? 'border-slate-200 divide-slate-100 bg-white' : 'border-white/10 divide-white/5 bg-white/[0.01]'
@@ -301,7 +305,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
             </div>
           ) : (
             <div className="flex-1 flex items-center justify-center p-8 text-center text-slate-400 text-xs">
-              Selecione uma versão ao lado para visualizar os detalhes.
+              {tr('Selecione uma versão ao lado para visualizar os detalhes.', 'Select a release on the left to view details.', 'Selecciona una versión a la izquierda para ver los detalles.')}
             </div>
           )}
         </div>
@@ -314,7 +318,11 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
         >
           <div className="flex items-center space-x-2">
             <FileText className="w-4 h-4 text-blue-500" />
-            <span>Arquivo fonte: <strong>/CHANGELOG.md</strong> na raiz do projeto</span>
+            <span>
+              {tr('Arquivo fonte: ', 'Source file: ', 'Archivo fuente: ')}
+              <strong>/CHANGELOG.md</strong>
+              {tr(' na raiz do projeto', ' at project root', ' en la raíz del proyecto')}
+            </span>
           </div>
 
           <button
@@ -326,7 +334,7 @@ export const ChangelogModal: React.FC<ChangelogModalProps> = ({
                 : 'bg-white/10 hover:bg-white/20 border-white/10 text-white'
             }`}
           >
-            Fechar
+            {tr('Fechar', 'Close', 'Cerrar')}
           </button>
         </div>
       </div>

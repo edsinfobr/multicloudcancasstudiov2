@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { DiagramState } from '../types';
 import { normalizeTemplateLayout } from '../utils/templateLayout';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export interface AiChangeItem {
   action: 'added' | 'modified' | 'removed';
@@ -83,6 +84,7 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
   onClose,
   theme = 'dark'
 }) => {
+  const { language, locale, tr } = useLanguage();
   const isLight = theme === 'light';
   const [instruction, setInstruction] = useState('');
   const [isApplying, setIsApplying] = useState(false);
@@ -106,24 +108,72 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
 
     const suggestions: string[] = [];
     if (!hasWaf) {
-      suggestions.push('Adicione um WAF e CDN na entrada antes do Load Balancer');
+      suggestions.push(
+        tr(
+          'Adicione um WAF e CDN na entrada antes do Load Balancer',
+          'Add a WAF and CDN at the edge in front of the Load Balancer',
+          'Agrega un WAF y CDN en el borde antes del Load Balancer'
+        )
+      );
     }
     if (!hasCache) {
-      suggestions.push('Adicione uma camada de cache Redis entre a aplicação e o banco de dados');
+      suggestions.push(
+        tr(
+          'Adicione uma camada de cache Redis entre a aplicação e o banco de dados',
+          'Add a Redis cache layer between the application and the database',
+          'Agrega una capa de caché Redis entre la aplicación y la base de datos'
+        )
+      );
     }
     if (hasHuawei) {
-      suggestions.push('Adicione uma região de DR na Huawei Cloud Santiago (la-south-2) com réplica GaussDB e OBS');
+      suggestions.push(
+        tr(
+          'Adicione uma região de DR na Huawei Cloud Santiago (la-south-2) com réplica GaussDB e OBS',
+          'Add a DR region in Huawei Cloud Santiago (la-south-2) with GaussDB replica and OBS',
+          'Agrega una región de DR en Huawei Cloud Santiago (la-south-2) con réplica GaussDB y OBS'
+        )
+      );
     } else if (hasAlibaba) {
-      suggestions.push('Adicione uma região de DR na Alibaba Cloud Frankfurt (eu-central-1) com PolarDB GDN');
+      suggestions.push(
+        tr(
+          'Adicione uma região de DR na Alibaba Cloud Frankfurt (eu-central-1) com PolarDB GDN',
+          'Add a DR region in Alibaba Cloud Frankfurt (eu-central-1) with PolarDB GDN',
+          'Agrega una región de DR en Alibaba Cloud Frankfurt (eu-central-1) con PolarDB GDN'
+        )
+      );
     } else if (hasMgc) {
-      suggestions.push('Adicione uma região de DR Standby na MGC Nordeste (br-ne1) com réplica do banco');
+      suggestions.push(
+        tr(
+          'Adicione uma região de DR Standby na MGC Nordeste (br-ne1) com réplica do banco',
+          'Add a DR Standby region in MGC Northeast (br-ne1) with database replica',
+          'Agrega una región DR Standby en MGC Nordeste (br-ne1) con réplica de base de datos'
+        )
+      );
     } else {
-      suggestions.push('Adicione uma região secundária de DR em us-east-1 com replicação assíncrona');
-      suggestions.push('Migre toda esta arquitetura para Huawei Cloud na região sa-brazil-1');
+      suggestions.push(
+        tr(
+          'Adicione uma região secundária de DR em us-east-1 com replicação assíncrona',
+          'Add a secondary DR region in us-east-1 with asynchronous replication',
+          'Agrega una región secundaria de DR en us-east-1 con replicación asíncrona'
+        )
+      );
+      suggestions.push(
+        tr(
+          'Migre toda esta arquitetura para Huawei Cloud na região sa-brazil-1',
+          'Migrate this entire architecture to Huawei Cloud in sa-brazil-1',
+          'Migra toda esta arquitectura a Huawei Cloud en la región sa-brazil-1'
+        )
+      );
     }
-    suggestions.push('Adicione observabilidade/monitoramento e fila de mensageria desacoplada');
+    suggestions.push(
+      tr(
+        'Adicione observabilidade/monitoramento e fila de mensageria desacoplada',
+        'Add observability/monitoring and a decoupled messaging queue',
+        'Agrega observabilidad/monitoreo y una cola de mensajería desacoplada'
+      )
+    );
     return suggestions.slice(0, 4);
-  }, [diagram]);
+  }, [diagram, language]);
 
   const handleSubmit = async (customText?: string) => {
     const activeInstruction = (customText ?? instruction).trim();
@@ -148,7 +198,14 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
 
       const data = await response.json();
       if (!response.ok || !data.success || !data.diagram) {
-        throw new Error(data.error || 'Não foi possível aplicar a alteração solicitada.');
+        throw new Error(
+          data.error ||
+            tr(
+              'Não foi possível aplicar a alteração solicitada.',
+              'Could not apply the requested change.',
+              'No se pudo aplicar el cambio solicitado.'
+            )
+        );
       }
 
       onRecordHistory();
@@ -157,9 +214,15 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
       const entry: AiEditHistoryEntry = {
         id: `ai_edit_${Date.now()}`,
         instruction: activeInstruction,
-        summary: data.summary || 'Arquitetura atualizada conforme solicitado.',
+        summary:
+          data.summary ||
+          tr(
+            'Arquitetura atualizada conforme solicitado.',
+            'Architecture updated as requested.',
+            'Arquitectura actualizada según lo solicitado.'
+          ),
         changes: Array.isArray(data.changes) ? data.changes : [],
-        timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        timestamp: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
       };
       setHistory((prev) => [entry, ...prev].slice(0, 8));
       setShowChangelog(true);
@@ -167,7 +230,14 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
       inputRef.current?.focus();
     } catch (err: any) {
       console.error('AI Modify Error:', err);
-      setError(err.message || 'Erro ao comunicar com a IA para modificar a arquitetura.');
+      setError(
+        err.message ||
+          tr(
+            'Erro ao comunicar com a IA para modificar a arquitetura.',
+            'Error communicating with AI to modify the architecture.',
+            'Error al comunicarse con la IA para modificar la arquitectura.'
+          )
+      );
     } finally {
       setIsApplying(false);
     }
@@ -193,14 +263,14 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
           <div className="flex items-center gap-2 min-w-0">
             <Wand2 className={`w-4 h-4 shrink-0 ${isLight ? 'text-[#0077B6]' : 'text-[#48CAE4]'}`} />
             <span className="text-xs font-semibold tracking-tight truncate">
-              Alterar Arquitetura via Prompt (IA)
+              {tr('Alterar Arquitetura via Prompt (IA)', 'Modify Architecture via Prompt (AI)', 'Modificar Arquitectura vía Prompt (IA)')}
             </span>
             <span
               className={`hidden sm:inline text-[11px] font-mono tabular-nums ${
                 isLight ? 'text-slate-500' : 'text-slate-400'
               }`}
             >
-              · {diagram.nodes.length} recursos · {diagram.containers.length} grupos
+              · {diagram.nodes.length} {tr('recursos', 'resources', 'recursos')} · {diagram.containers.length} {tr('grupos', 'groups', 'grupos')}
             </span>
           </div>
 
@@ -215,7 +285,7 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
                     : 'hover:bg-white/10 text-slate-300'
                 }`}
               >
-                <span>Resumo</span>
+                <span>{tr('Resumo', 'Summary', 'Resumen')}</span>
                 {showChangelog ? (
                   <ChevronDown className="w-3.5 h-3.5" />
                 ) : (
@@ -233,10 +303,10 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
                     ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700'
                     : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200'
                 }`}
-                title="Desfazer última alteração (Ctrl+Z)"
+                title={tr('Desfazer última alteração (Ctrl+Z)', 'Undo last change (Ctrl+Z)', 'Deshacer último cambio (Ctrl+Z)')}
               >
                 <Undo2 className="w-3 h-3" />
-                <span>Desfazer</span>
+                <span>{tr('Desfazer', 'Undo', 'Deshacer')}</span>
               </button>
             )}
 
@@ -248,7 +318,7 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
                   ? 'hover:bg-slate-200 text-slate-500 hover:text-slate-900'
                   : 'hover:bg-white/10 text-slate-400 hover:text-slate-100'
               }`}
-              title="Fechar barra de edição por IA"
+              title={tr('Fechar barra de edição por IA', 'Close AI edit bar', 'Cerrar barra de edición IA')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -336,7 +406,11 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
               onChange={(e) => setInstruction(e.target.value)}
               disabled={isApplying}
               autoFocus
-              placeholder="Ex.: Adicione um WAF e CDN na frente do Load Balancer, ou crie DR Standby em br-ne1..."
+              placeholder={tr(
+                'Ex.: Adicione um WAF e CDN na frente do Load Balancer, ou crie DR Standby em br-ne1...',
+                'e.g. Add a WAF and CDN in front of the Load Balancer, or create Standby DR in br-ne1...',
+                'Ej.: Agrega un WAF y CDN delante del Load Balancer, o crea DR Standby en br-ne1...'
+              )}
               className={`flex-1 px-3 py-2 rounded-lg text-xs border outline-none transition-colors ${
                 isLight
                   ? 'bg-slate-50 border-slate-300 focus:border-[#0077B6] focus:bg-white text-slate-900 placeholder-slate-400'
@@ -355,12 +429,12 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
               {isApplying ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Aplicando...</span>
+                  <span>{tr('Aplicando...', 'Applying...', 'Aplicando...')}</span>
                 </>
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span>Aplicar</span>
+                  <span>{tr('Aplicar', 'Apply', 'Aplicar')}</span>
                 </>
               )}
             </button>
@@ -373,7 +447,7 @@ export const AiModifyBar: React.FC<AiModifyBarProps> = ({
                 isLight ? 'text-slate-500' : 'text-slate-400'
               }`}
             >
-              Sugestões:
+              {tr('Sugestões:', 'Suggestions:', 'Sugerencias:')}
             </span>
             {quickSuggestions.map((sug, idx) => (
               <button

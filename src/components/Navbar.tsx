@@ -148,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleAiModifyBar
 }) => {
   const { currentUser, logout, userPreferences } = useAuth();
-  const { t } = useLanguage();
+  const { t, tr, locale } = useLanguage();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSecurityMenuOpen, setIsSecurityMenuOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -248,7 +248,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               </h1>
             </div>
             <span className={`text-[10px] font-medium hidden lg:inline ${theme === 'light' ? 'text-[#023E8A]/70' : 'text-[#ADE8F4]/80'}`}>
-              Modelador de Arquitetura Multi-Nuvem, Estimativas de Custos e IaC Terraform
+              {tr(
+                'Modelador de Arquitetura Multi-Nuvem, Estimativas de Custos e IaC Terraform',
+                'Multi-Cloud Architecture Modeler, Cost Estimation & Terraform IaC',
+                'Modelador de Arquitectura Multi-Nube, Estimación de Costos e IaC Terraform'
+              )}
             </span>
           </div>
         </div>
@@ -273,14 +277,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'text-[#03045E] placeholder-[#0077B6]/50'
                   : 'text-white placeholder-[#ADE8F4]/50'
               }`}
-              placeholder="Nome da Arquitetura"
-              title="Clique para editar o nome da arquitetura"
+              placeholder={tr('Nome da Arquitetura', 'Architecture Name', 'Nombre de la Arquitectura')}
+              title={tr('Clique para editar o nome da arquitetura', 'Click to edit architecture name', 'Haz clic para editar el nombre de la arquitectura')}
             />
 
             <span className={`text-xs ${theme === 'light' ? 'text-[#ADE8F4]' : 'text-[#023E8A]'}`}>|</span>
 
             {/* Version Badge & Input */}
-            <div className="flex items-center space-x-1 shrink-0" title="Versão atual da arquitetura">
+            <div className="flex items-center space-x-1 shrink-0" title={tr('Versão atual da arquitetura', 'Current architecture version', 'Versión actual de la arquitectura')}>
               <GitBranch className={`w-3.5 h-3.5 ${theme === 'light' ? 'text-[#0077B6]' : 'text-[#48CAE4]'}`} />
               <input
                 id="top-center-architecture-version"
@@ -293,7 +297,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'bg-[#03045E]/80 border-[#023E8A] text-[#48CAE4] focus:border-[#48CAE4]'
                 }`}
                 placeholder="v1.0"
-                title="Clique para alterar a versão (ex: v1.0, v2.0)"
+                title={tr('Clique para alterar a versão (ex: v1.0, v2.0)', 'Click to change version (e.g. v1.0, v2.0)', 'Haz clic para cambiar la versión (ej: v1.0, v2.0)')}
               />
             </div>
           </div>
@@ -309,13 +313,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                   : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
               }`}
-              title="Salvo automaticamente a cada 30 segundos no armazenamento local"
+              title={tr(
+                'Salvo automaticamente a cada 30 segundos no armazenamento local',
+                'Automatically saved every 30 seconds in local storage',
+                'Guardado automáticamente cada 30 segundos en almacenamiento local'
+              )}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="hidden xl:inline">
-                Auto-salvo {lastAutoSavedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                {tr('Auto-salvo', 'Auto-saved', 'Autoguardado')} {lastAutoSavedAt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
               </span>
-              <span className="xl:hidden">Auto-salvo</span>
+              <span className="xl:hidden">{tr('Auto-salvo', 'Auto-saved', 'Guardado')}</span>
             </div>
           )}
 
@@ -328,7 +336,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? theme === 'light' ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-950' : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-300'
                 : theme === 'light' ? 'bg-blue-50 hover:bg-blue-100 border-blue-300 text-blue-950' : 'bg-blue-600/20 hover:bg-blue-600/30 border-blue-500/40 text-blue-300'
             }`}
-            title={googleUser ? `Google Drive Conectado (${googleUser.email})` : 'Conectar e Salvar no Google Drive'}
+            title={
+              googleUser
+                ? tr(
+                    `Google Drive Conectado (${googleUser.email})`,
+                    `Google Drive Connected (${googleUser.email})`,
+                    `Google Drive Conectado (${googleUser.email})`
+                  )
+                : tr('Conectar e Salvar no Google Drive', 'Connect & Save to Google Drive', 'Conectar y Guardar en Google Drive')
+            }
           >
             {googleUser?.picture ? (
               <img src={googleUser.picture} alt={googleUser.name} className="w-4 h-4 rounded-full border border-emerald-500" />
@@ -356,10 +372,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
                   : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
               }`}
-              title="Central de Ajuda, Documentação do Produto, Changelog e Feedback"
+              title={tr(
+                'Central de Ajuda, Documentação do Produto, Changelog e Feedback',
+                'Help Center, Product Documentation, Changelog & Feedback',
+                'Centro de Ayuda, Documentación del Producto, Changelog y Comentarios'
+              )}
             >
               <HelpCircle className="w-3.5 h-3.5 text-blue-400" />
-              <span className="hidden md:inline">Ajuda</span>
+              <span className="hidden md:inline">{tr('Ajuda', 'Help', 'Ayuda')}</span>
               <ChevronDown className={`w-3 h-3 transition-transform ${isHelpOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -375,7 +395,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }`}
                 >
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-white/5 mb-1">
-                    Recursos & Suporte
+                    {tr('Recursos & Suporte', 'Resources & Support', 'Recursos y Soporte')}
                   </div>
 
                   {onOpenDocumentationModal && (
@@ -393,8 +413,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <BookOpen className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="font-semibold text-xs">Documentação do Produto</div>
-                        <div className="text-[10px] text-slate-500">Manual, catálogo de serviços e FinOps</div>
+                        <div className="font-semibold text-xs">{tr('Documentação do Produto', 'Product Documentation', 'Documentación del Producto')}</div>
+                        <div className="text-[10px] text-slate-500">{tr('Manual, catálogo de serviços e FinOps', 'Manual, service catalog & FinOps', 'Manual, catálogo de servicios y FinOps')}</div>
                       </div>
                     </button>
                   )}
@@ -414,8 +434,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <History className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="font-semibold text-xs">Histórico de Versões</div>
-                        <div className="text-[10px] text-slate-500">Changelog v2.4.0 e atualizações</div>
+                        <div className="font-semibold text-xs">{tr('Histórico de Versões', 'Version History', 'Historial de Versiones')}</div>
+                        <div className="text-[10px] text-slate-500">{tr('Changelog e atualizações recentes', 'Changelog and recent updates', 'Changelog y actualizaciones recientes')}</div>
                       </div>
                     </button>
                   )}
@@ -435,8 +455,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <MessageSquarePlus className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="font-semibold text-xs">Enviar Feedback</div>
-                        <div className="text-[10px] text-slate-500">Sugestões de melhoria ou reporte de erro</div>
+                        <div className="font-semibold text-xs">{tr('Enviar Feedback', 'Send Feedback', 'Enviar Comentarios')}</div>
+                        <div className="text-[10px] text-slate-500">{tr('Sugestões de melhoria ou reporte de erro', 'Feature suggestions or bug reports', 'Sugerencias de mejora o reporte de errores')}</div>
                       </div>
                     </button>
                   )}
@@ -500,7 +520,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </span>
                   <span className="text-[9px] text-emerald-400 font-medium flex items-center space-x-0.5 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
-                    <span>Nuvem</span>
+                    <span>{tr('Nuvem', 'Cloud', 'Nube')}</span>
                   </span>
                 </div>
                 <ChevronDown className={`w-3 h-3 text-slate-400 transform transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
@@ -520,14 +540,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {/* User Info Header */}
                     <div className={`px-4 py-3 border-b ${theme === 'light' ? 'border-slate-100 bg-slate-50' : 'border-white/5 bg-white/[0.02]'}`}>
                       <p className="text-xs font-bold truncate">
-                        {currentUser.displayName || 'Arquiteto Cloud'}
+                        {currentUser.displayName || tr('Arquiteto Cloud', 'Cloud Architect', 'Arquitecto Cloud')}
                       </p>
                       <p className={`text-[11px] truncate mt-0.5 ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
                         {currentUser.email}
                       </p>
                       <div className="mt-2 flex items-center space-x-1.5 text-[10px] text-emerald-500 font-semibold">
                         <Cloud className="w-3 h-3" />
-                        <span>Sincronização Firestore Ativa</span>
+                        <span>{tr('Sincronização Firestore Ativa', 'Firestore Sync Active', 'Sincronización Firestore Activa')}</span>
                       </div>
                     </div>
 
@@ -543,7 +563,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }`}
                       >
                         <FolderOpen className="w-4 h-4 text-blue-500" />
-                        <span>Minhas Arquiteturas Salvas</span>
+                        <span>{tr('Minhas Arquiteturas Salvas', 'My Saved Architectures', 'Mis Arquitecturas Guardadas')}</span>
                       </button>
 
                       <button
@@ -556,7 +576,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }`}
                       >
                         <Save className="w-4 h-4 text-emerald-500" />
-                        <span>Salvar Arquitetura na Nuvem</span>
+                        <span>{tr('Salvar Arquitetura na Nuvem', 'Save Architecture to Cloud', 'Guardar Arquitectura en la Nube')}</span>
                       </button>
 
                       {onOpenProfilePreferencesModal && (
@@ -572,9 +592,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                         >
                           <SlidersHorizontal className="w-4 h-4 text-purple-500" />
                           <div className="flex flex-col">
-                            <span className="font-semibold">Preferências do Perfil</span>
+                            <span className="font-semibold">{t.nav.preferences}</span>
                             <span className={`text-[10px] ${theme === 'light' ? 'text-slate-500' : 'text-slate-400'}`}>
-                              Tema, Menus & Carimbo Padrão
+                              {tr('Tema, Menus & Carimbo Padrão', 'Theme, Sidebars & Default Stamp', 'Tema, Menús y Sello Predeterminado')}
                             </span>
                           </div>
                         </button>
@@ -592,7 +612,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           }`}
                         >
                           <BookOpen className="w-4 h-4 text-blue-500" />
-                          <span>Documentação do Produto</span>
+                          <span>{tr('Documentação do Produto', 'Product Documentation', 'Documentación del Producto')}</span>
                         </button>
                       )}
 
@@ -608,7 +628,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           }`}
                         >
                           <History className="w-4 h-4 text-indigo-500" />
-                          <span>Histórico de Mudanças</span>
+                          <span>{tr('Histórico de Mudanças', 'Changelog', 'Historial de Cambios')}</span>
                         </button>
                       )}
                     </div>
@@ -631,7 +651,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }`}
                       >
                         <LogOut className="w-3.5 h-3.5" />
-                        <span>Desconectar Conta</span>
+                        <span>{t.nav.logout}</span>
                       </button>
                     </div>
                   </div>
@@ -644,7 +664,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className={`hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border ${
                   theme === 'light' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-amber-500/10 text-amber-300 border-amber-500/20'
                 }`}>
-                  Convidado
+                  {t.nav.guest}
                 </span>
               )}
               <button
@@ -655,11 +675,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                     ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-600 shadow-blue-500/20'
                     : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-500/30 shadow-blue-500/20'
                 }`}
-                title="Cadastrar ou Entrar para sincronizar suas arquiteturas na nuvem"
+                title={tr(
+                  'Cadastrar ou Entrar para sincronizar suas arquiteturas na nuvem',
+                  'Sign up or Sign in to sync your architectures in the cloud',
+                  'Regístrate o inicia sesión para sincronizar tus arquitecturas en la nube'
+                )}
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Cadastrar / Entrar</span>
-                <span className="sm:hidden">Entrar</span>
+                <span className="hidden sm:inline">{tr('Cadastrar / Entrar', 'Sign Up / Sign In', 'Registrarse / Entrar')}</span>
+                <span className="sm:hidden">{t.nav.login}</span>
               </button>
             </div>
           )}
@@ -716,7 +740,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Plus className="w-4 h-4 text-blue-500 group-hover:scale-110 transition-transform" />
                     <div>
                       <span className="font-semibold block">{t.nav.newDiagram}</span>
-                      <span className="text-[10px] text-slate-500">Limpar e criar novo diagrama</span>
+                      <span className="text-[10px] text-slate-500">{tr('Limpar e criar novo diagrama', 'Clear and create new diagram', 'Limpiar y crear nuevo diagrama')}</span>
                     </div>
                   </button>
 
@@ -752,7 +776,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <FolderOpen className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform" />
                     <div>
                       <span className="font-semibold block">{t.nav.savedArchitectures}</span>
-                      <span className="text-[10px] text-slate-500">Projetos salvos e versões</span>
+                      <span className="text-[10px] text-slate-500">{tr('Projetos salvos e versões', 'Saved projects & versions', 'Proyectos guardados y versiones')}</span>
                     </div>
                   </button>
 
@@ -769,7 +793,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <FileSignature className="w-4 h-4 text-purple-500 group-hover:scale-110 transition-transform" />
                     <div>
                       <span className="font-semibold block">{t.nav.metadataStamp}</span>
-                      <span className="text-[10px] text-slate-500">Autor, Data, Cargo e Empresa</span>
+                      <span className="text-[10px] text-slate-500">{tr('Autor, Data, Cargo e Empresa', 'Author, Date, Role & Company', 'Autor, Fecha, Cargo y Empresa')}</span>
                     </div>
                   </button>
 
@@ -787,7 +811,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <SlidersHorizontal className="w-4 h-4 text-blue-500 group-hover:scale-110 transition-transform" />
                       <div>
                         <span className="font-semibold block">{t.nav.preferences}</span>
-                        <span className="text-[10px] text-slate-500">Tema, Menus & Carimbo Padrão</span>
+                        <span className="text-[10px] text-slate-500">{tr('Tema, Menus & Carimbo Padrão', 'Theme, Sidebars & Default Stamp', 'Tema, Menús y Sello Predeterminado')}</span>
                       </div>
                     </button>
                   )}
@@ -807,7 +831,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Upload className="w-4 h-4 text-sky-500 group-hover:scale-110 transition-transform" />
                     <div>
                       <span className="font-semibold block">{t.nav.importJson}</span>
-                      <span className="text-[10px] text-slate-500">Carregar arquivo .json</span>
+                      <span className="text-[10px] text-slate-500">{tr('Carregar arquivo .json', 'Load .json file', 'Cargar archivo .json')}</span>
                     </div>
                   </button>
 
@@ -821,7 +845,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <Download className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
                     <div>
                       <span className="font-semibold block">{t.nav.exportJson}</span>
-                      <span className="text-[10px] text-slate-500">Backup offline do projeto</span>
+                      <span className="text-[10px] text-slate-500">{tr('Backup offline do projeto', 'Offline project backup', 'Respaldo sin conexión del proyecto')}</span>
                     </div>
                   </button>
                 </div>
@@ -838,8 +862,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               disabled={!canUndo}
               onClick={onUndo}
-              title="Desfazer alterações (Ctrl+Z)"
-              aria-label="Desfazer alterações"
+              title={tr('Desfazer alterações (Ctrl+Z)', 'Undo changes (Ctrl+Z)', 'Deshacer cambios (Ctrl+Z)')}
+              aria-label={t.nav.undo}
               className={`p-1.5 rounded-md transition-all flex items-center justify-center ${
                 canUndo
                   ? theme === 'light'
@@ -855,8 +879,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               disabled={!canRedo}
               onClick={onRedo}
-              title="Refazer alterações (Ctrl+Y ou Ctrl+Shift+Z)"
-              aria-label="Refazer alterações"
+              title={tr('Refazer alterações (Ctrl+Y ou Ctrl+Shift+Z)', 'Redo changes (Ctrl+Y or Ctrl+Shift+Z)', 'Rehacer cambios (Ctrl+Y o Ctrl+Shift+Z)')}
+              aria-label={t.nav.redo}
               className={`p-1.5 rounded-md transition-all flex items-center justify-center ${
                 canRedo
                   ? theme === 'light'
@@ -904,10 +928,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             id="btn-ai-prompt"
             onClick={onOpenAiModal}
             className="flex items-center space-x-1.5 bg-gradient-to-r from-[#023E8A] via-[#0077B6] to-[#0096C7] hover:from-[#0077B6] hover:to-[#48CAE4] text-white px-2.5 py-1.5 rounded-md text-xs font-bold shadow-sm shadow-[#0077B6]/25 transition-all active:scale-95"
-            title="Gerador de Arquitetura por Inteligência Artificial"
+            title={tr('Gerador de Arquitetura por Inteligência Artificial', 'AI Architecture Generator', 'Generador de Arquitectura con Inteligencia Artificial')}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#ADE8F4]" />
-            <span>AI Generator</span>
+            <span>{t.nav.aiGenerator}</span>
           </button>
 
           {/* Edit Architecture with AI Prompt Bar Toggle */}
@@ -924,10 +948,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'bg-sky-50 hover:bg-sky-100 border-sky-300 text-[#023E8A]'
                   : 'bg-[#0077B6]/20 hover:bg-[#0077B6]/35 border-[#48CAE4]/30 text-[#ADE8F4]'
               }`}
-              title="Pedir alterações na arquitetura atual via prompt em linguagem natural"
+              title={tr(
+                'Pedir alterações na arquitetura atual via prompt em linguagem natural',
+                'Request changes to the current architecture via natural language prompt',
+                'Solicitar cambios en la arquitectura actual mediante lenguaje natural'
+              )}
             >
               <Wand2 className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Alterar com IA</span>
+              <span className="hidden md:inline">{t.nav.aiModify}</span>
             </button>
           )}
 
@@ -940,7 +968,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? 'bg-[#ADE8F4]/20 hover:bg-[#ADE8F4]/40 border-[#ADE8F4] text-[#023E8A]'
                 : 'bg-[#03045E]/40 hover:bg-[#023E8A]/40 border-[#023E8A]/50 text-[#ADE8F4]'
             }`}
-            title="Modelos e Padrões Arquiteturais Prontos"
+            title={tr('Modelos e Padrões Arquiteturais Prontos', 'Ready-to-Use Architecture Templates & Patterns', 'Plantillas y Patrones Arquitectónicos Listos')}
           >
             <LayoutTemplate className={`w-3.5 h-3.5 ${theme === 'light' ? 'text-[#0077B6]' : 'text-[#48CAE4]'}`} />
             <span className="hidden sm:inline">{t.nav.templates}</span>
@@ -962,8 +990,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
               title={
                 workspaceView === 'map'
-                  ? 'Voltar para o Canvas de Arquitetura'
-                  : 'Visão de Mapa Global & Simulador de Disaster Recovery (DR)'
+                  ? tr('Voltar para o Canvas de Arquitetura', 'Back to Architecture Canvas', 'Volver al Lienzo de Arquitectura')
+                  : tr('Visão de Mapa Global & Simulador de Disaster Recovery (DR)', 'Global Map View & Disaster Recovery (DR) Simulator', 'Vista de Mapa Global y Simulador de Disaster Recovery (DR)')
               }
             >
               <Globe
@@ -978,7 +1006,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               />
               <span className="hidden sm:inline">
-                {workspaceView === 'map' ? 'Canvas' : 'Mapa Global'}
+                {workspaceView === 'map' ? tr('Canvas', 'Canvas', 'Lienzo') : t.nav.globalMap}
               </span>
             </button>
           )}
@@ -999,7 +1027,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-900'
                   : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200'
               }`}
-              title="Auditoria de Segurança, Alta Disponibilidade e Linter de Topologia"
+              title={tr('Auditoria de Segurança, Alta Disponibilidade e Linter de Topologia', 'Security Audit, High Availability & Topology Linter', 'Auditoría de Seguridad, Alta Disponibilidad y Linter de Topología')}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
               <span className="hidden md:inline">{t.nav.securityLinter}</span>
@@ -1016,7 +1044,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   theme === 'light' ? 'bg-white border-slate-200 text-slate-900' : 'bg-[#181B24] border-white/10 text-slate-100'
                 }`}>
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-white/5 mb-1">
-                    Análise & Governança
+                    {tr('Análise & Governança', 'Analysis & Governance', 'Análisis y Gobernanza')}
                   </div>
 
                   <button
@@ -1033,8 +1061,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <ShieldCheck className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="font-semibold text-xs">Auditoria de Segurança & HA</div>
-                      <div className="text-[10px] text-slate-500">Well-Architected, Resiliência e SLA</div>
+                      <div className="font-semibold text-xs">{tr('Auditoria de Segurança & HA', 'Security & HA Audit', 'Auditoría de Seguridad y HA')}</div>
+                      <div className="text-[10px] text-slate-500">{tr('Well-Architected, Resiliência e SLA', 'Well-Architected, Resilience & SLA', 'Well-Architected, Resiliencia y SLA')}</div>
                     </div>
                   </button>
 
@@ -1054,7 +1082,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                       <div>
                         <div className="font-semibold text-xs">Cloud Security Linter</div>
-                        <div className="text-[10px] text-slate-500">Vulnerabilidades e mitigações ativas</div>
+                        <div className="text-[10px] text-slate-500">{tr('Vulnerabilidades e mitigações ativas', 'Vulnerabilities & active mitigations', 'Vulnerabilidades y mitigaciones activas')}</div>
                       </div>
                     </button>
                   )}
@@ -1072,7 +1100,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950 font-bold'
                 : 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 text-amber-300'
             }`}
-            title="Calculadora de Custos Mensais FinOps Multi-Cloud"
+            title={tr('Calculadora de Custos Mensais FinOps Multi-Cloud', 'Multi-Cloud FinOps Monthly Cost Calculator', 'Calculadora de Costos Mensuales FinOps Multi-Cloud')}
           >
             <DollarSign className={`w-3.5 h-3.5 ${theme === 'light' ? 'text-amber-700' : 'text-amber-400'}`} />
             <span className="hidden sm:inline">{t.nav.costs}</span>
@@ -1092,13 +1120,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-950'
                   : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-300'
               }`}
-              title="Conectar AWS, GCP, Azure ou OCI, executar Terraform e controlar infraestrutura live"
+              title={tr(
+                'Conectar AWS, GCP, Azure, OCI, MGC, Huawei ou Alibaba, executar Terraform e controlar infraestrutura live',
+                'Connect AWS, GCP, Azure, OCI, MGC, Huawei or Alibaba, run Terraform and control live infrastructure',
+                'Conectar AWS, GCP, Azure, OCI, MGC, Huawei o Alibaba, ejecutar Terraform y controlar infraestructura en vivo'
+              )}
             >
               <Rocket className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">
                 {activeCloudConnection?.hasActiveSession
-                  ? `Deploy (${activeCloudConnection.provider.toUpperCase()})`
-                  : 'Cloud Deploy'}
+                  ? `${tr('Deploy', 'Deploy', 'Despliegue')} (${activeCloudConnection.provider.toUpperCase()})`
+                  : t.nav.cloudDeploy}
               </span>
             </button>
           )}
@@ -1115,7 +1147,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setIsUserMenuOpen(false);
               }}
               className="flex items-center space-x-1.5 bg-[#0077B6] hover:bg-[#0096C7] text-white px-3 py-1.5 rounded-md text-xs font-bold shadow-md shadow-[#0077B6]/25 transition-all"
-              title="Central de Exportação: Propostas Word, PDF, Planilhas Excel/CSV, Terraform IaC e Imagens"
+              title={tr(
+                'Central de Exportação: Propostas Word, PDF, Planilhas Excel/CSV, Terraform IaC e Imagens',
+                'Export Hub: Word Proposals, PDF, Excel/CSV Spreadsheets, Terraform IaC & Images',
+                'Centro de Exportación: Propuestas Word, PDF, Hojas Excel/CSV, Terraform IaC e Imágenes'
+              )}
             >
               <Download className="w-3.5 h-3.5" />
               <span>{t.nav.export}</span>
@@ -1133,7 +1169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}>
                   {/* Seção 1: Documentos & Propostas */}
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 dark:border-white/5 mb-1 flex items-center justify-between">
-                    <span>Documentos & Propostas</span>
+                    <span>{tr('Documentos & Propostas', 'Documents & Proposals', 'Documentos y Propuestas')}</span>
                     <span className="text-[9px] bg-blue-500/15 text-blue-500 px-1.5 py-0.5 rounded font-bold">Word / PDF</span>
                   </div>
 
@@ -1153,8 +1189,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <Layers className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-semibold text-xs">Proposta de Implementação (.docx)</div>
-                          <div className="text-[10px] text-slate-500">Greenfield, escopo e Landing Zone</div>
+                          <div className="font-semibold text-xs">{tr('Proposta de Implementação (.docx)', 'Implementation Proposal (.docx)', 'Propuesta de Implementación (.docx)')}</div>
+                          <div className="text-[10px] text-slate-500">{tr('Greenfield, escopo e Landing Zone', 'Greenfield, scope & Landing Zone', 'Greenfield, alcance y Landing Zone')}</div>
                         </div>
                       </button>
 
@@ -1172,8 +1208,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <Rocket className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-semibold text-xs">Proposta de Migração (.docx)</div>
-                          <div className="text-[10px] text-slate-500">Framework 7 Rs e cutover seguro</div>
+                          <div className="font-semibold text-xs">{tr('Proposta de Migração (.docx)', 'Migration Proposal (.docx)', 'Propuesta de Migración (.docx)')}</div>
+                          <div className="text-[10px] text-slate-500">{tr('Framework 7 Rs e cutover seguro', '7 Rs framework & safe cutover', 'Framework 7 Rs y cutover seguro')}</div>
                         </div>
                       </button>
                     </>
@@ -1190,8 +1226,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <FileText className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="font-semibold text-xs">Relatório Arquitetural (PDF)</div>
-                      <div className="text-[10px] text-slate-500">Topologia com carimbo e inventário</div>
+                      <div className="font-semibold text-xs">{tr('Relatório Arquitetural (PDF)', 'Architecture Report (PDF)', 'Informe Arquitectónico (PDF)')}</div>
+                      <div className="text-[10px] text-slate-500">{tr('Topologia com carimbo e inventário', 'Topology with stamp & inventory', 'Topología con sello e inventario')}</div>
                     </div>
                   </button>
 
@@ -1209,15 +1245,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <Code className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="font-semibold text-xs">Infraestrutura como Código (Terraform)</div>
-                      <div className="text-[10px] text-slate-500">Código HCL (.tf) para provisionamento</div>
+                      <div className="font-semibold text-xs">{tr('Infraestrutura como Código (Terraform)', 'Infrastructure as Code (Terraform)', 'Infraestructura como Código (Terraform)')}</div>
+                      <div className="text-[10px] text-slate-500">{tr('Código HCL (.tf) para provisionamento', 'HCL (.tf) code for provisioning', 'Código HCL (.tf) para aprovisionamiento')}</div>
                     </div>
                   </button>
 
                   {/* Seção 2: Planilhas & Dados (.xlsx / .csv) */}
                   <div className={`h-px my-1 ${theme === 'light' ? 'bg-slate-100' : 'bg-white/10'}`} />
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between">
-                    <span>Planilhas & Dados</span>
+                    <span>{tr('Planilhas & Dados', 'Spreadsheets & Data', 'Hojas de Cálculo y Datos')}</span>
                     <span className="text-[9px] bg-emerald-500/15 text-emerald-500 px-1.5 py-0.5 rounded font-bold">XLSX / CSV</span>
                   </div>
 
@@ -1232,8 +1268,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <FileSpreadsheet className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="font-semibold text-xs">Planilha Excel (.xlsx)</div>
-                      <div className="text-[10px] text-slate-500">5 abas: Resumo, Recursos, Redes, Conexões e Custos</div>
+                      <div className="font-semibold text-xs">{t.nav.exportXlsx}</div>
+                      <div className="text-[10px] text-slate-500">{tr('5 abas: Resumo, Recursos, Redes, Conexões e Custos', '5 tabs: Summary, Resources, Networks, Links & Costs', '5 pestañas: Resumen, Recursos, Redes, Conexiones y Costos')}</div>
                     </div>
                   </button>
 
@@ -1248,15 +1284,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <Table className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="font-semibold text-xs">Planilha CSV (.csv)</div>
-                      <div className="text-[10px] text-slate-500">Inventário tabular UTF-8 para Excel, Sheets e BI</div>
+                      <div className="font-semibold text-xs">{t.nav.exportCsv}</div>
+                      <div className="text-[10px] text-slate-500">{tr('Inventário tabular UTF-8 para Excel, Sheets e BI', 'UTF-8 tabular inventory for Excel, Sheets & BI', 'Inventario tabular UTF-8 para Excel, Sheets y BI')}</div>
                     </div>
                   </button>
 
                   {/* Seção 3: Imagens & Vetores */}
                   <div className={`h-px my-1 ${theme === 'light' ? 'bg-slate-100' : 'bg-white/10'}`} />
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Formatos Gráficos
+                    {tr('Formatos Gráficos', 'Graphic Formats', 'Formatos Gráficos')}
                   </div>
 
                   <div className="grid grid-cols-3 gap-1 px-2 py-1">
@@ -1292,10 +1328,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </button>
                   </div>
 
-                  {/* Seção 3: Nuvem & Integrações */}
+                  {/* Seção 4: Nuvem & Integrações */}
                   <div className={`h-px my-1 ${theme === 'light' ? 'bg-slate-100' : 'bg-white/10'}`} />
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Sincronização
+                    {tr('Sincronização', 'Sync & Sharing', 'Sincronización')}
                   </div>
 
                   <button
@@ -1309,7 +1345,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     }`}
                   >
                     <HardDrive className="w-3.5 h-3.5 text-blue-500" />
-                    <span>Salvar no Google Drive</span>
+                    <span>{tr('Salvar no Google Drive', 'Save to Google Drive', 'Guardar en Google Drive')}</span>
                   </button>
 
                   {onOpenGmailModal && (
@@ -1324,7 +1360,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }`}
                     >
                       <Mail className="w-3.5 h-3.5 text-rose-500" />
-                      <span>Enviar por Gmail</span>
+                      <span>{tr('Enviar por Gmail', 'Send via Gmail', 'Enviar por Gmail')}</span>
                     </button>
                   )}
                 </div>
@@ -1344,10 +1380,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'bg-[#ADE8F4]/30 hover:bg-[#ADE8F4]/60 border-[#0096C7]/30 text-[#023E8A] font-bold'
                   : 'bg-[#023E8A]/30 hover:bg-[#023E8A]/50 border-[#0077B6]/30 text-[#48CAE4]'
               }`}
-              title="Modo de Apresentação em Tela Cheia (Navegação limpa para reuniões e clientes)"
+              title={tr(
+                'Modo de Apresentação em Tela Cheia (Navegação limpa para reuniões e clientes)',
+                'Full Screen Presentation Mode (Clean navigation for meetings & clients)',
+                'Modo Presentación en Pantalla Completa (Navegación limpia para reuniones y clientes)'
+              )}
             >
               <Presentation className={`w-3.5 h-3.5 ${theme === 'light' ? 'text-[#0077B6]' : 'text-[#48CAE4]'}`} />
-              <span className="hidden sm:inline">Apresentação</span>
+              <span className="hidden sm:inline">{t.nav.presentation}</span>
             </button>
           )}
 
@@ -1359,7 +1399,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="btn-zoom-out"
               onClick={() => setZoom((z) => Math.max(0.4, z - 0.1))}
               className={`p-1.5 rounded ${theme === 'light' ? 'hover:bg-slate-200 text-slate-800' : 'hover:bg-white/10 text-slate-300'}`}
-              title="Diminuir Zoom"
+              title={tr('Diminuir Zoom', 'Zoom Out', 'Alejar')}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
@@ -1372,14 +1412,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="btn-zoom-in"
               onClick={() => setZoom((z) => Math.min(2.0, z + 0.1))}
               className={`p-1.5 rounded ${theme === 'light' ? 'hover:bg-slate-200 text-slate-800' : 'hover:bg-white/10 text-slate-300'}`}
-              title="Aumentar Zoom"
+              title={tr('Aumentar Zoom', 'Zoom In', 'Acercar')}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
             <button
               id="btn-reset-zoom"
               onClick={onResetZoom}
-              title="Ajustar à Tela"
+              title={tr('Ajustar à Tela', 'Fit to Screen', 'Ajustar a Pantalla')}
               className={`p-1.5 rounded ${theme === 'light' ? 'hover:bg-slate-200 text-slate-800' : 'hover:bg-white/10 text-slate-300'}`}
             >
               <Maximize2 className="w-3.5 h-3.5" />
@@ -1390,8 +1430,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             id="btn-clear-canvas"
             onClick={onClearCanvas}
-            title="Limpar Canvas (Remover todos os componentes)"
-            aria-label="Limpar Canvas"
+            title={tr('Limpar Canvas (Remover todos os componentes)', 'Clear Canvas (Remove all components)', 'Limpiar Lienzo (Eliminar todos los componentes)')}
+            aria-label={t.nav.clearCanvas}
             className={`p-1.5 rounded-md border text-xs transition-colors flex items-center justify-center ${
               theme === 'light'
                 ? 'bg-slate-100 border-slate-200 hover:bg-red-50 hover:border-red-200 text-red-600'

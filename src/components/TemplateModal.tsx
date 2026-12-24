@@ -14,6 +14,7 @@ import {
 import { DiagramState } from '../types';
 import { STARTER_TEMPLATES } from '../data/templates';
 import { normalizeTemplateLayout } from '../utils/templateLayout';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface TemplateModalProps {
   setDiagram: React.Dispatch<React.SetStateAction<DiagramState>>;
@@ -31,6 +32,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
   theme
 }) => {
   const isLight = theme === 'light';
+  const { tr } = useLanguage();
   const [activeCategory, setActiveCategory] = useState<CategoryTab>('enterprise');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -174,15 +176,19 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
             <div>
               <div className="flex items-center space-x-2">
                 <h2 className={`text-base font-bold ${isLight ? 'text-slate-950' : 'text-slate-100'}`}>
-                  Catálogo de Templates Arquiteturais
+                  {tr('Catálogo de Templates Arquiteturais', 'Architectural Template Catalog', 'Catálogo de Plantillas de Arquitectura')}
                 </h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 flex items-center space-x-1">
                   <Sparkles className="w-3 h-3" />
-                  <span>GenAI & Cloud</span>
+                  <span>{tr('GenAI & Cloud', 'GenAI & Cloud', 'GenAI y Cloud')}</span>
                 </span>
               </div>
               <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600 font-medium' : 'text-slate-400'}`}>
-                Selecione modelos completos para OpenAI, Claude, Gemini, Meta Llama, AWS, Azure, GCP, OCI, MGC, Huawei Cloud, Alibaba Cloud e Multi-Cloud
+                {tr(
+                  'Selecione modelos completos para OpenAI, Claude, Gemini, Meta Llama, AWS, Azure, GCP, OCI, MGC, Huawei Cloud, Alibaba Cloud e Multi-Cloud',
+                  'Select ready-to-use templates for OpenAI, Claude, Gemini, Meta Llama, AWS, Azure, GCP, OCI, MGC, Huawei Cloud, Alibaba Cloud, and Multi-Cloud',
+                  'Selecciona plantillas completas para OpenAI, Claude, Gemini, Meta Llama, AWS, Azure, GCP, OCI, MGC, Huawei Cloud, Alibaba Cloud y Multi-Cloud'
+                )}
               </p>
             </div>
           </div>
@@ -192,7 +198,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
             className={`p-1.5 rounded-lg transition-colors ${
               isLight ? 'hover:bg-slate-200 text-slate-600 hover:text-slate-900' : 'hover:bg-white/10 text-slate-400 hover:text-slate-200'
             }`}
-            title="Fechar (Esc)"
+            title={tr('Fechar (Esc)', 'Close (Esc)', 'Cerrar (Esc)')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -216,7 +222,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
               }`}
             >
               <Layers className="w-3.5 h-3.5 text-amber-300" />
-              <span>Enterprise (TOGAF, ArchiMate & C4)</span>
+              <span>{tr('Enterprise (TOGAF, ArchiMate & C4)', 'Enterprise (TOGAF, ArchiMate & C4)', 'Enterprise (TOGAF, ArchiMate y C4)')}</span>
               <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                 activeCategory === 'enterprise' ? 'bg-white/20 text-white' : 'bg-indigo-500/20 text-indigo-300'
               }`}>
@@ -236,7 +242,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
               }`}
             >
               <Bot className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Soluções de IA (OpenAI, Claude, Gemini, Meta)</span>
+              <span>{tr('Soluções de IA (OpenAI, Claude, Gemini, Meta)', 'AI Solutions (OpenAI, Claude, Gemini, Meta)', 'Soluciones de IA (OpenAI, Claude, Gemini, Meta)')}</span>
               <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                 activeCategory === 'ai' ? 'bg-white/20 text-white' : 'bg-blue-500/20 text-blue-400'
               }`}>
@@ -255,7 +261,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
               }`}
             >
-              Todos ({STARTER_TEMPLATES.length})
+              {tr('Todos', 'All', 'Todos')} ({STARTER_TEMPLATES.length})
             </button>
 
             <button
@@ -393,7 +399,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
             <input
               id="input-search-templates"
               type="text"
-              placeholder="Buscar por IA, modelo, serviço..."
+              placeholder={tr('Buscar por IA, modelo, serviço...', 'Search by AI, model, service...', 'Buscar por IA, modelo, servicio...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={`w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border outline-none transition-all ${
@@ -410,9 +416,13 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
           {filteredTemplates.length === 0 ? (
             <div className="col-span-2 py-12 flex flex-col items-center justify-center text-center">
               <Bot className="w-12 h-12 text-slate-500/50 mb-3" />
-              <p className="text-sm font-bold">Nenhum template encontrado</p>
+              <p className="text-sm font-bold">{tr('Nenhum template encontrado', 'No templates found', 'No se encontraron plantillas')}</p>
               <p className="text-xs text-slate-500 mt-1">
-                Tente ajustar a busca ou alternar a categoria acima.
+                {tr(
+                  'Tente ajustar a busca ou alternar a categoria acima.',
+                  'Try adjusting your search or switching the category above.',
+                  'Intenta ajustar tu búsqueda o cambiar la categoría arriba.'
+                )}
               </p>
             </div>
           ) : (
@@ -481,7 +491,8 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                       </div>
 
                       <span className="text-[10px] font-mono text-slate-500 shrink-0">
-                        {tmpl.nodes.length} nós • {tmpl.containers.length} containers
+                        {tmpl.nodes.length} {tr('nós', 'nodes', 'nodos')} • {tmpl.containers.length}{' '}
+                        {tr('containers', 'containers', 'contenedores')}
                       </span>
                     </div>
 
@@ -517,7 +528,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                         <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-md ${
                           isLight ? 'text-slate-500' : 'text-slate-400'
                         }`}>
-                          +{tmpl.nodes.length - 4} mais
+                          +{tmpl.nodes.length - 4} {tr('mais', 'more', 'más')}
                         </span>
                       )}
                     </div>
@@ -527,7 +538,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                   <div className={`mt-4 pt-3 border-t flex items-center justify-between text-xs font-bold ${
                     isLight ? 'border-slate-200 text-blue-600 group-hover:text-blue-700' : 'border-white/10 text-blue-400 group-hover:text-blue-300'
                   }`}>
-                    <span>Carregar Arquitetura no Canvas</span>
+                    <span>{tr('Carregar Arquitetura no Canvas', 'Load Architecture onto Canvas', 'Cargar Arquitectura en el Lienzo')}</span>
                     <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>

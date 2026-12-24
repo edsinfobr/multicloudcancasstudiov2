@@ -16,6 +16,7 @@ import {
 import { DiagramState, SecurityAuditResult } from '../types';
 import { applyAiModifiedDiagram, AiChangeItem } from './AiModifyBar';
 import { normalizeTemplateLayout } from '../utils/templateLayout';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface AiPromptModalProps {
   mode: 'generator' | 'modify' | 'audit';
@@ -35,6 +36,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
   theme
 }) => {
   const isLight = theme === 'light';
+  const { tr } = useLanguage();
   const [mode, setMode] = useState<'generator' | 'modify' | 'audit'>(initialMode);
   const [prompt, setPrompt] = useState('');
   const [modifyPrompt, setModifyPrompt] = useState('');
@@ -51,20 +53,64 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
   const [auditResult, setAuditResult] = useState<SecurityAuditResult | null>(null);
 
   const samplePrompts = [
-    'AWS 3-Tier Web App with ALB, EC2 in Auto Scaling Group, RDS PostgreSQL Multi-AZ, Redis, and CloudFront',
-    'MGC (Magalu Cloud) Microservices na região br-se1 com MKS Kubernetes, DBaaS PostgreSQL, Object Storage e DR em br-ne1',
-    'Huawei Cloud Microservices em sa-brazil-1 com WAF, ELB, CCE Kubernetes, GaussDB, DCS Redis, OBS e DR em la-south-2',
-    'Alibaba Cloud AI & E-Commerce em ap-southeast-1 com CDN, WAF, ALB, ACK Kubernetes, PAI Qwen, PolarDB e OSS',
-    'GCP Serverless Microservices with Cloud Run, Cloud SQL, Vertex AI endpoint, and BigQuery Data Warehouse',
-    'Azure Multi-Region Kubernetes (AKS) cluster with Application Gateway, Cosmos DB, and Azure OpenAI'
+    tr(
+      'App Web 3-Camadas na AWS com ALB, EC2 em Auto Scaling Group, RDS PostgreSQL Multi-AZ, Redis e CloudFront',
+      'AWS 3-Tier Web App with ALB, EC2 in Auto Scaling Group, RDS PostgreSQL Multi-AZ, Redis, and CloudFront',
+      'App Web de 3 Capas en AWS con ALB, EC2 en Auto Scaling Group, RDS PostgreSQL Multi-AZ, Redis y CloudFront'
+    ),
+    tr(
+      'MGC (Magalu Cloud) Microservices na região br-se1 com MKS Kubernetes, DBaaS PostgreSQL, Object Storage e DR em br-ne1',
+      'MGC (Magalu Cloud) Microservices in br-se1 with MKS Kubernetes, DBaaS PostgreSQL, Object Storage, and DR in br-ne1',
+      'MGC (Magalu Cloud) Microservicios en br-se1 con MKS Kubernetes, DBaaS PostgreSQL, Object Storage y DR en br-ne1'
+    ),
+    tr(
+      'Huawei Cloud Microservices em sa-brazil-1 com WAF, ELB, CCE Kubernetes, GaussDB, DCS Redis, OBS e DR em la-south-2',
+      'Huawei Cloud Microservices in sa-brazil-1 with WAF, ELB, CCE Kubernetes, GaussDB, DCS Redis, OBS, and DR in la-south-2',
+      'Huawei Cloud Microservicios en sa-brazil-1 con WAF, ELB, CCE Kubernetes, GaussDB, DCS Redis, OBS y DR en la-south-2'
+    ),
+    tr(
+      'Alibaba Cloud AI & E-Commerce em ap-southeast-1 com CDN, WAF, ALB, ACK Kubernetes, PAI Qwen, PolarDB e OSS',
+      'Alibaba Cloud AI & E-Commerce in ap-southeast-1 with CDN, WAF, ALB, ACK Kubernetes, PAI Qwen, PolarDB, and OSS',
+      'Alibaba Cloud IA y E-Commerce en ap-southeast-1 con CDN, WAF, ALB, ACK Kubernetes, PAI Qwen, PolarDB y OSS'
+    ),
+    tr(
+      'Microsserviços Serverless no GCP com Cloud Run, Cloud SQL, endpoint Vertex AI e BigQuery Data Warehouse',
+      'GCP Serverless Microservices with Cloud Run, Cloud SQL, Vertex AI endpoint, and BigQuery Data Warehouse',
+      'Microservicios Serverless en GCP con Cloud Run, Cloud SQL, endpoint de Vertex AI y BigQuery Data Warehouse'
+    ),
+    tr(
+      'Cluster Kubernetes Multi-Região no Azure (AKS) com Application Gateway, Cosmos DB e Azure OpenAI',
+      'Azure Multi-Region Kubernetes (AKS) cluster with Application Gateway, Cosmos DB, and Azure OpenAI',
+      'Clúster Kubernetes Multi-Región en Azure (AKS) con Application Gateway, Cosmos DB y Azure OpenAI'
+    )
   ];
 
   const modifyPresets = [
-    'Adicione um WAF e CDN na frente do Load Balancer para proteção de borda',
-    'Adicione uma camada de cache Redis entre a aplicação e o banco de dados',
-    'Adicione uma região secundária de DR Standby com replicação assíncrona do banco e storage',
-    'Migre toda esta arquitetura para Huawei Cloud na região sa-brazil-1 mantendo VPC e subnets',
-    'Migre toda esta arquitetura para Alibaba Cloud na região ap-southeast-1 com ACK e PolarDB'
+    tr(
+      'Adicione um WAF e CDN na frente do Load Balancer para proteção de borda',
+      'Add a WAF and CDN in front of the Load Balancer for edge protection',
+      'Agrega un WAF y CDN delante del Load Balancer para protección perimetral'
+    ),
+    tr(
+      'Adicione uma camada de cache Redis entre a aplicação e o banco de dados',
+      'Add a Redis cache layer between the application and the database',
+      'Agrega una capa de caché Redis entre la aplicación y la base de datos'
+    ),
+    tr(
+      'Adicione uma região secundária de DR Standby com replicação assíncrona do banco e storage',
+      'Add a secondary DR Standby region with asynchronous database and storage replication',
+      'Agrega una región secundaria de DR Standby con replicación asíncrona de base de datos y almacenamiento'
+    ),
+    tr(
+      'Migre toda esta arquitetura para Huawei Cloud na região sa-brazil-1 mantendo VPC e subnets',
+      'Migrate this entire architecture to Huawei Cloud in region sa-brazil-1 keeping VPC and subnets',
+      'Migra toda esta arquitectura a Huawei Cloud en la región sa-brazil-1 manteniendo VPC y subredes'
+    ),
+    tr(
+      'Migre toda esta arquitetura para Alibaba Cloud na região ap-southeast-1 com ACK e PolarDB',
+      'Migrate this entire architecture to Alibaba Cloud in region ap-southeast-1 with ACK and PolarDB',
+      'Migra toda esta arquitectura a Alibaba Cloud en la región ap-southeast-1 con ACK y PolarDB'
+    )
   ];
 
   const handleGenerateArchitecture = async (customPrompt?: string) => {
@@ -83,7 +129,10 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
 
       const data = await response.json();
       if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Failed to generate architecture');
+        throw new Error(
+          data.error ||
+            tr('Falha ao gerar arquitetura', 'Failed to generate architecture', 'Error al generar la arquitectura')
+        );
       }
 
       const generated = data.diagram;
@@ -105,7 +154,14 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
       onClose();
     } catch (err: any) {
       console.error('AI Generation Error:', err);
-      setError(err.message || 'Error generating architecture diagram.');
+      setError(
+        err.message ||
+          tr(
+            'Erro ao gerar o diagrama de arquitetura.',
+            'Error generating architecture diagram.',
+            'Error al generar el diagrama de arquitectura.'
+          )
+      );
     } finally {
       setIsGenerating(false);
     }
@@ -130,19 +186,39 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
 
       const data = await response.json();
       if (!response.ok || !data.success || !data.diagram) {
-        throw new Error(data.error || 'Não foi possível aplicar as mudanças na arquitetura.');
+        throw new Error(
+          data.error ||
+            tr(
+              'Não foi possível aplicar as mudanças na arquitetura.',
+              'Could not apply changes to the architecture.',
+              'No se pudieron aplicar los cambios a la arquitectura.'
+            )
+        );
       }
 
       onRecordHistory();
       setDiagram((prev) => applyAiModifiedDiagram(prev, data.diagram));
       setModifyResult({
-        summary: data.summary || 'Arquitetura alterada com sucesso.',
+        summary:
+          data.summary ||
+          tr(
+            'Arquitetura alterada com sucesso.',
+            'Architecture updated successfully.',
+            'Arquitectura actualizada con éxito.'
+          ),
         changes: Array.isArray(data.changes) ? data.changes : []
       });
       setModifyPrompt('');
     } catch (err: any) {
       console.error('AI Modify Error:', err);
-      setError(err.message || 'Erro ao alterar a arquitetura com IA.');
+      setError(
+        err.message ||
+          tr(
+            'Erro ao alterar a arquitetura com IA.',
+            'Error modifying architecture with AI.',
+            'Error al modificar la arquitectura con IA.'
+          )
+      );
     } finally {
       setIsModifying(false);
     }
@@ -160,13 +236,27 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
 
       const data = await response.json();
       if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Failed to complete security audit');
+        throw new Error(
+          data.error ||
+            tr(
+              'Falha ao concluir a auditoria de segurança',
+              'Failed to complete security audit',
+              'Error al completar la auditoría de seguridad'
+            )
+        );
       }
 
       setAuditResult(data.audit);
     } catch (err: any) {
       console.error('Audit error:', err);
-      setError(err.message || 'Audit execution failed.');
+      setError(
+        err.message ||
+          tr(
+            'Falha na execução da auditoria.',
+            'Audit execution failed.',
+            'Error al ejecutar la auditoría.'
+          )
+      );
     } finally {
       setIsAuditing(false);
     }
@@ -200,7 +290,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
               }`}
             >
               <Wand2 className="w-3.5 h-3.5 text-[#ADE8F4]" />
-              <span>Alterar Arquitetura</span>
+              <span>{tr('Alterar Arquitetura', 'Modify Architecture', 'Modificar Arquitectura')}</span>
             </button>
 
             <button
@@ -217,7 +307,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>Gerar do Zero</span>
+              <span>{tr('Gerar do Zero', 'Generate from Scratch', 'Generar desde Cero')}</span>
             </button>
 
             <button
@@ -235,7 +325,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-              <span>Auditoria & HA</span>
+              <span>{tr('Auditoria & HA', 'Audit & HA', 'Auditoría y HA')}</span>
             </button>
           </div>
 
@@ -267,10 +357,13 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                 isLight ? 'border-slate-200 text-slate-600' : 'border-white/10 text-slate-400'
               }`}>
                 <span>
-                  Editando: <strong className={isLight ? 'text-slate-900' : 'text-slate-100'}>{diagram.title}</strong>
+                  {tr('Editando:', 'Editing:', 'Editando:')}{' '}
+                  <strong className={isLight ? 'text-slate-900' : 'text-slate-100'}>{diagram.title}</strong>
                 </span>
                 <span className="font-mono tabular-nums">
-                  {diagram.nodes.length} recursos · {diagram.containers.length} containers · {diagram.links.length} conexões
+                  {diagram.nodes.length} {tr('recursos', 'resources', 'recursos')} · {diagram.containers.length}{' '}
+                  {tr('containers', 'containers', 'contenedores')} · {diagram.links.length}{' '}
+                  {tr('conexões', 'links', 'conexiones')}
                 </span>
               </div>
 
@@ -288,7 +381,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                       onClick={onClose}
                       className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
                     >
-                      Ver no Canvas
+                      {tr('Ver no Canvas', 'View on Canvas', 'Ver en el Lienzo')}
                     </button>
                   </div>
 
@@ -323,13 +416,21 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                 <label className={`block text-xs font-bold uppercase tracking-wider mb-2 ${
                   isLight ? 'text-slate-900' : 'text-slate-300'
                 }`}>
-                  Descreva em linguagem natural o que deseja alterar na arquitetura atual
+                  {tr(
+                    'Descreva em linguagem natural o que deseja alterar na arquitetura atual',
+                    'Describe in natural language what you want to change in the current architecture',
+                    'Describe en lenguaje natural qué deseas cambiar en la arquitectura actual'
+                  )}
                 </label>
                 <textarea
                   rows={4}
                   value={modifyPrompt}
                   onChange={(e) => setModifyPrompt(e.target.value)}
-                  placeholder="Ex.: Adicione um WAF e CloudFront na frente do ALB, coloque um Redis entre o backend e o RDS, ou crie uma região de DR Standby na MGC Nordeste (br-ne1)..."
+                  placeholder={tr(
+                    'Ex.: Adicione um WAF e CloudFront na frente do ALB, coloque um Redis entre o backend e o RDS, ou crie uma região de DR Standby na MGC Nordeste (br-ne1)...',
+                    'E.g.: Add a WAF and CloudFront in front of the ALB, place Redis between the backend and RDS, or create a DR Standby region in MGC Northeast (br-ne1)...',
+                    'Ej.: Agrega un WAF y CloudFront delante del ALB, coloca Redis entre el backend y RDS, o crea una región DR Standby en MGC Noreste (br-ne1)...'
+                  )}
                   className={`w-full border focus:border-[#0096C7] rounded-xl p-3.5 text-xs outline-none leading-relaxed ${
                     isLight
                       ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white'
@@ -342,7 +443,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                 <span className={`block text-[10px] font-bold uppercase tracking-wider mb-2 ${
                   isLight ? 'text-slate-700' : 'text-slate-400'
                 }`}>
-                  Exemplos de mudanças rápidas:
+                  {tr('Exemplos de mudanças rápidas:', 'Quick change examples:', 'Ejemplos de cambios rápidos:')}
                 </span>
                 <div className="space-y-2">
                   {modifyPresets.map((preset, i) => (
@@ -374,12 +475,12 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                   {isModifying ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Alterando Arquitetura com IA...</span>
+                      <span>{tr('Alterando Arquitetura com IA...', 'Modifying Architecture with AI...', 'Modificando Arquitectura con IA...')}</span>
                     </>
                   ) : (
                     <>
                       <Wand2 className="w-4 h-4 text-[#ADE8F4]" />
-                      <span>Aplicar Alterações na Arquitetura</span>
+                      <span>{tr('Aplicar Alterações na Arquitetura', 'Apply Architecture Changes', 'Aplicar Cambios a la Arquitectura')}</span>
                     </>
                   )}
                 </button>
@@ -394,13 +495,21 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                 <label className={`block text-xs font-bold uppercase tracking-wider mb-2 ${
                   isLight ? 'text-slate-900' : 'text-slate-300'
                 }`}>
-                  Descreva a nova arquitetura de nuvem que deseja criar do zero
+                  {tr(
+                    'Descreva a nova arquitetura de nuvem que deseja criar do zero',
+                    'Describe the new cloud architecture you want to build from scratch',
+                    'Describe la nueva arquitectura en la nube que deseas crear desde cero'
+                  )}
                 </label>
                 <textarea
                   rows={4}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Ex.: Crie uma aplicação web tolerante a falhas na AWS com ALB, Auto Scaling EC2, RDS Multi-AZ, S3 e CloudFront..."
+                  placeholder={tr(
+                    'Ex.: Crie uma aplicação web tolerante a falhas na AWS com ALB, Auto Scaling EC2, RDS Multi-AZ, S3 e CloudFront...',
+                    'E.g.: Create a fault-tolerant web app on AWS with ALB, Auto Scaling EC2, RDS Multi-AZ, S3, and CloudFront...',
+                    'Ej.: Crea una aplicación web tolerante a fallos en AWS con ALB, Auto Scaling EC2, RDS Multi-AZ, S3 y CloudFront...'
+                  )}
                   className={`w-full border focus:border-blue-500 rounded-xl p-3.5 text-xs outline-none leading-relaxed ${
                     isLight
                       ? 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white'
@@ -414,7 +523,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                 <span className={`block text-[10px] font-bold uppercase tracking-wider mb-2 ${
                   isLight ? 'text-slate-700' : 'text-slate-400'
                 }`}>
-                  Ou escolha um modelo de prompt:
+                  {tr('Ou escolha um modelo de prompt:', 'Or choose a sample prompt:', 'O elige una plantilla de prompt:')}
                 </span>
                 <div className="space-y-2">
                   {samplePrompts.map((sPrompt, i) => (
@@ -448,7 +557,11 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                   ) : (
                     <Sparkles className="w-4 h-4 text-amber-300" />
                   )}
-                  <span>{isGenerating ? 'Desenhando Arquitetura com IA...' : 'Gerar Novo Diagrama'}</span>
+                  <span>
+                    {isGenerating
+                      ? tr('Desenhando Arquitetura com IA...', 'Designing Architecture with AI...', 'Diseñando Arquitectura con IA...')
+                      : tr('Gerar Novo Diagrama', 'Generate New Diagram', 'Generar Nuevo Diagrama')}
+                  </span>
                 </button>
               </div>
             </>
@@ -461,7 +574,11 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                 <div className="py-16 text-center space-y-3">
                   <RefreshCw className="w-8 h-8 text-blue-400 animate-spin mx-auto" />
                   <p className="text-xs font-semibold text-slate-400">
-                    Executando auditoria de Segurança, Alta Disponibilidade e FinOps...
+                    {tr(
+                      'Executando auditoria de Segurança, Alta Disponibilidade e FinOps...',
+                      'Running Security, High Availability, and FinOps audit...',
+                      'Ejecutando auditoría de Seguridad, Alta Disponibilidad y FinOps...'
+                    )}
                   </p>
                 </div>
               ) : auditResult ? (
@@ -471,7 +588,9 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                     <div className={`p-4 rounded-xl border text-center ${
                       isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
                     }`}>
-                      <span className="text-[10px] font-bold uppercase text-slate-400 block">HA Score</span>
+                      <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                        {tr('Nota de HA', 'HA Score', 'Puntaje HA')}
+                      </span>
                       <span className="text-2xl font-black text-emerald-500 mt-1 block font-mono tabular-nums">
                         {auditResult.haScore} / 10
                       </span>
@@ -480,7 +599,9 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                     <div className={`p-4 rounded-xl border text-center ${
                       isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
                     }`}>
-                      <span className="text-[10px] font-bold uppercase text-slate-400 block">Security Score</span>
+                      <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                        {tr('Segurança', 'Security Score', 'Seguridad')}
+                      </span>
                       <span className="text-2xl font-black text-blue-500 mt-1 block font-mono tabular-nums">
                         {auditResult.securityScore} / 10
                       </span>
@@ -489,7 +610,9 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                     <div className={`p-4 rounded-xl border text-center ${
                       isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
                     }`}>
-                      <span className="text-[10px] font-bold uppercase text-slate-400 block">Cost Efficiency</span>
+                      <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                        {tr('Eficiência de Custo', 'Cost Efficiency', 'Eficiencia de Costos')}
+                      </span>
                       <span className="text-2xl font-black text-amber-500 mt-1 block font-mono tabular-nums">
                         {auditResult.costScore} / 10
                       </span>
@@ -501,7 +624,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                     isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'
                   }`}>
                     <h4 className="text-xs font-bold uppercase tracking-wider mb-1">
-                      Resumo Executivo da Auditoria
+                      {tr('Resumo Executivo da Auditoria', 'Executive Audit Summary', 'Resumen Ejecutivo de la Auditoría')}
                     </h4>
                     <p className={`text-xs leading-relaxed ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {auditResult.summary}
@@ -514,7 +637,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                   }`}>
                     <div className="flex items-center space-x-2 text-amber-500 font-bold text-xs">
                       <AlertTriangle className="w-4 h-4" />
-                      <span>Recomendações de Segurança & Compliance</span>
+                      <span>{tr('Recomendações de Segurança & Compliance', 'Security & Compliance Recommendations', 'Recomendaciones de Seguridad y Cumplimiento')}</span>
                     </div>
                     <ul className={`space-y-1.5 pl-5 list-disc text-xs ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {auditResult.securityFindings.map((finding, idx) => (
@@ -529,7 +652,7 @@ export const AiPromptModal: React.FC<AiPromptModalProps> = ({
                   }`}>
                     <div className="flex items-center space-x-2 text-emerald-500 font-bold text-xs">
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>Alta Disponibilidade & Tolerância a Falhas</span>
+                      <span>{tr('Alta Disponibilidade & Tolerância a Falhas', 'High Availability & Fault Tolerance', 'Alta Disponibilidad y Tolerancia a Fallos')}</span>
                     </div>
                     <ul className={`space-y-1.5 pl-5 list-disc text-xs ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {auditResult.haRecommendations.map((item, idx) => (

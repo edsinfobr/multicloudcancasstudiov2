@@ -4,6 +4,7 @@ import { inferProtocolForLink } from '../utils/protocolInfer';
 import { CLOUD_ICONS, getIconByKey } from '../data/cloudIcons';
 import { Trash2, Copy, Sliders, Info, Shield, Server, HardDrive, Cpu, Layers, ArrowRight, RefreshCw, Zap, FolderMinus, FolderPlus, FileSignature, FolderKanban, User, Briefcase, Building2, Calendar, ChevronRight, ChevronLeft, Search, Sparkles, Check, Rows, Columns, Spline, CornerDownRight, Minus, Waypoints, Move, RotateCcw, Activity, Tag, Rocket, Power, Square, ExternalLink } from 'lucide-react';
 import { executeCloudResourceControl } from '../services/cloudDeployService';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface PropertyPanelProps {
   diagram: DiagramState;
@@ -38,6 +39,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
   activeConnectionId,
   onOpenCloudDeploy
 }) => {
+  const { locale, tr } = useLanguage();
   const isLight = theme === 'light';
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   const isCollapsed = controlledIsCollapsed !== undefined ? controlledIsCollapsed : internalCollapsed;
@@ -97,7 +99,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               ? 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-300'
               : 'bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 border-blue-500/30'
           }`}
-          title="Expandir detalhes do recurso (clique para abrir para a esquerda)"
+          title={tr('Expandir detalhes do recurso (clique para abrir para a esquerda)', 'Expand resource details (click to open left)', 'Expandir detalles del recurso (clic para abrir a la izquierda)')}
         >
           <ChevronLeft className="w-5 h-5 text-blue-500" />
         </button>
@@ -110,7 +112,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             }`}
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
-            Detalhes dos Recursos
+            {tr('Detalhes dos Recursos', 'Resource Details', 'Detalles de Recursos')}
           </span>
         </div>
       </aside>
@@ -122,7 +124,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
       project: diagram.title || '',
       author: '',
       role: '',
-      date: new Date().toLocaleDateString('pt-BR'),
+      date: new Date().toLocaleDateString(locale),
       showOnCanvas: false
     };
 
@@ -150,8 +152,8 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               <FileSignature className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <h3 className={`font-bold text-sm ${isLight ? 'text-slate-950' : 'text-slate-100'}`}>Carimbo do Diagrama</h3>
-              <p className={`text-[10px] ${isLight ? 'text-slate-700 font-medium' : 'text-slate-400'}`}>Dados de identificação da arquitetura</p>
+              <h3 className={`font-bold text-sm ${isLight ? 'text-slate-950' : 'text-slate-100'}`}>{tr('Carimbo do Diagrama', 'Diagram Stamp', 'Sello del Diagrama')}</h3>
+              <p className={`text-[10px] ${isLight ? 'text-slate-700 font-medium' : 'text-slate-400'}`}>{tr('Dados de identificação da arquitetura', 'Architecture identification details', 'Datos de identificación de la arquitectura')}</p>
             </div>
           </div>
 
@@ -162,7 +164,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                 ? 'hover:bg-slate-100 text-slate-800 border-slate-300'
                 : 'hover:bg-white/10 text-slate-300 border-white/10'
             }`}
-            title="Recolher detalhes do recurso para a direita"
+            title={tr('Recolher detalhes do recurso para a direita', 'Collapse resource details to the right', 'Contraer detalles del recurso a la derecha')}
           >
             <ChevronRight className="w-4 h-4 text-blue-500" />
           </button>
@@ -173,13 +175,13 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           <div>
             <label className={`block text-[11px] font-bold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
               <FolderKanban className="w-3.5 h-3.5 text-blue-600" />
-              <span>Projeto</span>
+              <span>{tr('Projeto', 'Project', 'Proyecto')}</span>
             </label>
             <input
               type="text"
               value={metadata.project ?? diagram.title ?? ''}
               onChange={(e) => updateMetadata('project', e.target.value)}
-              placeholder="Nome do Projeto..."
+              placeholder={tr('Nome do Projeto...', 'Project Name...', 'Nombre del Proyecto...')}
               className={`w-full border focus:border-blue-600 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none transition-colors ${
                 isLight ? 'bg-slate-100 border-slate-300 text-slate-950 placeholder-slate-500' : 'bg-black/40 border-white/10 text-slate-100'
               }`}
@@ -190,13 +192,13 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           <div>
             <label className={`block text-[11px] font-bold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
               <User className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Autor</span>
+              <span>{tr('Autor', 'Author', 'Autor')}</span>
             </label>
             <input
               type="text"
               value={metadata.author ?? ''}
               onChange={(e) => updateMetadata('author', e.target.value)}
-              placeholder="Nome do Autor..."
+              placeholder={tr('Nome do Autor...', 'Author Name...', 'Nombre del Autor...')}
               className={`w-full border focus:border-blue-600 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none transition-colors ${
                 isLight ? 'bg-slate-100 border-slate-300 text-slate-950 placeholder-slate-500' : 'bg-black/40 border-white/10 text-slate-100'
               }`}
@@ -207,13 +209,13 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           <div>
             <label className={`block text-[11px] font-bold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
               <Briefcase className="w-3.5 h-3.5 text-amber-600" />
-              <span>Cargo / Posição</span>
+              <span>{tr('Cargo / Posição', 'Role / Title', 'Cargo / Posición')}</span>
             </label>
             <input
               type="text"
               value={metadata.role ?? ''}
               onChange={(e) => updateMetadata('role', e.target.value)}
-              placeholder="Ex: Arquiteto de Soluções"
+              placeholder={tr('Ex: Arquiteto de Soluções', 'e.g. Solutions Architect', 'Ej: Arquitecto de Soluciones')}
               className={`w-full border focus:border-blue-600 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none transition-colors ${
                 isLight ? 'bg-slate-100 border-slate-300 text-slate-950 placeholder-slate-500' : 'bg-black/40 border-white/10 text-slate-100'
               }`}
@@ -224,13 +226,13 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           <div>
             <label className={`block text-[11px] font-bold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
               <Building2 className="w-3.5 h-3.5 text-purple-600" />
-              <span>Empresa / Organização</span>
+              <span>{tr('Empresa / Organização', 'Company / Organization', 'Empresa / Organización')}</span>
             </label>
             <input
               type="text"
               value={metadata.company ?? ''}
               onChange={(e) => updateMetadata('company', e.target.value)}
-              placeholder="Ex: EdsInfoBR Consultoria"
+              placeholder={tr('Ex: Sua Empresa / Consultoria', 'e.g. Acme Cloud Corp', 'Ej: Tu Empresa / Consultoría')}
               className={`w-full border focus:border-blue-600 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none transition-colors ${
                 isLight ? 'bg-slate-100 border-slate-300 text-slate-950 placeholder-slate-500' : 'bg-black/40 border-white/10 text-slate-100'
               }`}
@@ -241,13 +243,13 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           <div>
             <label className={`block text-[11px] font-bold mb-1 flex items-center space-x-1.5 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
               <Calendar className="w-3.5 h-3.5 text-blue-600" />
-              <span>Data</span>
+              <span>{tr('Data', 'Date', 'Fecha')}</span>
             </label>
             <input
               type="text"
-              value={metadata.date ?? new Date().toLocaleDateString('pt-BR')}
+              value={metadata.date ?? new Date().toLocaleDateString(locale)}
               onChange={(e) => updateMetadata('date', e.target.value)}
-              placeholder="Ex: 28/07/2026"
+              placeholder={tr('Ex: 28/07/2026', 'e.g. 07/28/2026', 'Ej: 28/07/2026')}
               className={`w-full border focus:border-blue-600 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none transition-colors ${
                 isLight ? 'bg-slate-100 border-slate-300 text-slate-950 placeholder-slate-500' : 'bg-black/40 border-white/10 text-slate-100'
               }`}
@@ -256,7 +258,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
 
           {/* Toggle Display on Canvas */}
           <div className={`pt-2 border-t flex items-center justify-between ${isLight ? 'border-slate-200' : 'border-white/10'}`}>
-            <span className={`text-xs font-bold ${isLight ? 'text-slate-950' : 'text-slate-300'}`}>Exibir Carimbo no Canvas</span>
+            <span className={`text-xs font-bold ${isLight ? 'text-slate-950' : 'text-slate-300'}`}>{tr('Exibir Carimbo no Canvas', 'Show Stamp on Canvas', 'Mostrar Sello en el Lienzo')}</span>
             <button
               type="button"
               onClick={() => updateMetadata('showOnCanvas', metadata.showOnCanvas === true ? false : true)}
@@ -277,7 +279,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           isLight ? 'border-slate-200 text-slate-700 font-medium' : 'border-white/10 text-slate-500'
         }`}>
           <Info className={`w-4 h-4 mx-auto mb-1 ${isLight ? 'text-slate-700' : 'text-slate-600'}`} />
-          <span>Selecione qualquer nó, VPC ou conexão no canvas para inspecionar e alterar suas propriedades.</span>
+          <span>{tr('Selecione qualquer nó, VPC ou conexão no canvas para inspecionar e alterar suas propriedades.', 'Select any node, VPC, or connection on the canvas to inspect and edit its properties.', 'Selecciona cualquier nodo, VPC o conexión en el lienzo para inspeccionar y editar sus propiedades.')}</span>
         </div>
       </aside>
     );
@@ -325,13 +327,14 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
     if (!selectedNodeId && !selectedContainerId) return;
     onRecordHistory();
     const timestamp = Date.now();
+    const copyLabel = tr('Cópia', 'Copy', 'Copia');
     if (selectedNodeId) {
       const node = diagram.nodes.find((n) => n.id === selectedNodeId);
       if (node) {
         const newNode: DiagramNode = {
           ...node,
           id: `node_${timestamp}`,
-          name: `${node.name} (Cópia)`,
+          name: `${node.name} (${copyLabel})`,
           x: node.x + 30,
           y: node.y + 30,
           specs: { ...node.specs }
@@ -348,7 +351,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
         const newContainer: DiagramContainer = {
           ...container,
           id: `c_${timestamp}`,
-          name: `${container.name} (Cópia)`,
+          name: `${container.name} (${copyLabel})`,
           x: container.x + 30,
           y: container.y + 30
         };
@@ -399,7 +402,11 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
         <div className="flex items-center space-x-2">
           <Sliders className="w-4 h-4 text-blue-600" />
           <span className={`font-bold text-xs uppercase tracking-wider ${isLight ? 'text-slate-950' : 'text-slate-300'}`}>
-            {selectedNode ? 'Resource Inspector' : selectedContainer ? 'Container Inspector' : 'Link Inspector'}
+            {selectedNode
+              ? tr('Inspetor de Recurso', 'Resource Inspector', 'Inspector de Recurso')
+              : selectedContainer
+              ? tr('Inspetor de Container', 'Container Inspector', 'Inspector de Contenedor')
+              : tr('Inspetor de Conexão', 'Link Inspector', 'Inspector de Conexión')}
           </span>
         </div>
 
@@ -407,7 +414,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           {(selectedNode || selectedContainer) && (
             <button
               onClick={handleDuplicate}
-              title="Duplicar Item (Ctrl+D)"
+              title={tr('Duplicar Item (Ctrl+D)', 'Duplicate Item (Ctrl+D)', 'Duplicar Elemento (Ctrl+D)')}
               className="p-1.5 hover:bg-blue-500/20 text-blue-600 rounded-md transition-colors flex items-center space-x-1"
             >
               <Copy className="w-3.5 h-3.5" />
@@ -415,14 +422,14 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           )}
           <button
             onClick={handleDelete}
-            title="Excluir Item (Delete)"
+            title={tr('Excluir Item (Delete)', 'Delete Item (Delete)', 'Eliminar Elemento (Supr)')}
             className="p-1.5 hover:bg-red-500/20 text-red-600 rounded-md transition-colors flex items-center space-x-1"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setIsCollapsed(true)}
-            title="Recolher detalhes do recurso para a direita"
+            title={tr('Recolher detalhes do recurso para a direita', 'Collapse resource details to the right', 'Contraer detalles del recurso a la derecha')}
             className={`p-1.5 rounded-md transition-colors ml-1 ${
               isLight ? 'hover:bg-slate-200 text-slate-800' : 'hover:bg-white/10 text-slate-300'
             }`}
@@ -439,7 +446,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             {/* Resource Name */}
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Resource Name
+                {tr('Nome do Recurso', 'Resource Name', 'Nombre del Recurso')}
               </label>
               <input
                 type="text"
@@ -457,7 +464,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             }`}>
               <div className="flex items-center justify-between">
                 <span className={`text-[10px] font-bold uppercase tracking-wider ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
-                  Ações Rápidas
+                  {tr('Ações Rápidas', 'Quick Actions', 'Acciones Rápidas')}
                 </span>
                 <span className="text-[9px] text-slate-400 font-mono">Offset: +30px</span>
               </div>
@@ -471,10 +478,10 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                       ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
                       : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-500'
                   }`}
-                  title="Clonar Nó - Cria uma cópia idêntica do nó selecionado posicionada ligeiramente deslocada"
+                  title={tr('Clonar Nó - Cria uma cópia idêntica do nó selecionado posicionada ligeiramente deslocada', 'Clone Node - Creates an identical copy of the selected node slightly offset', 'Clonar Nodo - Crea una copia idéntica del nodo seleccionado ligeramente desplazada')}
                 >
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Clonar Nó</span>
+                  <span>{tr('Clonar Nó', 'Clone Node', 'Clonar Nodo')}</span>
                 </button>
 
                 <button
@@ -486,10 +493,10 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                       ? 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'
                       : 'bg-red-500/10 hover:bg-red-500/20 text-red-400 border-red-500/30'
                   }`}
-                  title="Excluir Nó"
+                  title={tr('Excluir Nó', 'Delete Node', 'Eliminar Nodo')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Excluir</span>
+                  <span>{tr('Excluir', 'Delete', 'Eliminar')}</span>
                 </button>
 
                 {diagram.nodes.length > 1 && (
@@ -507,10 +514,10 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
                           : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
                       }`}
-                      title="Alinhar este nó ao eixo horizontal médio dos outros componentes"
+                      title={tr('Alinhar este nó ao eixo horizontal médio dos outros componentes', 'Align this node to the average horizontal axis of other components', 'Alinear este nodo al eje horizontal promedio de los demás componentes')}
                     >
                       <Rows className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Alinhar Horiz.</span>
+                      <span>{tr('Alinhar Horiz.', 'Align Horiz.', 'Alinear Horiz.')}</span>
                     </button>
 
                     <button
@@ -526,10 +533,10 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
                           : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
                       }`}
-                      title="Alinhar este nó ao eixo vertical médio dos outros componentes"
+                      title={tr('Alinhar este nó ao eixo vertical médio dos outros componentes', 'Align this node to the average vertical axis of other components', 'Alinear este nodo al eje vertical promedio de los demás componentes')}
                     >
                       <Columns className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Alinhar Vert.</span>
+                      <span>{tr('Alinhar Vert.', 'Align Vert.', 'Alinear Vert.')}</span>
                     </button>
                   </div>
                 )}
@@ -540,7 +547,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Cloud Provider
+                  {tr('Provedor Cloud', 'Cloud Provider', 'Proveedor Cloud')}
                 </label>
                 <select
                   value={selectedNode.provider}
@@ -556,13 +563,13 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   <option value="magalu">MGC</option>
                   <option value="huawei">Huawei Cloud</option>
                   <option value="alibaba">Alibaba Cloud</option>
-                  <option value="generic">Generic</option>
+                  <option value="generic">{tr('Genérico', 'Generic', 'Genérico')}</option>
                 </select>
               </div>
 
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Category
+                  {tr('Categoria', 'Category', 'Categoría')}
                 </label>
                 <input
                   type="text"
@@ -580,10 +587,10 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 flex items-center justify-between ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
                 <div className="flex items-center space-x-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Icon Selector</span>
+                  <span>{tr('Seletor de Ícone', 'Icon Selector', 'Selector de Ícono')}</span>
                 </div>
                 <span className="text-[9px] text-blue-500 font-mono font-bold uppercase">
-                  {selectedNode.provider === 'magalu' ? 'MGC' : selectedNode.provider === 'huawei' ? 'Huawei' : selectedNode.provider === 'alibaba' ? 'Alibaba' : selectedNode.provider} Icons
+                  {selectedNode.provider === 'magalu' ? 'MGC' : selectedNode.provider === 'huawei' ? 'Huawei' : selectedNode.provider === 'alibaba' ? 'Alibaba' : selectedNode.provider} {tr('Ícones', 'Icons', 'Íconos')}
                 </span>
               </label>
 
@@ -618,10 +625,10 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                       ? 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-800'
                       : 'bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/30 text-blue-300'
                   }`}
-                  title="Trocar ícone por outro do mesmo provedor ou do catálogo"
+                  title={tr('Trocar ícone por outro do mesmo provedor ou do catálogo', 'Swap icon with another from the same provider or catalog', 'Cambiar ícono por otro del mismo proveedor o del catálogo')}
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isIconSelectorOpen ? 'animate-spin-once' : ''}`} />
-                  <span>{isIconSelectorOpen ? 'Fechar' : 'Alterar'}</span>
+                  <span>{isIconSelectorOpen ? tr('Fechar', 'Close', 'Cerrar') : tr('Alterar', 'Change', 'Cambiar')}</span>
                 </button>
               </div>
 
@@ -639,7 +646,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                         type="text"
                         value={iconSearchTerm}
                         onChange={(e) => setIconSearchTerm(e.target.value)}
-                        placeholder="Buscar ícone (ex: ec2, s3, database)..."
+                        placeholder={tr('Buscar ícone (ex: ec2, s3, database)...', 'Search icon (e.g. ec2, s3, database)...', 'Buscar ícono (ej: ec2, s3, database)...')}
                         className={`w-full pl-7 pr-2 py-1 rounded-lg border text-[11px] outline-none transition-colors ${
                           isLight ? 'bg-white border-slate-300 text-slate-900 focus:border-blue-500' : 'bg-[#12141A] border-white/10 text-slate-100 focus:border-blue-500'
                         }`}
@@ -652,10 +659,10 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                       className={`border rounded-lg px-2 py-1 text-[11px] font-bold outline-none uppercase ${
                         isLight ? 'bg-white border-slate-300 text-slate-800' : 'bg-[#12141A] border-white/10 text-slate-200'
                       }`}
-                      title="Filtrar ícones por provedor"
+                      title={tr('Filtrar ícones por provedor', 'Filter icons by provider', 'Filtrar íconos por proveedor')}
                     >
                       <option value={selectedNode.provider}>{selectedNode.provider === 'magalu' ? 'MGC' : selectedNode.provider === 'huawei' ? 'HUAWEI' : selectedNode.provider === 'alibaba' ? 'ALIBABA' : selectedNode.provider.toUpperCase()}</option>
-                      <option value="all">TODOS</option>
+                      <option value="all">{tr('TODOS', 'ALL', 'TODOS')}</option>
                       <option value="aws">AWS</option>
                       <option value="azure">AZURE</option>
                       <option value="gcp">GCP</option>
@@ -663,20 +670,20 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                       <option value="magalu">MGC</option>
                       <option value="huawei">HUAWEI</option>
                       <option value="alibaba">ALIBABA</option>
-                      <option value="generic">GENERIC</option>
+                      <option value="generic">{tr('GENÉRICO', 'GENERIC', 'GENÉRICO')}</option>
                     </select>
                   </div>
 
                   {/* Helper count notice */}
                   <div className="flex items-center justify-between text-[10px] text-slate-400 px-0.5">
-                    <span>Ícones ({filteredIcons.length} disponíveis)</span>
+                    <span>{tr(`Ícones (${filteredIcons.length} disponíveis)`, `Icons (${filteredIcons.length} available)`, `Íconos (${filteredIcons.length} disponibles)`)}</span>
                     {iconProviderFilter !== 'all' && (
                       <button
                         type="button"
                         onClick={() => setIconProviderFilter('all')}
                         className="text-blue-500 hover:underline text-[10px] font-semibold"
                       >
-                        Ver todos
+                        {tr('Ver todos', 'View all', 'Ver todos')}
                       </button>
                     )}
                   </div>
@@ -736,7 +743,11 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
 
                     {filteredIcons.length === 0 && (
                       <div className="col-span-3 py-6 text-center text-slate-400 text-xs">
-                        Nenhum ícone encontrado para a busca "{iconSearchTerm}".
+                        {tr(
+                          `Nenhum ícone encontrado para a busca "${iconSearchTerm}".`,
+                          `No icons found matching "${iconSearchTerm}".`,
+                          `No se encontraron íconos para "${iconSearchTerm}".`
+                        )}
                       </div>
                     )}
                   </div>
@@ -747,12 +758,12 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             {/* Instance Sizing / Machine Type */}
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Instance Type / Tier
+                {tr('Tipo de Instância / Camada', 'Instance Type / Tier', 'Tipo de Instancia / Nivel')}
               </label>
               <input
                 type="text"
                 value={selectedNode.specs.instanceType || ''}
-                placeholder="e.g. t3.medium, Standard_D2s_v3, e2-standard-2"
+                placeholder={tr('ex: t3.medium, Standard_D2s_v3, e2-standard-2', 'e.g. t3.medium, Standard_D2s_v3, e2-standard-2', 'ej: t3.medium, Standard_D2s_v3, e2-standard-2')}
                 onChange={(e) => updateNode((n) => ({ ...n, specs: { ...n.specs, instanceType: e.target.value } }))}
                 className={`w-full border rounded-md px-3 py-1.5 text-xs font-mono font-semibold outline-none ${
                   isLight ? 'bg-slate-100 border-slate-300 text-slate-950 focus:border-blue-600' : 'bg-black/40 border-white/10 text-slate-100 focus:border-blue-500'
@@ -764,7 +775,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Instance Count
+                  {tr('Qtd. Instâncias', 'Instance Count', 'Cant. Instancias')}
                 </label>
                 <input
                   type="number"
@@ -780,7 +791,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
 
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Storage (GB)
+                  {tr('Armazenamento (GB)', 'Storage (GB)', 'Almacenamiento (GB)')}
                 </label>
                 <input
                   type="number"
@@ -798,12 +809,12 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             {/* Region */}
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Deployment Region
+                {tr('Região de Implantação', 'Deployment Region', 'Región de Despliegue')}
               </label>
               <input
                 type="text"
                 value={selectedNode.specs.region || ''}
-                placeholder="e.g. us-east-1, eastus, us-central1, us-ashburn-1"
+                placeholder={tr('ex: us-east-1, eastus, sa-brazil-1, br-se1', 'e.g. us-east-1, eastus, us-central1, us-ashburn-1', 'ej: us-east-1, eastus, sa-brazil-1, br-se1')}
                 onChange={(e) => updateNode((n) => ({ ...n, specs: { ...n.specs, region: e.target.value } }))}
                 className={`w-full border rounded-md px-3 py-1.5 text-xs font-semibold outline-none ${
                   isLight ? 'bg-slate-100 border-slate-300 text-slate-950 focus:border-blue-600' : 'bg-black/40 border-white/10 text-slate-100 focus:border-blue-500'
@@ -814,7 +825,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             {/* Terraform Resource Type */}
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Terraform Resource Type
+                {tr('Tipo de Recurso Terraform', 'Terraform Resource Type', 'Tipo de Recurso Terraform')}
               </label>
               <input
                 type="text"
@@ -836,7 +847,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${isLight ? 'text-slate-800' : 'text-slate-300'}`}>
                     <Activity className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Infraestrutura Live</span>
+                    <span>{tr('Infraestrutura Live', 'Live Infrastructure', 'Infraestructura Live')}</span>
                   </span>
                   <span
                     className={`font-mono text-[10px] font-bold uppercase ${
@@ -849,7 +860,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                         : 'text-slate-400'
                     }`}
                   >
-                    {selectedNode.liveState?.status || 'não provisionado'}
+                    {selectedNode.liveState?.status || tr('não provisionado', 'unprovisioned', 'no aprovisionado')}
                   </span>
                 </div>
 
@@ -889,7 +900,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                               }));
                               setLiveControlMsg(res.message);
                             } catch (err: any) {
-                              setLiveControlMsg(err?.message || 'Erro ao iniciar');
+                              setLiveControlMsg(err?.message || tr('Erro ao iniciar', 'Failed to start', 'Error al iniciar'));
                             } finally {
                               setLiveControlBusy(false);
                             }
@@ -897,7 +908,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           className="flex items-center justify-center gap-1 rounded bg-emerald-600 hover:bg-emerald-500 px-2 py-1 text-[10px] font-bold text-white whitespace-nowrap"
                         >
                           <Power className="w-3 h-3" />
-                          <span>Iniciar</span>
+                          <span>{tr('Iniciar', 'Start', 'Iniciar')}</span>
                         </button>
                         <button
                           type="button"
@@ -920,7 +931,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                               }));
                               setLiveControlMsg(res.message);
                             } catch (err: any) {
-                              setLiveControlMsg(err?.message || 'Erro ao parar');
+                              setLiveControlMsg(err?.message || tr('Erro ao parar', 'Failed to stop', 'Error al detener'));
                             } finally {
                               setLiveControlBusy(false);
                             }
@@ -928,7 +939,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           className="flex items-center justify-center gap-1 rounded bg-amber-600 hover:bg-amber-500 px-2 py-1 text-[10px] font-bold text-white whitespace-nowrap"
                         >
                           <Square className="w-3 h-3" />
-                          <span>Parar</span>
+                          <span>{tr('Parar', 'Stop', 'Detener')}</span>
                         </button>
                         <button
                           type="button"
@@ -947,7 +958,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                               });
                               setLiveControlMsg(res.message);
                             } catch (err: any) {
-                              setLiveControlMsg(err?.message || 'Erro ao reiniciar');
+                              setLiveControlMsg(err?.message || tr('Erro ao reiniciar', 'Failed to reboot', 'Error al reiniciar'));
                             } finally {
                               setLiveControlBusy(false);
                             }
@@ -955,7 +966,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           className="flex items-center justify-center gap-1 rounded border border-blue-500/40 bg-blue-500/15 px-2 py-1 text-[10px] font-bold text-blue-500 hover:bg-blue-500/25 whitespace-nowrap"
                         >
                           <RotateCcw className="w-3 h-3" />
-                          <span>Reboot</span>
+                          <span>{tr('Reiniciar', 'Reboot', 'Reiniciar')}</span>
                         </button>
                       </div>
                     )}
@@ -968,7 +979,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                         className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-blue-500 hover:underline pt-0.5"
                       >
                         <ExternalLink className="w-3 h-3" />
-                        <span>Abrir no Console {selectedNode.provider.toUpperCase()}</span>
+                        <span>{tr(`Abrir no Console ${selectedNode.provider.toUpperCase()}`, `Open in ${selectedNode.provider.toUpperCase()} Console`, `Abrir en Consola ${selectedNode.provider.toUpperCase()}`)}</span>
                       </a>
                     )}
                     {liveControlMsg && (
@@ -979,7 +990,11 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   </div>
                 ) : (
                   <p className={`text-[11px] leading-snug ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                    Conecte sua conta e faça o deploy via Terraform para controlar este recurso direto do Canvas.
+                    {tr(
+                      'Conecte sua conta e faça o deploy via Terraform para controlar este recurso direto do Canvas.',
+                      'Connect your account and deploy via Terraform to control this resource directly from the Canvas.',
+                      'Conecta tu cuenta y despliega vía Terraform para controlar este recurso directo desde el Lienzo.'
+                    )}
                   </p>
                 )}
 
@@ -990,7 +1005,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                     className="w-full flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white whitespace-nowrap"
                   >
                     <Rocket className="w-3.5 h-3.5" />
-                    <span>Abrir Console Cloud Deploy</span>
+                    <span>{tr('Abrir Console Cloud Deploy', 'Open Cloud Deploy Console', 'Abrir Consola Cloud Deploy')}</span>
                   </button>
                 )}
               </div>
@@ -1003,7 +1018,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
           <>
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Nome da Rede / Container
+                {tr('Nome da Rede / Container', 'Network / Container Name', 'Nombre de Red / Contenedor')}
               </label>
               <input
                 type="text"
@@ -1017,7 +1032,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
 
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Tipo de Container / Escopo
+                {tr('Tipo de Container / Escopo', 'Container Type / Scope', 'Tipo de Contenedor / Alcance')}
               </label>
               <select
                 value={selectedContainer.type}
@@ -1026,27 +1041,27 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   isLight ? 'bg-slate-100 border-slate-300 text-slate-950 focus:border-blue-600' : 'bg-black/40 border-white/10 text-slate-100 focus:border-blue-500'
                 }`}
               >
-                <option value="cloud_group">Grupo por Cloud (AWS, Azure, GCP, OCI)</option>
-                <option value="region">Região de Nuvem (AWS, Azure, GCP ou OCI Region)</option>
-                <option value="ai_stack">Stack de IA (LLMs, Agentes e Bancos Vetoriais)</option>
-                <option value="vpc">Rede Principal (VPC / VNet / VCN)</option>
-                <option value="subnet">Sub-rede (Subnet)</option>
-                <option value="compartment">Compartimento (OCI Compartment)</option>
-                <option value="on_premise">On-Premise (Datacenter / Rede Local)</option>
-                <option value="cluster">Cluster (K8s / ECS / EKS / AKS / GKE)</option>
-                <option value="app">Aplicação (App Boundary)</option>
-                <option value="generic">Genérico (Container Genérico)</option>
+                <option value="cloud_group">{tr('Grupo por Cloud (AWS, Azure, GCP, OCI, MGC, Huawei, Alibaba)', 'Cloud Group (AWS, Azure, GCP, OCI, MGC, Huawei, Alibaba)', 'Grupo por Cloud (AWS, Azure, GCP, OCI, MGC, Huawei, Alibaba)')}</option>
+                <option value="region">{tr('Região de Nuvem (Cloud Region)', 'Cloud Region', 'Región de Nube (Cloud Region)')}</option>
+                <option value="ai_stack">{tr('Stack de IA (LLMs, Agentes e Bancos Vetoriais)', 'AI Stack (LLMs, Agents & Vector DBs)', 'Stack de IA (LLMs, Agentes y BD Vectoriales)')}</option>
+                <option value="vpc">{tr('Rede Principal (VPC / VNet / VCN)', 'Main Network (VPC / VNet / VCN)', 'Red Principal (VPC / VNet / VCN)')}</option>
+                <option value="subnet">{tr('Sub-rede (Subnet)', 'Subnet', 'Subred (Subnet)')}</option>
+                <option value="compartment">{tr('Compartimento (OCI Compartment)', 'Compartment (OCI)', 'Compartimento (OCI)')}</option>
+                <option value="on_premise">{tr('On-Premise (Datacenter / Rede Local)', 'On-Premise (Datacenter / Local Network)', 'On-Premise (Datacenter / Red Local)')}</option>
+                <option value="cluster">{tr('Cluster (K8s / ECS / EKS / AKS / GKE)', 'Cluster (K8s / ECS / EKS / AKS / GKE)', 'Clúster (K8s / ECS / EKS / AKS / GKE)')}</option>
+                <option value="app">{tr('Aplicação (App Boundary)', 'Application (App Boundary)', 'Aplicación (App Boundary)')}</option>
+                <option value="generic">{tr('Genérico (Container Genérico)', 'Generic Container', 'Genérico (Contenedor Genérico)')}</option>
                 <option value="asg">Auto Scaling Group (AWS ASG)</option>
-                <option value="aws_account">Conta AWS (AWS Account Boundary)</option>
-                <option value="azure_subscription">Assinatura Azure (Azure Subscription)</option>
-                <option value="resource_group">Grupo de Recursos (Azure Resource Group)</option>
-                <option value="custom">Container Personalizado</option>
+                <option value="aws_account">{tr('Conta AWS (AWS Account Boundary)', 'AWS Account Boundary', 'Cuenta AWS (AWS Account Boundary)')}</option>
+                <option value="azure_subscription">{tr('Assinatura Azure (Azure Subscription)', 'Azure Subscription', 'Suscripción Azure (Azure Subscription)')}</option>
+                <option value="resource_group">{tr('Grupo de Recursos (Azure Resource Group)', 'Azure Resource Group', 'Grupo de Recursos (Azure Resource Group)')}</option>
+                <option value="custom">{tr('Container Personalizado', 'Custom Container', 'Contenedor Personalizado')}</option>
               </select>
             </div>
 
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Provedor Cloud da Subnet / Container
+                {tr('Provedor Cloud da Subnet / Container', 'Subnet / Container Cloud Provider', 'Proveedor Cloud de Subred / Contenedor')}
               </label>
               <select
                 value={selectedContainer.provider}
@@ -1075,7 +1090,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                 <option value="magalu">MGC</option>
                 <option value="huawei">Huawei Cloud</option>
                 <option value="alibaba">Alibaba Cloud</option>
-                <option value="generic">Genérico / Multi-Cloud</option>
+                <option value="generic">{tr('Genérico / Multi-Cloud', 'Generic / Multi-Cloud', 'Genérico / Multi-Cloud')}</option>
               </select>
             </div>
 
@@ -1084,10 +1099,10 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className={`block text-[10px] font-bold uppercase tracking-wider ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                    Range IP (Bloco CIDR)
+                    {tr('Range IP (Bloco CIDR)', 'IP Range (CIDR Block)', 'Rango IP (Bloque CIDR)')}
                   </label>
                   <span className={`text-[10px] font-mono font-semibold ${isLight ? 'text-blue-700' : 'text-sky-400'}`}>
-                    {selectedContainer.type === 'vpc' ? 'Ex: 10.0.0.0/16' : 'Ex: 10.0.1.0/24'}
+                    {selectedContainer.type === 'vpc' ? tr('Ex: 10.0.0.0/16', 'e.g. 10.0.0.0/16', 'Ej: 10.0.0.0/16') : tr('Ex: 10.0.1.0/24', 'e.g. 10.0.1.0/24', 'Ej: 10.0.1.0/24')}
                   </span>
                 </div>
                 <input
@@ -1132,8 +1147,8 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                     isLight ? 'bg-blue-50/70 border-blue-200 text-slate-900' : 'bg-blue-950/20 border-blue-500/20 text-slate-200'
                   }`}>
                     <div className="flex flex-col">
-                      <span className="text-xs font-bold">Sub-rede Pública</span>
-                      <span className="text-[10px] text-slate-500">Mapear IP público no provisionamento</span>
+                      <span className="text-xs font-bold">{tr('Sub-rede Pública', 'Public Subnet', 'Subred Pública')}</span>
+                      <span className="text-[10px] text-slate-500">{tr('Mapear IP público no provisionamento', 'Map public IP on launch', 'Asignar IP pública al aprovisionar')}</span>
                     </div>
                     <input
                       type="checkbox"
@@ -1149,16 +1164,16 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             {/* Container / Subnet Theme Colors */}
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Cor da Rede / Sub-rede
+                {tr('Cor da Rede / Sub-rede', 'Network / Subnet Color', 'Color de Red / Subred')}
               </label>
               <div className="grid grid-cols-4 gap-1.5 mb-2">
                 {[
-                  { name: 'VPC Azul', hex: '#3B82F6', tag: 'VPC' },
-                  { name: 'Pública', hex: '#10B981', tag: 'Pub' },
-                  { name: 'Privada', hex: '#F59E0B', tag: 'Priv' },
-                  { name: 'Isolada', hex: '#EF4444', tag: 'Iso' },
+                  { name: tr('VPC Azul', 'Blue VPC', 'VPC Azul'), hex: '#3B82F6', tag: 'VPC' },
+                  { name: tr('Pública', 'Public', 'Pública'), hex: '#10B981', tag: 'Pub' },
+                  { name: tr('Privada', 'Private', 'Privada'), hex: '#F59E0B', tag: 'Priv' },
+                  { name: tr('Isolada', 'Isolated', 'Aislada'), hex: '#EF4444', tag: 'Iso' },
                   { name: 'Azure', hex: '#0EA5E9', tag: 'Az' },
-                  { name: 'Roxo', hex: '#8B5CF6', tag: 'OCI' },
+                  { name: tr('Roxo', 'Purple', 'Púrpura'), hex: '#8B5CF6', tag: 'OCI' },
                   { name: 'On-Prem', hex: '#64748B', tag: 'OnP' },
                   { name: 'Pink', hex: '#EC4899', tag: 'App' }
                 ].map((preset) => (
@@ -1175,6 +1190,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                         ? 'border-slate-200 bg-slate-100 hover:bg-slate-200/80'
                         : 'border-white/5 bg-black/30 hover:bg-white/5'
                     }`}
+                    title={preset.name}
                   >
                     <span
                       className="w-4 h-4 rounded-full border border-white/30 mb-0.5"
@@ -1198,20 +1214,20 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                 <span className={`text-xs font-mono uppercase ${isLight ? 'text-slate-950 font-bold' : 'text-slate-300'}`}>
                   {selectedContainer.color || '#3B82F6'}
                 </span>
-                <span className={`text-[10px] ml-auto font-medium ${isLight ? 'text-slate-700' : 'text-slate-500'}`}>Cor Personalizada</span>
+                <span className={`text-[10px] ml-auto font-medium ${isLight ? 'text-slate-700' : 'text-slate-500'}`}>{tr('Cor Personalizada', 'Custom Color', 'Color Personalizado')}</span>
               </div>
             </div>
 
             {/* Border Style */}
             <div>
               <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                Estilo do Contorno
+                {tr('Estilo do Contorno', 'Border Style', 'Estilo del Contorno')}
               </label>
               <div className="grid grid-cols-3 gap-1.5">
                 {[
-                  { id: 'dashed', label: 'Tracejada', icon: '╌ ╌ ╌' },
-                  { id: 'solid', label: 'Sólida', icon: '──────' },
-                  { id: 'dotted', label: 'Pontilhada', icon: '• • • •' }
+                  { id: 'dashed', label: tr('Tracejada', 'Dashed', 'Discontinua'), icon: '╌ ╌ ╌' },
+                  { id: 'solid', label: tr('Sólida', 'Solid', 'Sólida'), icon: '──────' },
+                  { id: 'dotted', label: tr('Pontilhada', 'Dotted', 'Punteada'), icon: '• • • •' }
                 ].map((st) => (
                   <button
                     key={st.id}
@@ -1237,7 +1253,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Largura (px)
+                  {tr('Largura (px)', 'Width (px)', 'Ancho (px)')}
                 </label>
                 <input
                   type="number"
@@ -1252,7 +1268,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
 
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Altura (px)
+                  {tr('Altura (px)', 'Height (px)', 'Alto (px)')}
                 </label>
                 <input
                   type="number"
@@ -1287,7 +1303,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                 }`}
               >
                 <FolderMinus className="w-3.5 h-3.5 text-amber-600" />
-                <span>Desagrupar Container</span>
+                <span>{tr('Desagrupar Container', 'Ungroup Container', 'Desagrupar Contenedor')}</span>
               </button>
             </div>
           </>
@@ -1316,7 +1332,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                 isLight ? 'bg-slate-100 border-slate-300' : 'bg-black/40 border-white/10'
               }`}>
                 <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                  <span className={isLight ? 'text-slate-950 font-bold' : 'text-slate-400'}>Conexão Ativa</span>
+                  <span className={isLight ? 'text-slate-950 font-bold' : 'text-slate-400'}>{tr('Conexão Ativa', 'Active Connection', 'Conexión Activa')}</span>
                   <span className="text-blue-600 font-mono font-bold">{selectedLink.protocol || 'TCP'}</span>
                 </div>
 
@@ -1324,8 +1340,8 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   <div className={`flex-1 min-w-0 p-1.5 rounded-lg border truncate text-center ${
                     isLight ? 'bg-white border-slate-200' : 'bg-white/5 border-white/5'
                   }`}>
-                    <span className="font-bold text-[11px] block truncate">{fromNode?.name || 'Origem'}</span>
-                    <span className={`text-[9px] uppercase font-semibold ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{fromNode?.category || 'componente'}</span>
+                    <span className="font-bold text-[11px] block truncate">{fromNode?.name || tr('Origem', 'Source', 'Origen')}</span>
+                    <span className={`text-[9px] uppercase font-semibold ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{fromNode?.category || tr('componente', 'component', 'componente')}</span>
                   </div>
 
                   <ArrowRight className="w-4 h-4 text-blue-600 flex-shrink-0" />
@@ -1333,8 +1349,8 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   <div className={`flex-1 min-w-0 p-1.5 rounded-lg border truncate text-center ${
                     isLight ? 'bg-white border-slate-200' : 'bg-white/5 border-white/5'
                   }`}>
-                    <span className="font-bold text-[11px] block truncate">{toNode?.name || 'Destino'}</span>
-                    <span className={`text-[9px] uppercase font-semibold ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{toNode?.category || 'componente'}</span>
+                    <span className="font-bold text-[11px] block truncate">{toNode?.name || tr('Destino', 'Target', 'Destino')}</span>
+                    <span className={`text-[9px] uppercase font-semibold ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>{toNode?.category || tr('componente', 'component', 'componente')}</span>
                   </div>
                 </div>
 
@@ -1349,18 +1365,18 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   }`}
                 >
                   <RefreshCw className="w-3 h-3 text-blue-600" />
-                  <span>Sugerir Protocolo Recomendado</span>
+                  <span>{tr('Sugerir Protocolo Recomendado', 'Suggest Recommended Protocol', 'Sugerir Protocolo Recomendado')}</span>
                 </button>
               </div>
 
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Rótulo do Protocolo / Porta
+                  {tr('Rótulo do Protocolo / Porta', 'Protocol / Port Label', 'Etiqueta de Protocolo / Puerto')}
                 </label>
                 <input
                   type="text"
                   value={selectedLink.label || ''}
-                  placeholder="ex: HTTPS / 443, Consulta SQL, gRPC"
+                  placeholder={tr('ex: HTTPS / 443, Consulta SQL, gRPC', 'e.g. HTTPS / 443, SQL Query, gRPC', 'ej: HTTPS / 443, Consulta SQL, gRPC')}
                   onChange={(e) => updateLink((l) => ({ ...l, label: e.target.value }))}
                   className={`w-full border rounded-md px-3 py-1.5 text-xs font-semibold outline-none ${
                     isLight ? 'bg-slate-100 border-slate-300 text-slate-950 focus:border-blue-600' : 'bg-black/40 border-white/10 text-slate-100 focus:border-blue-500'
@@ -1369,20 +1385,20 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
 
                 {/* Protocol Quick Presets Grid */}
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mt-3 mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Selecione o Protocolo
+                  {tr('Selecione o Protocolo', 'Select Protocol', 'Seleccionar Protocolo')}
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
-                    { label: 'HTTPS / 443', protocol: 'HTTPS', style: 'solid', color: '#0EA5E9', desc: 'Web Seguro' },
+                    { label: 'HTTPS / 443', protocol: 'HTTPS', style: 'solid', color: '#0EA5E9', desc: tr('Web Seguro', 'Secure Web', 'Web Seguro') },
                     { label: 'HTTP / 8080', protocol: 'HTTP', style: 'solid', color: '#10B981', desc: 'Backend Proxy' },
-                    { label: 'gRPC / 50051', protocol: 'gRPC', style: 'solid', color: '#10B981', desc: 'Microserviços' },
+                    { label: 'gRPC / 50051', protocol: 'gRPC', style: 'solid', color: '#10B981', desc: tr('Microserviços', 'Microservices', 'Microservicios') },
                     { label: 'SQL / 5432', protocol: 'SQL', style: 'solid', color: '#2563EB', desc: 'PostgreSQL / SQL' },
                     { label: 'SQL / 3306', protocol: 'SQL', style: 'solid', color: '#2563EB', desc: 'MySQL / Aurora' },
-                    { label: 'Redis / 6379', protocol: 'TCP', style: 'solid', color: '#DC2626', desc: 'Cache Memória' },
+                    { label: 'Redis / 6379', protocol: 'TCP', style: 'solid', color: '#DC2626', desc: tr('Cache Memória', 'In-Memory Cache', 'Caché en Memoria') },
                     { label: 'Kafka / 9092', protocol: 'TCP', style: 'dashed', color: '#EC4899', desc: 'Event Stream' },
-                    { label: 'AMQP / 5672', protocol: 'TCP', style: 'dashed', color: '#EC4899', desc: 'Fila Mensagens' },
+                    { label: 'AMQP / 5672', protocol: 'TCP', style: 'dashed', color: '#EC4899', desc: tr('Fila Mensagens', 'Message Queue', 'Cola de Mensajes') },
                     { label: 'NFS / 2049', protocol: 'TCP', style: 'solid', color: '#0284C7', desc: 'Storage EFS' },
-                    { label: 'Peering / IPsec', protocol: 'Peering', style: 'dashed', color: '#8B5CF6', desc: 'Rede / VPN' }
+                    { label: 'Peering / IPsec', protocol: 'Peering', style: 'dashed', color: '#8B5CF6', desc: tr('Rede / VPN', 'Network / VPN', 'Red / VPN') }
                   ].map((p) => (
                     <button
                       key={p.label}
@@ -1412,23 +1428,23 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className={`block text-[10px] font-bold uppercase tracking-wider ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                    Tipo de Traçado / Roteamento
+                    {tr('Tipo de Traçado / Roteamento', 'Routing / Line Type', 'Tipo de Trazado / Enrutamiento')}
                   </label>
                   <button
                     type="button"
                     onClick={() => applyLineTypeToAll(selectedLink.lineType || 'curved')}
                     className="text-[10px] font-semibold text-blue-500 hover:text-blue-400 hover:underline"
-                    title="Aplicar este tipo de traçado a todas as conexões do diagrama"
+                    title={tr('Aplicar este tipo de traçado a todas as conexões do diagrama', 'Apply this routing type to all links in the diagram', 'Aplicar este tipo de trazado a todas las conexiones del diagrama')}
                   >
-                    Aplicar a todas
+                    {tr('Aplicar a todas', 'Apply to all', 'Aplicar a todas')}
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
-                    { id: 'curved', label: 'Curva Suave', desc: 'Bézier fluida', icon: Spline },
-                    { id: 'orthogonal', label: 'Ortogonal (90°)', desc: 'Ângulos retos', icon: CornerDownRight },
-                    { id: 'straight', label: 'Reta Direta', desc: 'Ponto a ponto', icon: Minus },
-                    { id: 'arc', label: 'Arco Suave', desc: 'Curvatura arqueada', icon: Waypoints }
+                    { id: 'curved', label: tr('Curva Suave', 'Smooth Curve', 'Curva Suave'), desc: tr('Bézier fluida', 'Fluid Bézier', 'Bézier fluida'), icon: Spline },
+                    { id: 'orthogonal', label: tr('Ortogonal (90°)', 'Orthogonal (90°)', 'Ortogonal (90°)'), desc: tr('Ângulos retos', 'Right angles', 'Ángulos rectos'), icon: CornerDownRight },
+                    { id: 'straight', label: tr('Reta Direta', 'Straight Line', 'Recta Directa'), desc: tr('Ponto a ponto', 'Point to point', 'Punto a punto'), icon: Minus },
+                    { id: 'arc', label: tr('Arco Suave', 'Smooth Arc', 'Arco Suave'), desc: tr('Curvatura arqueada', 'Arched curvature', 'Curvatura arqueada'), icon: Waypoints }
                   ].map((rt) => {
                     const Icon = rt.icon;
                     const isSelected = (selectedLink.lineType || 'curved') === rt.id;
@@ -1461,13 +1477,13 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               {/* Line Style (Solid, Dashed, Dotted) */}
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Estilo da Linha
+                  {tr('Estilo da Linha', 'Line Style', 'Estilo de Línea')}
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { id: 'solid', label: 'Sólida', icon: '──────' },
-                    { id: 'dashed', label: 'Tracejada', icon: ' ╌ ╌ ╌ ' },
-                    { id: 'dotted', label: 'Pontilhada', icon: ' • • • • ' }
+                    { id: 'solid', label: tr('Sólida', 'Solid', 'Sólida'), icon: '──────' },
+                    { id: 'dashed', label: tr('Tracejada', 'Dashed', 'Discontinua'), icon: ' ╌ ╌ ╌ ' },
+                    { id: 'dotted', label: tr('Pontilhada', 'Dotted', 'Punteada'), icon: ' • • • • ' }
                   ].map((st) => (
                     <button
                       key={st.id}
@@ -1493,14 +1509,14 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               {/* Arrow Head Direction */}
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Direção das Setas
+                  {tr('Direção das Setas', 'Arrow Direction', 'Dirección de Flechas')}
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
-                    { id: 'end', label: 'Seta no Fim ( ──► )' },
-                    { id: 'both', label: 'Ambas Pontas ( ◄──► )' },
-                    { id: 'start', label: 'Seta no Início ( ◄── )' },
-                    { id: 'none', label: 'Sem Setas ( ────── )' }
+                    { id: 'end', label: tr('Seta no Fim ( ──► )', 'End Arrow ( ──► )', 'Flecha al Final ( ──► )') },
+                    { id: 'both', label: tr('Ambas Pontas ( ◄──► )', 'Both Ends ( ◄──► )', 'Ambos Extremos ( ◄──► )') },
+                    { id: 'start', label: tr('Seta no Início ( ◄── )', 'Start Arrow ( ◄── )', 'Flecha al Inicio ( ◄── )') },
+                    { id: 'none', label: tr('Sem Setas ( ────── )', 'No Arrows ( ────── )', 'Sin Flechas ( ────── )') }
                   ].map((arrow) => (
                     <button
                       key={arrow.id}
@@ -1525,13 +1541,13 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               {/* Stroke Thickness */}
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Espessura da Linha
+                  {tr('Espessura da Linha', 'Stroke Width', 'Grosor de Línea')}
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { width: 1, label: 'Fina (1px)' },
+                    { width: 1, label: tr('Fina (1px)', 'Thin (1px)', 'Fina (1px)') },
                     { width: 2, label: 'Normal (2px)' },
-                    { width: 4, label: 'Grossa (4px)' }
+                    { width: 4, label: tr('Grossa (4px)', 'Thick (4px)', 'Gruesa (4px)') }
                   ].map((th) => (
                     <button
                       key={th.width}
@@ -1556,7 +1572,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
               {/* Line Color Selector */}
               <div>
                 <label className={`block text-[10px] font-bold uppercase tracking-wider mb-1 ${isLight ? 'text-slate-950' : 'text-slate-400'}`}>
-                  Cor da Conexão
+                  {tr('Cor da Conexão', 'Connection Color', 'Color de Conexión')}
                 </label>
                 <div className="flex items-center space-x-1.5">
                   {[
@@ -1585,12 +1601,12 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                     value={selectedLink.color || '#38BDF8'}
                     onChange={(e) => updateLink((l) => ({ ...l, color: e.target.value }))}
                     className="w-7 h-7 bg-transparent cursor-pointer rounded overflow-hidden"
-                    title="Cor personalizada"
+                    title={tr('Cor personalizada', 'Custom color', 'Color personalizado')}
                   />
                 </div>
               </div>
 
-              {/* Draw.io Flow Animation (Dan Rezende style) & Connection Labels */}
+              {/* Draw.io Flow Animation & Connection Labels */}
               <div className={`p-3 rounded-xl border space-y-2.5 ${
                 isLight ? 'bg-emerald-50/70 border-emerald-200' : 'bg-emerald-500/10 border-emerald-500/20'
               }`}>
@@ -1598,12 +1614,12 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   <div className="flex items-center space-x-1.5">
                     <Activity className={`w-3.5 h-3.5 ${selectedLink.animated || diagram.animateConnections ? 'animate-pulse text-emerald-500' : 'text-slate-400'}`} />
                     <span className={`text-[11px] font-bold ${isLight ? 'text-emerald-950' : 'text-emerald-200'}`}>
-                      Animação de Fluxo (Estilo Draw.io)
+                      {tr('Animação de Fluxo (Estilo Draw.io)', 'Flow Animation (Draw.io Style)', 'Animación de Flujo (Estilo Draw.io)')}
                     </span>
                   </div>
                   {(selectedLink.animated || diagram.animateConnections) && (
                     <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                      Ativa
+                      {tr('Ativa', 'Active', 'Activa')}
                     </span>
                   )}
                 </div>
@@ -1632,7 +1648,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                         : 'bg-black/30 border-white/10 text-slate-300 hover:bg-white/5'
                     }`}
                   >
-                    <span>Animar Esta Conexão</span>
+                    <span>{tr('Animar Esta Conexão', 'Animate This Connection', 'Animar Esta Conexión')}</span>
                     <span className="text-[10px] font-mono">{selectedLink.animated ? 'ON' : 'OFF'}</span>
                   </button>
 
@@ -1657,7 +1673,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                         : 'bg-black/30 border-white/10 text-slate-300 hover:bg-white/5'
                     }`}
                   >
-                    <span>Animar Todas as Conexões</span>
+                    <span>{tr('Animar Todas as Conexões', 'Animate All Connections', 'Animar Todas las Conexiones')}</span>
                     <span className="text-[10px] font-mono">{diagram.animateConnections ? 'ON' : 'OFF'}</span>
                   </button>
 
@@ -1679,14 +1695,14 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                         ? 'bg-slate-100 border-slate-300 text-slate-500 line-through'
                         : 'bg-white/5 border-white/10 text-slate-500 line-through'
                     }`}
-                    title="Exibir ou ocultar rótulos das conexões do diagrama"
+                    title={tr('Exibir ou ocultar rótulos das conexões do diagrama', 'Show or hide connection labels in the diagram', 'Mostrar u ocultar etiquetas de conexión en el diagrama')}
                   >
                     <div className="flex items-center space-x-1.5">
                       <Tag className="w-3.5 h-3.5" />
-                      <span>Exibir Rótulos das Conexões</span>
+                      <span>{tr('Exibir Rótulos das Conexões', 'Show Connection Labels', 'Mostrar Etiquetas de Conexión')}</span>
                     </div>
                     <span className="text-[10px] font-mono">
-                      {diagram.showConnectionLabels !== false ? 'Exibindo' : 'Oculto'}
+                      {diagram.showConnectionLabels !== false ? tr('Exibindo', 'Shown', 'Visible') : tr('Oculto', 'Hidden', 'Oculto')}
                     </span>
                   </button>
                 </div>
@@ -1700,14 +1716,14 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   <div className="flex items-center space-x-1.5">
                     <Move className="w-3.5 h-3.5 text-amber-500" />
                     <span className={`text-[11px] font-bold ${isLight ? 'text-amber-950' : 'text-amber-200'}`}>
-                      Ajuste Manual do Traçado
+                      {tr('Ajuste Manual do Traçado', 'Manual Route Adjustment', 'Ajuste Manual del Trazado')}
                     </span>
                   </div>
                   {selectedLink.controlPoint && (
                     <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
                       isLight ? 'bg-amber-200/80 text-amber-900' : 'bg-amber-500/30 text-amber-300'
                     }`}>
-                      Manual Ativo
+                      {tr('Manual Ativo', 'Manual Active', 'Manual Activo')}
                     </span>
                   )}
                 </div>
@@ -1715,7 +1731,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                 {selectedLink.controlPoint ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className={isLight ? 'text-slate-600' : 'text-slate-400'}>Ponto de Curvatura:</span>
+                      <span className={isLight ? 'text-slate-600' : 'text-slate-400'}>{tr('Ponto de Curvatura:', 'Control Point:', 'Punto de Curvatura:')}</span>
                       <span className={`font-mono font-bold ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                         X: {Math.round(selectedLink.controlPoint.x)}, Y: {Math.round(selectedLink.controlPoint.y)}
                       </span>
@@ -1724,7 +1740,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                     {/* Micro-Adjustment buttons */}
                     <div>
                       <span className={`block text-[10px] font-semibold mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                        Micro-Ajuste (20px):
+                        {tr('Micro-Ajuste (20px):', 'Micro-Adjust (20px):', 'Micro-Ajuste (20px):')}
                       </span>
                       <div className="grid grid-cols-4 gap-1">
                         <button
@@ -1736,9 +1752,9 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           className={`py-1 rounded border text-center font-bold text-xs transition-all ${
                             isLight ? 'bg-white border-slate-300 hover:bg-slate-100 text-slate-800' : 'bg-black/30 border-white/10 hover:bg-white/10 text-slate-200'
                           }`}
-                          title="Mover ponto para a esquerda"
+                          title={tr('Mover ponto para a esquerda', 'Move point left', 'Mover punto a la izquierda')}
                         >
-                          ← Esq
+                          {tr('← Esq', '← Left', '← Izq')}
                         </button>
                         <button
                           type="button"
@@ -1749,9 +1765,9 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           className={`py-1 rounded border text-center font-bold text-xs transition-all ${
                             isLight ? 'bg-white border-slate-300 hover:bg-slate-100 text-slate-800' : 'bg-black/30 border-white/10 hover:bg-white/10 text-slate-200'
                           }`}
-                          title="Mover ponto para a direita"
+                          title={tr('Mover ponto para a direita', 'Move point right', 'Mover punto a la derecha')}
                         >
-                          Dir →
+                          {tr('Dir →', 'Right →', 'Der →')}
                         </button>
                         <button
                           type="button"
@@ -1762,9 +1778,9 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           className={`py-1 rounded border text-center font-bold text-xs transition-all ${
                             isLight ? 'bg-white border-slate-300 hover:bg-slate-100 text-slate-800' : 'bg-black/30 border-white/10 hover:bg-white/10 text-slate-200'
                           }`}
-                          title="Mover ponto para cima"
+                          title={tr('Mover ponto para cima', 'Move point up', 'Mover punto arriba')}
                         >
-                          ↑ Cima
+                          {tr('↑ Cima', '↑ Up', '↑ Arriba')}
                         </button>
                         <button
                           type="button"
@@ -1775,9 +1791,9 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                           className={`py-1 rounded border text-center font-bold text-xs transition-all ${
                             isLight ? 'bg-white border-slate-300 hover:bg-slate-100 text-slate-800' : 'bg-black/30 border-white/10 hover:bg-white/10 text-slate-200'
                           }`}
-                          title="Mover ponto para baixo"
+                          title={tr('Mover ponto para baixo', 'Move point down', 'Mover punto abajo')}
                         >
-                          ↓ Baixo
+                          {tr('↓ Baixo', '↓ Down', '↓ Abajo')}
                         </button>
                       </div>
                     </div>
@@ -1792,13 +1808,17 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
                       }`}
                     >
                       <RotateCcw className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Redefinir para Traçado Automático</span>
+                      <span>{tr('Redefinir para Traçado Automático', 'Reset to Automatic Routing', 'Restablecer a Trazado Automático')}</span>
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-1.5">
                     <p className={`text-[10px] leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                      Traçado automático ativo. Para ajustar manualmente, clique e arraste a <strong>alça amarela</strong> no meio da linha diretamente na tela do diagrama.
+                      {tr(
+                        'Traçado automático ativo. Para ajustar manualmente, clique e arraste a alça amarela no meio da linha diretamente na tela do diagrama.',
+                        'Automatic routing active. To adjust manually, click and drag the yellow handle in the middle of the line directly on the canvas.',
+                        'Trazado automático activo. Para ajustar manualmente, haz clic y arrastra el tirador amarillo en medio de la línea directamente en el lienzo.'
+                      )}
                     </p>
                   </div>
                 )}

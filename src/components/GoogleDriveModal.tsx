@@ -26,6 +26,7 @@ import {
   RefreshCw,
   UserCheck
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface GoogleDriveModalProps {
   isOpen: boolean;
@@ -48,6 +49,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
   setGoogleUser,
   theme = 'dark'
 }) => {
+  const { tr, locale } = useLanguage();
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'save' | 'open'>('save');
   const [isAuthenticating, setIsAuthenticating] = useState(false);
@@ -79,13 +81,17 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       setGoogleUser(user);
       setStatusMessage({
         type: 'success',
-        text: `Conectado com sucesso como ${user.email}!`
+        text: tr(
+          `Conectado com sucesso como ${user.email}!`,
+          `Successfully connected as ${user.email}!`,
+          `¡Conectado con éxito como ${user.email}!`
+        )
       });
     } catch (err: any) {
       console.error('Google Login Error:', err);
       setStatusMessage({
         type: 'error',
-        text: err.message || 'Falha ao autenticar com a conta Google. Tente novamente.'
+        text: err.message || tr('Falha ao autenticar com a conta Google. Tente novamente.', 'Failed to authenticate with Google account. Please try again.', 'Error al autenticar con la cuenta de Google. Inténtalo de nuevo.')
       });
     } finally {
       setIsAuthenticating(false);
@@ -97,7 +103,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
     setGoogleUser(null);
     setStatusMessage({
       type: 'info',
-      text: 'Você se desconectou da conta Google.'
+      text: tr('Você se desconectou da conta Google.', 'You have signed out of your Google account.', 'Te has desconectado de tu cuenta de Google.')
     });
   };
 
@@ -126,18 +132,22 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
         setStatusMessage({
           type: 'success',
-          text: `Projeto "${fileName}" salvo com sucesso no Google Drive!`,
+          text: tr(
+            `Projeto "${fileName}" salvo com sucesso no Google Drive!`,
+            `Project "${fileName}" successfully saved to Google Drive!`,
+            `¡Proyecto "${fileName}" guardado con éxito en Google Drive!`
+          ),
           link: savedFile.webViewLink
         });
       } else {
         // PNG export
         if (!canvasRef.current) {
-          throw new Error('Canvas ref não está disponível para captura');
+          throw new Error(tr('Canvas ref não está disponível para captura', 'Canvas reference is not available for capture', 'La referencia del lienzo no está disponible para captura'));
         }
 
         const blob = await exportCanvasToBlob(canvasRef.current, diagram);
         if (!blob) {
-          throw new Error('Erro ao gerar imagem do diagrama');
+          throw new Error(tr('Erro ao gerar imagem do diagrama', 'Error generating diagram image', 'Error al generar la imagen del diagrama'));
         }
 
         const fileName = `${cleanTitle}.png`;
@@ -150,7 +160,11 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
 
         setStatusMessage({
           type: 'success',
-          text: `Imagem "${fileName}" salva com sucesso no Google Drive!`,
+          text: tr(
+            `Imagem "${fileName}" salva com sucesso no Google Drive!`,
+            `Image "${fileName}" successfully saved to Google Drive!`,
+            `¡Imagen "${fileName}" guardada con éxito en Google Drive!`
+          ),
           link: savedFile.webViewLink
         });
       }
@@ -160,12 +174,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
         handleLogout();
         setStatusMessage({
           type: 'error',
-          text: 'Sua sessão do Google expirou. Por favor, conecte-se novamente.'
+          text: tr('Sua sessão do Google expirou. Por favor, conecte-se novamente.', 'Your Google session expired. Please sign in again.', 'Tu sesión de Google expiró. Por favor, conéctate nuevamente.')
         });
       } else {
         setStatusMessage({
           type: 'error',
-          text: err.message || 'Erro ao salvar o arquivo no Google Drive'
+          text: err.message || tr('Erro ao salvar o arquivo no Google Drive', 'Error saving file to Google Drive', 'Error al guardar el archivo en Google Drive')
         });
       }
     } finally {
@@ -184,7 +198,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       console.error('Fetch Drive Files Error:', err);
       setStatusMessage({
         type: 'error',
-        text: 'Não foi possível carregar seus arquivos do Google Drive.'
+        text: tr('Não foi possível carregar seus arquivos do Google Drive.', 'Could not load your files from Google Drive.', 'No se pudieron cargar tus archivos de Google Drive.')
       });
     } finally {
       setIsLoadingFiles(false);
@@ -201,13 +215,21 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       const parsedDiagram: DiagramState = JSON.parse(content);
 
       if (!parsedDiagram.nodes || !Array.isArray(parsedDiagram.nodes)) {
-        throw new Error('Arquivo do Google Drive não contém um formato de diagrama MultiCloud Canvas Studio válido.');
+        throw new Error(tr(
+          'Arquivo do Google Drive não contém um formato de diagrama MultiCloud Canvas Studio válido.',
+          'Google Drive file does not contain a valid MultiCloud Canvas Studio diagram format.',
+          'El archivo de Google Drive no contiene un formato válido de diagrama de MultiCloud Canvas Studio.'
+        ));
       }
 
       setDiagram(parsedDiagram);
       setStatusMessage({
         type: 'success',
-        text: `Diagrama "${file.name}" carregado do Google Drive!`
+        text: tr(
+          `Diagrama "${file.name}" carregado do Google Drive!`,
+          `Diagram "${file.name}" loaded from Google Drive!`,
+          `¡Diagrama "${file.name}" cargado desde Google Drive!`
+        )
       });
       setTimeout(() => {
         onClose();
@@ -216,7 +238,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
       console.error('Open Drive File Error:', err);
       setStatusMessage({
         type: 'error',
-        text: err.message || 'Erro ao abrir o arquivo do Google Drive'
+        text: err.message || tr('Erro ao abrir o arquivo do Google Drive', 'Error opening file from Google Drive', 'Error al abrir el archivo de Google Drive')
       });
     } finally {
       setIsLoadingFiles(false);
@@ -252,7 +274,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
             </div>
             <div>
               <h3 className={`text-sm font-bold flex items-center gap-2 ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                <span>Google Drive Integration</span>
+                <span>{tr('Integração Google Drive', 'Google Drive Integration', 'Integración con Google Drive')}</span>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-mono border ${
                     isLight
@@ -264,7 +286,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 </span>
               </h3>
               <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                Salve e acesse seus diagramas diretamente na sua conta do Google Drive
+                {tr('Salve e acesse seus diagramas diretamente na sua conta do Google Drive', 'Save and access your diagrams directly in your Google Drive account', 'Guarda y accede a tus diagramas directamente en tu cuenta de Google Drive')}
               </p>
             </div>
           </div>
@@ -275,7 +297,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/80'
                 : 'text-slate-400 hover:text-white hover:bg-white/10'
             }`}
-            title="Fechar"
+            title={tr('Fechar', 'Close', 'Cerrar')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -321,7 +343,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
           ) : (
             <div className={`flex items-center space-x-2 text-xs ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
               <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
-              <span>Nenhuma conta do Google conectada.</span>
+              <span>{tr('Nenhuma conta do Google conectada.', 'No Google account connected.', 'Ninguna cuenta de Google conectada.')}</span>
             </div>
           )}
 
@@ -336,7 +358,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 }`}
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Desconectar</span>
+                <span>{tr('Desconectar', 'Disconnect', 'Desconectar')}</span>
               </button>
             ) : (
               <button
@@ -347,12 +369,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 {isAuthenticating ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Conectando...</span>
+                    <span>{tr('Conectando...', 'Connecting...', 'Conectando...')}</span>
                   </>
                 ) : (
                   <>
                     <LogIn className="w-3.5 h-3.5" />
-                    <span>Entrar com Google</span>
+                    <span>{tr('Entrar com Google', 'Sign in with Google', 'Iniciar sesión con Google')}</span>
                   </>
                 )}
               </button>
@@ -379,7 +401,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
             }`}
           >
             <UploadCloud className="w-3.5 h-3.5" />
-            <span>Salvar no Google Drive</span>
+            <span>{tr('Salvar no Google Drive', 'Save to Google Drive', 'Guardar en Google Drive')}</span>
           </button>
 
           <button
@@ -398,7 +420,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
             }`}
           >
             <FolderOpen className="w-3.5 h-3.5" />
-            <span>Abrir do Drive</span>
+            <span>{tr('Abrir do Drive', 'Open from Drive', 'Abrir desde Drive')}</span>
           </button>
         </div>
 
@@ -440,7 +462,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                           : 'bg-emerald-600/30 hover:bg-emerald-600/50 border-emerald-500/50 text-emerald-300'
                       }`}
                     >
-                      <span>Abrir no Google Drive</span>
+                      <span>{tr('Abrir no Google Drive', 'Open in Google Drive', 'Abrir en Google Drive')}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
@@ -457,7 +479,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     isLight ? 'text-slate-700' : 'text-slate-300'
                   }`}
                 >
-                  Nome do Arquivo
+                  {tr('Nome do Arquivo', 'File Name', 'Nombre del Archivo')}
                 </label>
                 <input
                   type="text"
@@ -468,7 +490,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white placeholder:text-slate-400'
                       : 'bg-black/50 border-white/10 text-white focus:border-blue-500 placeholder:text-slate-500'
                   }`}
-                  placeholder="Nome do arquivo..."
+                  placeholder={tr('Nome do arquivo...', 'File name...', 'Nombre del archivo...')}
                 />
               </div>
 
@@ -478,7 +500,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     isLight ? 'text-slate-700' : 'text-slate-300'
                   }`}
                 >
-                  Formato do Arquivo
+                  {tr('Formato do Arquivo', 'File Format', 'Formato del Archivo')}
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
@@ -497,10 +519,10 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     <FileJson className="w-6 h-6 text-amber-500 flex-shrink-0" />
                     <div className="text-left min-w-0">
                       <div className={`text-xs font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                        Projeto JSON
+                        {tr('Projeto JSON', 'JSON Project', 'Proyecto JSON')}
                       </div>
                       <div className={`text-[10px] truncate ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                        Estado completo editável
+                        {tr('Estado completo editável', 'Full editable state', 'Estado completo editable')}
                       </div>
                     </div>
                   </button>
@@ -521,10 +543,10 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     <ImageIcon className="w-6 h-6 text-sky-500 flex-shrink-0" />
                     <div className="text-left min-w-0">
                       <div className={`text-xs font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                        Imagem PNG
+                        {tr('Imagem PNG', 'PNG Image', 'Imagen PNG')}
                       </div>
                       <div className={`text-[10px] truncate ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                        Visualização gráfica HD
+                        {tr('Visualização gráfica HD', 'HD graphic preview', 'Visualización gráfica HD')}
                       </div>
                     </div>
                   </button>
@@ -541,12 +563,12 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                   {isUploading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Enviando para o Google Drive...</span>
+                      <span>{tr('Enviando para o Google Drive...', 'Uploading to Google Drive...', 'Subiendo a Google Drive...')}</span>
                     </>
                   ) : (
                     <>
                       <UploadCloud className="w-4 h-4 text-blue-100" />
-                      <span>Salvar Agora no Google Drive</span>
+                      <span>{tr('Salvar Agora no Google Drive', 'Save Now to Google Drive', 'Guardar Ahora en Google Drive')}</span>
                     </>
                   )}
                 </button>
@@ -566,7 +588,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 >
                   <Cloud className={`w-10 h-10 mx-auto ${isLight ? 'text-slate-400' : 'text-slate-600'}`} />
                   <p className={`text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                    Conecte sua conta do Google para visualizar e importar seus diagramas salvos no Google Drive.
+                    {tr('Conecte sua conta do Google para visualizar e importar seus diagramas salvos no Google Drive.', 'Connect your Google account to view and import your saved diagrams from Google Drive.', 'Conecta tu cuenta de Google para ver e importar tus diagramas guardados en Google Drive.')}
                   </p>
                   <button
                     onClick={handleLogin}
@@ -574,7 +596,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-md inline-flex items-center space-x-2"
                   >
                     <LogIn className="w-4 h-4" />
-                    <span>Conectar Conta Google</span>
+                    <span>{tr('Conectar Conta Google', 'Connect Google Account', 'Conectar Cuenta de Google')}</span>
                   </button>
                 </div>
               ) : (
@@ -584,7 +606,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       isLight ? 'text-slate-600 font-medium' : 'text-slate-400'
                     }`}
                   >
-                    <span>Arquivos JSON de diagrama salvos no seu Drive:</span>
+                    <span>{tr('Arquivos JSON de diagrama salvos no seu Drive:', 'Diagram JSON files saved in your Drive:', 'Archivos JSON de diagramas guardados en tu Drive:')}</span>
                     <button
                       onClick={fetchFiles}
                       disabled={isLoadingFiles}
@@ -595,7 +617,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       }`}
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isLoadingFiles ? 'animate-spin' : ''}`} />
-                      <span className="text-[11px] font-medium">Atualizar</span>
+                      <span className="text-[11px] font-medium">{tr('Atualizar', 'Refresh', 'Actualizar')}</span>
                     </button>
                   </div>
 
@@ -606,7 +628,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                       }`}
                     >
                       <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
-                      <span>Buscando arquivos no Google Drive...</span>
+                      <span>{tr('Buscando arquivos no Google Drive...', 'Fetching files from Google Drive...', 'Buscando archivos en Google Drive...')}</span>
                     </div>
                   ) : driveFiles.length === 0 ? (
                     <div
@@ -616,10 +638,10 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                     >
                       <FolderOpen className={`w-8 h-8 mx-auto ${isLight ? 'text-slate-400' : 'text-slate-600'}`} />
                       <p className={`text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                        Nenhum diagrama MultiCloud Canvas Studio encontrado no seu Google Drive.
+                        {tr('Nenhum diagrama MultiCloud Canvas Studio encontrado no seu Google Drive.', 'No MultiCloud Canvas Studio diagrams found in your Google Drive.', 'No se encontraron diagramas de MultiCloud Canvas Studio en tu Google Drive.')}
                       </p>
                       <p className={`text-[11px] ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>
-                        Salve um novo diagrama para visualizar aqui.
+                        {tr('Salve um novo diagrama para visualizar aqui.', 'Save a new diagram to view it here.', 'Guarda un nuevo diagrama para verlo aquí.')}
                       </p>
                     </div>
                   ) : (
@@ -646,7 +668,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                                 {file.name}
                               </div>
                               <div className={`text-[10px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                                Modificado em: {file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString() : 'Desconhecido'}
+                                {tr('Modificado em:', 'Modified:', 'Modificado el:')} {file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString(locale) : tr('Desconhecido', 'Unknown', 'Desconocido')}
                               </div>
                             </div>
                           </div>
@@ -662,7 +684,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                                     ? 'text-slate-500 hover:text-slate-800 hover:bg-slate-200'
                                     : 'text-slate-400 hover:text-slate-200 hover:bg-white/10'
                                 }`}
-                                title="Visualizar no Drive"
+                                title={tr('Visualizar no Drive', 'View in Drive', 'Ver en Drive')}
                               >
                                 <ExternalLink className="w-4 h-4" />
                               </a>
@@ -676,7 +698,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                                   : 'bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white border-blue-500/40'
                               }`}
                             >
-                              Carregar
+                              {tr('Carregar', 'Load', 'Cargar')}
                             </button>
                           </div>
                         </div>

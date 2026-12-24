@@ -776,20 +776,52 @@ Return JSON matching the schema.`;
     }
   });
 
-  // Vite middleware for development
-  let viteServer: { close: () => Promise<void> } | null = null;
+  // Vite middleware for development (initialized asynchronously so port 3000 binds immediately)
+  let viteServer: {
+    middlewares: express.RequestHandler;
+    close: () => Promise<void>;
+  } | null = null;
+  let viteReadyPromise: Promise<void> | null = null;
+  let viteInitError: Error | null = null;
+
   if (!isProd) {
-    const { createServer: createViteServer } = await import("vite");
-    const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        allowedHosts: true,
-        hmr: false,
-      },
-      appType: "spa",
+    if (process.env.DISABLE_HMR === undefined) {
+      process.env.DISABLE_HMR = "true";
+    }
+
+    viteReadyPromise = (async () => {
+      try {
+        const { createServer: createViteServer } = await import("vite");
+        const vite = await createViteServer({
+          server: {
+            middlewareMode: true,
+            allowedHosts: true,
+            hmr: false,
+            ws: false,
+            watch: null,
+          },
+          appType: "spa",
+        });
+        viteServer = vite;
+      } catch (err) {
+        viteInitError = err instanceof Error ? err : new Error(String(err));
+        console.error("Failed to initialize Vite middleware:", viteInitError);
+      }
+    })();
+
+    app.use(async (req, res, next) => {
+      if (!viteServer && viteReadyPromise) {
+        await viteReadyPromise;
+      }
+      if (viteServer) {
+        return viteServer.middlewares(req, res, next);
+      }
+      res
+        .status(503)
+        .send(
+          `Development server is still initializing or failed to load: ${viteInitError?.message || "Unknown error"}`
+        );
     });
-    viteServer = vite;
-    app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
@@ -802,7 +834,15 @@ Return JSON matching the schema.`;
     console.log(`CloudCraft Server running on http://0.0.0.0:${PORT}`);
   });
 
+  server.on("error", (err) => {
+    console.error("HTTP server error:", err);
+    process.exit(1);
+  });
+
+  let shuttingDown = false;
   const shutdown = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     server.close(() => {
       if (viteServer) {
         viteServer.close().finally(() => process.exit(0));
@@ -810,6 +850,7 @@ Return JSON matching the schema.`;
         process.exit(0);
       }
     });
+    server.closeAllConnections?.();
     setTimeout(() => process.exit(0), 1500).unref();
   };
 

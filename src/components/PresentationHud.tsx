@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { DiagramState, DiagramNode } from '../types';
 import { getIconByKey } from '../data/cloudIcons';
 import { calculateNodeCost } from '../utils/costCalculator';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   Presentation,
   Maximize2,
@@ -55,6 +56,7 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
   onToggleFlowAnimation,
   onToggleConnectionLabels
 }) => {
+  const { tr } = useLanguage();
   const isLight = theme === 'light';
   const [showHint, setShowHint] = useState<boolean>(true);
 
@@ -89,13 +91,15 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
         <div className="flex items-center space-x-2.5 pr-3 border-r border-slate-300/40 dark:border-white/10">
           <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400 font-bold text-xs">
             <Presentation className="w-4 h-4 animate-pulse" />
-            <span className="hidden sm:inline tracking-wide uppercase text-[10px]">Apresentação</span>
+            <span className="hidden sm:inline tracking-wide uppercase text-[10px]">
+              {tr('Apresentação', 'Presentation', 'Presentación')}
+            </span>
           </div>
 
           <div className="flex flex-col max-w-[200px] md:max-w-[320px] truncate">
             <div className="flex items-center space-x-1.5 truncate">
               <span className="font-extrabold text-xs md:text-sm truncate">
-                {diagram.title || 'Arquitetura MultiCloud'}
+                {diagram.title || tr('Arquitetura MultiCloud', 'MultiCloud Architecture', 'Arquitectura MultiCloud')}
               </span>
               {diagram.version && (
                 <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 shrink-0">
@@ -119,7 +123,7 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
             className={`p-1.5 rounded-lg transition-all ${
               isLight ? 'hover:bg-slate-200 text-slate-700' : 'hover:bg-white/10 text-slate-300'
             }`}
-            title="Diminuir Zoom (-)"
+            title={tr('Diminuir Zoom (-)', 'Zoom Out (-)', 'Alejar (-)')}
           >
             <ZoomOut className="w-4 h-4" />
           </button>
@@ -130,7 +134,7 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
             className={`px-2 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
               isLight ? 'hover:bg-slate-200 text-slate-800' : 'hover:bg-white/10 text-slate-200'
             }`}
-            title="Redefinir Zoom para 100%"
+            title={tr('Redefinir Zoom para 100%', 'Reset Zoom to 100%', 'Restablecer Zoom a 100%')}
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -141,7 +145,7 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
             className={`p-1.5 rounded-lg transition-all ${
               isLight ? 'hover:bg-slate-200 text-slate-700' : 'hover:bg-white/10 text-slate-300'
             }`}
-            title="Aumentar Zoom (+)"
+            title={tr('Aumentar Zoom (+)', 'Zoom In (+)', 'Acercar (+)')}
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -154,10 +158,14 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
                 ? 'bg-blue-50 hover:bg-blue-100 text-blue-900 border-blue-200'
                 : 'bg-blue-500/15 hover:bg-blue-500/30 text-blue-300 border-blue-500/30'
             }`}
-            title="Enquadrar e Centralizar Arquitetura na Tela (Atalho: 0)"
+            title={tr(
+              'Enquadrar e Centralizar Arquitetura na Tela (Atalho: 0)',
+              'Fit and Center Architecture to Screen (Shortcut: 0)',
+              'Ajustar y Centrar Arquitectura en Pantalla (Atajo: 0)'
+            )}
           >
             <Maximize2 className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Enquadrar</span>
+            <span className="hidden md:inline">{tr('Enquadrar', 'Fit', 'Ajustar')}</span>
           </button>
 
           {/* Flow Animation (Draw.io Style) Button */}
@@ -176,12 +184,24 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
               }`}
               title={
                 diagram.animateConnections
-                  ? 'Animação de Fluxo Ativa (Estilo Draw.io). Clique para pausar.'
-                  : 'Ativar Animação das Setas de Conexões (Estilo Draw.io / Dan Rezende). Ao ativar, os rótulos de conexões são desativados automaticamente.'
+                  ? tr(
+                      'Animação de Fluxo Ativa (Estilo Draw.io). Clique para pausar.',
+                      'Flow Animation Active (Draw.io Style). Click to pause.',
+                      'Animación de Flujo Activa (Estilo Draw.io). Haz clic para pausar.'
+                    )
+                  : tr(
+                      'Ativar Animação das Setas de Conexões (Estilo Draw.io / Dan Rezende). Ao ativar, os rótulos de conexões são desativados automaticamente.',
+                      'Enable Connection Arrow Flow Animation (Draw.io Style). Enabling hides connection labels automatically.',
+                      'Activar Animación de Flechas de Conexión (Estilo Draw.io). Al activar, las etiquetas de conexión se ocultan automáticamente.'
+                    )
               }
             >
               <Activity className={`w-3.5 h-3.5 ${diagram.animateConnections ? 'animate-pulse text-white' : ''}`} />
-              <span className="hidden lg:inline">{diagram.animateConnections ? 'Fluxo: ON' : 'Animar Fluxo'}</span>
+              <span className="hidden lg:inline">
+                {diagram.animateConnections
+                  ? tr('Fluxo: ON', 'Flow: ON', 'Flujo: ON')
+                  : tr('Animar Fluxo', 'Animate Flow', 'Animar Flujo')}
+              </span>
             </button>
           )}
 
@@ -201,12 +221,16 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
               }`}
               title={
                 diagram.showConnectionLabels !== false
-                  ? 'Rótulos visíveis. Clique para ocultar.'
-                  : 'Rótulos ocultados. Clique para exibir.'
+                  ? tr('Rótulos visíveis. Clique para ocultar.', 'Labels visible. Click to hide.', 'Etiquetas visibles. Haz clic para ocultar.')
+                  : tr('Rótulos ocultados. Clique para exibir.', 'Labels hidden. Click to show.', 'Etiquetas ocultas. Haz clic para mostrar.')
               }
             >
               <Tag className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">{diagram.showConnectionLabels !== false ? 'Rótulos' : 'Sem Rótulos'}</span>
+              <span className="hidden xl:inline">
+                {diagram.showConnectionLabels !== false
+                  ? tr('Rótulos', 'Labels', 'Etiquetas')
+                  : tr('Sem Rótulos', 'No Labels', 'Sin Etiquetas')}
+              </span>
             </button>
           )}
         </div>
@@ -222,7 +246,11 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
             className={`p-1.5 rounded-lg transition-all ${
               isLight ? 'hover:bg-slate-200 text-slate-700' : 'hover:bg-white/10 text-amber-400'
             }`}
-            title={isLight ? 'Mudar para Tema Escuro' : 'Mudar para Tema Claro'}
+            title={
+              isLight
+                ? tr('Mudar para Tema Escuro', 'Switch to Dark Theme', 'Cambiar a Tema Oscuro')
+                : tr('Mudar para Tema Claro', 'Switch to Light Theme', 'Cambiar a Tema Claro')
+            }
           >
             {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>
@@ -233,7 +261,11 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
             className={`p-1.5 rounded-lg transition-all ${
               isLight ? 'hover:bg-slate-200 text-slate-700' : 'hover:bg-white/10 text-slate-300'
             }`}
-            title={isFullscreen ? 'Sair da Tela Cheia (F)' : 'Tela Cheia Completa (F)'}
+            title={
+              isFullscreen
+                ? tr('Sair da Tela Cheia (F)', 'Exit Fullscreen (F)', 'Salir de Pantalla Completa (F)')
+                : tr('Tela Cheia Completa (F)', 'Full Screen (F)', 'Pantalla Completa (F)')
+            }
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Expand className="w-4 h-4" />}
           </button>
@@ -243,10 +275,14 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
             id="btn-exit-presentation"
             onClick={onExitPresentation}
             className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-red-600 hover:bg-red-500 text-white shadow-md hover:shadow-red-600/30 active:scale-95"
-            title="Sair do Modo de Apresentação (Pressione Esc)"
+            title={tr(
+              'Sair do Modo de Apresentação (Pressione Esc)',
+              'Exit Presentation Mode (Press Esc)',
+              'Salir del Modo Presentación (Presiona Esc)'
+            )}
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sair</span>
+            <span>{tr('Sair', 'Exit', 'Salir')}</span>
             <kbd className="hidden sm:inline bg-black/25 text-[10px] px-1.5 py-0.2 rounded text-white/90 font-mono">
               Esc
             </kbd>
@@ -266,12 +302,19 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
         >
           <Info className="w-4 h-4 text-purple-400 shrink-0" />
           <span>
-            <strong>Navegação Livre:</strong> Arraste para deslizar a tela • Roda do mouse para zoom • Clique em componentes para ver detalhes • Pressione <kbd className="font-mono bg-black/30 dark:bg-white/10 px-1.5 py-0.5 rounded text-[11px]">Esc</kbd> para sair
+            <strong>{tr('Navegação Livre:', 'Free Navigation:', 'Navegación Libre:')}</strong>{' '}
+            {tr(
+              'Arraste para deslizar a tela • Roda do mouse para zoom • Clique em componentes para ver detalhes • Pressione',
+              'Drag to pan • Mouse wheel to zoom • Click components to view details • Press',
+              'Arrastra para desplazar • Rueda del ratón para zoom • Haz clic en componentes para ver detalles • Presiona'
+            )}{' '}
+            <kbd className="font-mono bg-black/30 dark:bg-white/10 px-1.5 py-0.5 rounded text-[11px]">Esc</kbd>{' '}
+            {tr('para sair', 'to exit', 'para salir')}
           </span>
           <button
             onClick={() => setShowHint(false)}
             className="p-1 hover:opacity-75 rounded-full"
-            title="Dispensar dica"
+            title={tr('Dispensar dica', 'Dismiss tip', 'Descartar sugerencia')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -325,7 +368,7 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
               className={`p-1 rounded-lg transition-colors ${
                 isLight ? 'hover:bg-slate-200 text-slate-500' : 'hover:bg-white/10 text-slate-400'
               }`}
-              title="Fechar detalhes"
+              title={tr('Fechar detalhes', 'Close details', 'Cerrar detalles')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -341,7 +384,9 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
                 }`}>
                   <Cpu className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                   <div className="truncate">
-                    <span className="text-[9px] text-slate-500 uppercase font-bold block">Instância / Tipo</span>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold block">
+                      {tr('Instância / Tipo', 'Instance / Type', 'Instancia / Tipo')}
+                    </span>
                     <span className="font-mono font-bold truncate block">{selectedNode.specs.instanceType}</span>
                   </div>
                 </div>
@@ -353,7 +398,9 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
                 }`}>
                   <HardDrive className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <div className="truncate">
-                    <span className="text-[9px] text-slate-500 uppercase font-bold block">Armazenamento</span>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold block">
+                      {tr('Armazenamento', 'Storage', 'Almacenamiento')}
+                    </span>
                     <span className="font-bold truncate block">{selectedNode.specs.storageGb} GB</span>
                   </div>
                 </div>
@@ -365,7 +412,9 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
                 }`}>
                   <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                   <div className="truncate">
-                    <span className="text-[9px] text-slate-500 uppercase font-bold block">Região</span>
+                    <span className="text-[9px] text-slate-500 uppercase font-bold block">
+                      {tr('Região', 'Region', 'Región')}
+                    </span>
                     <span className="font-bold truncate block">{selectedNode.specs.region}</span>
                   </div>
                 </div>
@@ -377,9 +426,11 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
                 }`}>
                   <DollarSign className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <div className="truncate">
-                    <span className="text-[9px] opacity-75 uppercase font-bold block">Custo Estimado</span>
+                    <span className="text-[9px] opacity-75 uppercase font-bold block">
+                      {tr('Custo Estimado', 'Estimated Cost', 'Costo Estimado')}
+                    </span>
                     <span className="font-bold font-mono truncate block">
-                      ${selectedNodeCost.monthlyCost.toFixed(2)}/mês
+                      ${selectedNodeCost.monthlyCost.toFixed(2)}/{tr('mês', 'mo', 'mes')}
                     </span>
                   </div>
                 </div>
@@ -391,7 +442,9 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
               <div className={`p-2.5 rounded-xl border text-xs leading-relaxed ${
                 isLight ? 'bg-blue-50/70 border-blue-200 text-blue-950' : 'bg-blue-500/10 border-blue-500/20 text-blue-200'
               }`}>
-                <span className="font-bold block mb-0.5 text-[10px] uppercase text-blue-500">Observações de Arquitetura:</span>
+                <span className="font-bold block mb-0.5 text-[10px] uppercase text-blue-500">
+                  {tr('Observações de Arquitetura:', 'Architecture Notes:', 'Notas de Arquitectura:')}
+                </span>
                 <p className="whitespace-pre-wrap">{selectedNode.notes}</p>
               </div>
             )}
@@ -400,7 +453,11 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
             {relatedLinks.length > 0 && (
               <div>
                 <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block mb-1.5">
-                  Conexões e Fluxo de Dados ({relatedLinks.length}):
+                  {tr(
+                    `Conexões e Fluxo de Dados (${relatedLinks.length}):`,
+                    `Connections & Data Flow (${relatedLinks.length}):`,
+                    `Conexiones y Flujo de Datos (${relatedLinks.length}):`
+                  )}
                 </span>
                 <div className="max-h-28 overflow-y-auto custom-scrollbar space-y-1 pr-1">
                   {relatedLinks.map((link) => {
@@ -418,7 +475,9 @@ export const PresentationHud: React.FC<PresentationHudProps> = ({
                           <span className={`text-[10px] font-bold px-1 rounded ${
                             isOutgoing ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'
                           }`}>
-                            {isOutgoing ? 'SAÍDA' : 'ENTRADA'}
+                            {isOutgoing
+                              ? tr('SAÍDA', 'OUT', 'SALIDA')
+                              : tr('ENTRADA', 'IN', 'ENTRADA')}
                           </span>
                           <span className="font-semibold truncate">{otherNode?.name || otherNodeId}</span>
                         </div>

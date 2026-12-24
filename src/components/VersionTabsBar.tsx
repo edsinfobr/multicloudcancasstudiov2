@@ -1,6 +1,7 @@
 import React from 'react';
 import { DiagramState } from '../types';
 import { GitBranch, Plus, Copy, X, Layers, History } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface VersionTabsBarProps {
   versions: DiagramState[];
@@ -23,6 +24,8 @@ export const VersionTabsBar: React.FC<VersionTabsBarProps> = ({
   onOpenChangelog,
   theme = 'dark'
 }) => {
+  const { tr } = useLanguage();
+
   return (
     <div
       id="version-tabs-bar"
@@ -40,15 +43,19 @@ export const VersionTabsBar: React.FC<VersionTabsBarProps> = ({
             type="button"
             onClick={onOpenChangelog}
             className="flex items-center space-x-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-[#48CAE4] transition-colors mr-1 shrink-0 group"
-            title="Abrir Registro de Mudanças das Versões (CHANGELOG.md)"
+            title={tr(
+              'Abrir Registro de Mudanças das Versões (CHANGELOG.md)',
+              'Open Version Changelog (CHANGELOG.md)',
+              'Abrir Registro de Cambios de Versiones (CHANGELOG.md)'
+            )}
           >
             <GitBranch className="w-3.5 h-3.5 text-[#0096C7] group-hover:rotate-12 transition-transform" />
-            <span className="hidden sm:inline">Versões:</span>
+            <span className="hidden sm:inline">{tr('Versões:', 'Versions:', 'Versiones:')}</span>
           </button>
         ) : (
           <div className="flex items-center space-x-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">
             <GitBranch className="w-3.5 h-3.5 text-[#0096C7]" />
-            <span className="hidden sm:inline">Versões:</span>
+            <span className="hidden sm:inline">{tr('Versões:', 'Versions:', 'Versiones:')}</span>
           </div>
         )}
 
@@ -93,7 +100,7 @@ export const VersionTabsBar: React.FC<VersionTabsBarProps> = ({
 
               {/* Version Title Snippet */}
               <span className="truncate max-w-[120px] text-xs">
-                {ver.title || 'Sem título'}
+                {ver.title || tr('Sem título', 'Untitled', 'Sin título')}
               </span>
 
               {/* Resource Count Badge */}
@@ -110,7 +117,11 @@ export const VersionTabsBar: React.FC<VersionTabsBarProps> = ({
                     e.stopPropagation();
                     onDuplicateVersion(ver.id);
                   }}
-                  title={`Duplicar versão ${displayVer}`}
+                  title={tr(
+                    `Duplicar versão ${displayVer}`,
+                    `Duplicate version ${displayVer}`,
+                    `Duplicar versión ${displayVer}`
+                  )}
                   className={`p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity ${
                     theme === 'light'
                       ? 'hover:bg-blue-200 text-blue-700'
@@ -128,7 +139,11 @@ export const VersionTabsBar: React.FC<VersionTabsBarProps> = ({
                       e.stopPropagation();
                       onDeleteVersion(ver.id);
                     }}
-                    title={`Excluir versão ${displayVer}`}
+                    title={tr(
+                      `Excluir versão ${displayVer}`,
+                      `Delete version ${displayVer}`,
+                      `Eliminar versión ${displayVer}`
+                    )}
                     className={`p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity ${
                       theme === 'light'
                         ? 'hover:bg-red-200 text-red-700'
@@ -152,10 +167,14 @@ export const VersionTabsBar: React.FC<VersionTabsBarProps> = ({
               ? 'bg-blue-50/60 hover:bg-blue-100 border-blue-300 text-blue-800'
               : 'bg-blue-600/15 hover:bg-blue-600/25 border-blue-500/40 text-blue-300'
           }`}
-          title="Criar nova versão da arquitetura"
+          title={tr(
+            'Criar nova versão da arquitetura',
+            'Create new architecture version',
+            'Crear nueva versión de la arquitectura'
+          )}
         >
           <Plus className="w-3.5 h-3.5 text-blue-500" />
-          <span>Nova Versão</span>
+          <span>{tr('Nova Versão', 'New Version', 'Nueva Versión')}</span>
         </button>
       </div>
 
@@ -170,10 +189,14 @@ export const VersionTabsBar: React.FC<VersionTabsBarProps> = ({
                 ? 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700'
                 : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
             }`}
-            title="Ver histórico de versões e mudanças (CHANGELOG.md)"
+            title={tr(
+              'Ver histórico de versões e mudanças (CHANGELOG.md)',
+              'View version history and changes (CHANGELOG.md)',
+              'Ver historial de versiones y cambios (CHANGELOG.md)'
+            )}
           >
             <History className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden sm:inline">Changelog</span>
+            <span className="hidden sm:inline">{tr('Changelog', 'Changelog', 'Historial')}</span>
           </button>
         )}
 
@@ -185,10 +208,14 @@ export const VersionTabsBar: React.FC<VersionTabsBarProps> = ({
               ? 'bg-indigo-50 hover:bg-indigo-100 border-indigo-300 text-indigo-950 shadow-sm'
               : 'bg-indigo-600/20 hover:bg-indigo-600/30 border-indigo-500/30 text-indigo-300'
           }`}
-          title="Duplicar a versão atual para criar uma nova variação"
+          title={tr(
+            'Duplicar a versão atual para criar uma nova variação',
+            'Duplicate current version to create a new variation',
+            'Duplicar la versión actual para crear una nueva variación'
+          )}
         >
           <Copy className="w-3.5 h-3.5 text-indigo-400" />
-          <span className="hidden sm:inline">Duplicar Versão</span>
+          <span className="hidden sm:inline">{tr('Duplicar Versão', 'Duplicate Version', 'Duplicar Versión')}</span>
         </button>
       </div>
     </div>

@@ -5,17 +5,10 @@ import {
   X,
   Check,
   Building2,
-  User,
-  Calendar,
   DollarSign,
-  Clock,
   Layers,
   Rocket,
-  ShieldCheck,
-  Cpu,
-  ArrowRightLeft,
   Sparkles,
-  Info,
   CheckCircle2,
   Image as ImageIcon,
   RefreshCw,
@@ -25,6 +18,7 @@ import { DiagramState, ProposalType, ProposalConfig } from '../types';
 import { generateProposalDocx, downloadBlob } from '../utils/proposalDocxGenerator';
 import { calculateTotalCost } from '../utils/costCalculator';
 import { getCleanArchitectureImage } from '../utils/exportUtils';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ProposalModalProps {
   isOpen: boolean;
@@ -45,29 +39,34 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
   theme = 'dark',
   showToast
 }) => {
-  if (!isOpen) return null;
-
+  const { tr } = useLanguage();
   const isLight = theme === 'light';
 
   // Proposal State
   const [proposalType, setProposalType] = useState<ProposalType>(initialType);
   const [clientCompany, setClientCompany] = useState('');
   const [clientName, setClientName] = useState('');
-  const [clientRole, setClientRole] = useState('Diretor de Tecnologia / CTO');
-  const [consultantName, setConsultantName] = useState(
-    diagram.metadata?.author || 'Especialista em Cloud Architecture'
+  const [clientRole, setClientRole] = useState(
+    tr('Diretor de Tecnologia / CTO', 'Chief Technology Officer / CTO', 'Director de Tecnología / CTO')
   );
-  const [consultantCompany, setConsultantCompany] = useState('EdsInfoBR Consultoria em Nuvem & IA');
+  const [consultantName, setConsultantName] = useState(
+    diagram.metadata?.author || tr('Especialista em Cloud Architecture', 'Cloud Architecture Specialist', 'Especialista en Arquitectura Cloud')
+  );
+  const [consultantCompany, setConsultantCompany] = useState(
+    tr('EdsInfoBR Consultoria em Nuvem & IA', 'EdsInfoBR Cloud & AI Consulting', 'EdsInfoBR Consultoría en Nube e IA')
+  );
   const [consultantRole, setConsultantRole] = useState(
-    diagram.metadata?.role || 'Arquiteto de Soluções MultiCloud'
+    diagram.metadata?.role || tr('Arquiteto de Soluções MultiCloud', 'MultiCloud Solutions Architect', 'Arquitecto de Soluciones MultiCloud')
   );
   const [projectTitle, setProjectTitle] = useState(
-    diagram.metadata?.project || diagram.title || 'Arquitetura MultiCloud'
+    diagram.metadata?.project || diagram.title || tr('Arquitetura MultiCloud', 'MultiCloud Architecture', 'Arquitectura MultiCloud')
   );
   const [estimatedWeeks, setEstimatedWeeks] = useState<number>(initialType === 'migration' ? 8 : 6);
   const [projectBudgetBrl, setProjectBudgetBrl] = useState<number>(initialType === 'migration' ? 48500 : 38000);
   const [monthlySupportBudgetBrl, setMonthlySupportBudgetBrl] = useState<number>(initialType === 'migration' ? 6500 : 4900);
-  const [slaTarget, setSlaTarget] = useState('99.95% de Alta Disponibilidade');
+  const [slaTarget, setSlaTarget] = useState(
+    tr('99.95% de Alta Disponibilidade', '99.95% High Availability', '99.95% de Alta Disponibilidad')
+  );
   const [migrationStrategy, setMigrationStrategy] = useState<'rehost' | 'replatform' | 'refactor' | 'hybrid'>('replatform');
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -126,6 +125,8 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
     }
   }, [isOpen, diagramImageTheme]);
 
+  if (!isOpen) return null;
+
   // Sync defaults when switching proposal type
   const handleTypeChange = (newType: ProposalType) => {
     setProposalType(newType);
@@ -160,13 +161,13 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
 
       const config: ProposalConfig = {
         type: proposalType,
-        clientCompany: clientCompany.trim() || 'Empresa Contratante',
-        clientName: clientName.trim() || 'Gestor Responsável',
-        clientRole: clientRole.trim() || 'Liderança Técnica',
-        consultantCompany: consultantCompany.trim() || 'EdsInfoBR Consultoria',
-        consultantName: consultantName.trim() || 'Consultor Especialista',
-        consultantRole: consultantRole.trim() || 'Arquiteto Cloud',
-        projectTitle: projectTitle.trim() || diagram.title || 'Arquitetura Cloud',
+        clientCompany: clientCompany.trim() || tr('Empresa Contratante', 'Client Company', 'Empresa Cliente'),
+        clientName: clientName.trim() || tr('Gestor Responsável', 'Responsible Manager', 'Responsable del Proyecto'),
+        clientRole: clientRole.trim() || tr('Liderança Técnica', 'Technical Leadership', 'Liderazgo Técnico'),
+        consultantCompany: consultantCompany.trim() || tr('EdsInfoBR Consultoria', 'EdsInfoBR Consulting', 'EdsInfoBR Consultoría'),
+        consultantName: consultantName.trim() || tr('Consultor Especialista', 'Specialist Consultant', 'Consultor Especialista'),
+        consultantRole: consultantRole.trim() || tr('Arquiteto Cloud', 'Cloud Architect', 'Arquitecto Cloud'),
+        projectTitle: projectTitle.trim() || diagram.title || tr('Arquitetura Cloud', 'Cloud Architecture', 'Arquitectura Cloud'),
         estimatedWeeks,
         projectBudgetBrl,
         monthlySupportBudgetBrl,
@@ -180,22 +181,34 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
         config,
         imgToUse ? { dataUrl: imgToUse.dataUrl, width: imgToUse.width, height: imgToUse.height } : null
       );
-      const sanitizedTitle = (diagram.title || 'arquitetura')
+      const sanitizedTitle = (diagram.title || 'architecture')
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '-')
         .replace(/-+/g, '-');
-      const filename = `Proposta-${proposalType === 'migration' ? 'Migracao' : 'Implementacao'}-${sanitizedTitle}.docx`;
+      const prefix = tr('Proposta', 'Proposal', 'Propuesta');
+      const typeLabel = proposalType === 'migration'
+        ? tr('Migracao', 'Migration', 'Migracion')
+        : tr('Implementacao', 'Implementation', 'Implementacion');
+      const filename = `${prefix}-${typeLabel}-${sanitizedTitle}.docx`;
 
       downloadBlob(blob, filename);
 
       if (showToast) {
-        showToast(`Proposta gerada com sucesso: ${filename}`);
+        showToast(tr(
+          `Proposta gerada com sucesso: ${filename}`,
+          `Proposal generated successfully: ${filename}`,
+          `Propuesta generada con éxito: ${filename}`
+        ));
       }
       onClose();
     } catch (err) {
       console.error('Erro ao gerar arquivo docx da proposta:', err);
       if (showToast) {
-        showToast('Falha ao gerar proposta docx. Verifique os dados e tente novamente.');
+        showToast(tr(
+          'Falha ao gerar proposta docx. Verifique os dados e tente novamente.',
+          'Failed to generate .docx proposal. Check your data and try again.',
+          'Error al generar la propuesta .docx. Verifica los datos e inténtalo de nuevo.'
+        ));
       }
     } finally {
       setIsGenerating(false);
@@ -221,13 +234,13 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold flex items-center space-x-2">
-                <span>Gerar Proposta Comercial & Técnica</span>
+                <span>{tr('Gerar Proposta Comercial & Técnica', 'Generate Commercial & Technical Proposal', 'Generar Propuesta Comercial y Técnica')}</span>
                 <span className="text-xs px-2 py-0.5 rounded-full font-extrabold bg-blue-500/20 text-blue-400 border border-blue-500/30">
                   .DOCX Word
                 </span>
               </h2>
               <p className={`text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                Gere um documento Word formal, 100% editável, com escopo técnico e financeiro completo.
+                {tr('Gere um documento Word formal, 100% editável, com escopo técnico e financeiro completo.', 'Generate a formal, 100% editable Word document with complete technical and financial scope.', 'Genera un documento Word formal, 100% editable, con alcance técnico y financiero completo.')}
               </p>
             </div>
           </div>
@@ -248,7 +261,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
             <label className={`block text-xs font-bold uppercase tracking-wider mb-2.5 ${
               isLight ? 'text-slate-700' : 'text-slate-300'
             }`}>
-              1. Selecione o Tipo de Proposta
+              {tr('1. Selecione o Tipo de Proposta', '1. Select Proposal Type', '1. Selecciona el Tipo de Propuesta')}
             </label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Option A: Implementação */}
@@ -275,11 +288,11 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       <Layers className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold">Proposta de Implementação</h3>
+                      <h3 className="text-sm font-bold">{tr('Proposta de Implementação', 'Implementation Proposal', 'Propuesta de Implementación')}</h3>
                       <span className={`text-[11px] font-semibold ${
                         proposalType === 'implementation' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'
                       }`}>
-                        Greenfield / Nova Infraestrutura Cloud
+                        {tr('Greenfield / Nova Infraestrutura Cloud', 'Greenfield / New Cloud Infrastructure', 'Greenfield / Nueva Infraestructura Cloud')}
                       </span>
                     </div>
                   </div>
@@ -290,7 +303,11 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   )}
                 </div>
                 <p className={`text-xs mt-2 leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                  Foco na criação do zero: Landing Zone segura, provisionamento 100% via Terraform, pipelines CI/CD, banco de dados gerenciado e observabilidade desde o Dia 1.
+                  {tr(
+                    'Foco na criação do zero: Landing Zone segura, provisionamento 100% via Terraform, pipelines CI/CD, banco de dados gerenciado e observabilidade desde o Dia 1.',
+                    'Focused on building from scratch: secure Landing Zone, 100% Terraform provisioning, CI/CD pipelines, managed databases, and Day-1 observability.',
+                    'Enfoque de creación desde cero: Landing Zone segura, aprovisionamiento 100% vía Terraform, pipelines CI/CD, bases de datos gestionadas y observabilidad desde el Día 1.'
+                  )}
                 </p>
               </button>
 
@@ -318,11 +335,11 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       <Rocket className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold">Proposta de Migração</h3>
+                      <h3 className="text-sm font-bold">{tr('Proposta de Migração', 'Migration Proposal', 'Propuesta de Migración')}</h3>
                       <span className={`text-[11px] font-semibold ${
                         proposalType === 'migration' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'
                       }`}>
-                        Migração On-Premise ou Multi-Cloud
+                        {tr('Migração On-Premise ou Multi-Cloud', 'On-Premise or Multi-Cloud Migration', 'Migración On-Premise o Multi-Cloud')}
                       </span>
                     </div>
                   </div>
@@ -333,7 +350,11 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   )}
                 </div>
                 <p className={`text-xs mt-2 leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                  Foco na transição com segurança: Discovery detalhado com framework 7 Rs, migração em ondas (wave-based), replicação de banco de dados e cutover com near-zero downtime.
+                  {tr(
+                    'Foco na transição com segurança: Discovery detalhado com framework 7 Rs, migração em ondas (wave-based), replicação de banco de dados e cutover com near-zero downtime.',
+                    'Focused on safe transition: detailed discovery with the 7 Rs framework, wave-based migration, database replication, and near-zero downtime cutover.',
+                    'Enfoque en una transición segura: discovery detallado con marco 7 Rs, migración por oleadas (wave-based), replicación de bases de datos y cutover con tiempo de inactividad casi nulo.'
+                  )}
                 </p>
               </button>
             </div>
@@ -347,19 +368,19 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
             }`}>
               <h3 className="text-xs font-bold uppercase tracking-wider mb-3 flex items-center space-x-1.5 text-blue-500">
                 <Building2 className="w-3.5 h-3.5" />
-                <span>Dados do Cliente & Escopo</span>
+                <span>{tr('Dados do Cliente & Escopo', 'Client Data & Scope', 'Datos del Cliente y Alcance')}</span>
               </h3>
 
               <div className="space-y-3 text-xs">
                 <div>
                   <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                    Empresa do Cliente
+                    {tr('Empresa do Cliente', 'Client Company', 'Empresa del Cliente')}
                   </label>
                   <input
                     type="text"
                     value={clientCompany}
                     onChange={(e) => setClientCompany(e.target.value)}
-                    placeholder="Ex: Empresa Exemplo S.A."
+                    placeholder={tr('Ex: Empresa Exemplo S.A.', 'e.g., Acme Corp.', 'Ej: Empresa Ejemplo S.A.')}
                     className={`w-full px-3 py-1.5 rounded-lg border outline-none text-xs ${
                       isLight ? 'bg-white border-slate-300 focus:border-blue-500' : 'bg-[#181B24] border-white/10 focus:border-blue-400'
                     }`}
@@ -369,13 +390,13 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Nome do Contato
+                      {tr('Nome do Contato', 'Contact Name', 'Nombre del Contacto')}
                     </label>
                     <input
                       type="text"
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
-                      placeholder="Ex: Carlos Mendes"
+                      placeholder={tr('Ex: Carlos Mendes', 'e.g., Jane Smith', 'Ej: Carlos Mendoza')}
                       className={`w-full px-3 py-1.5 rounded-lg border outline-none text-xs ${
                         isLight ? 'bg-white border-slate-300 focus:border-blue-500' : 'bg-[#181B24] border-white/10 focus:border-blue-400'
                       }`}
@@ -383,13 +404,13 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   </div>
                   <div>
                     <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Cargo do Contato
+                      {tr('Cargo do Contato', 'Contact Role', 'Cargo del Contacto')}
                     </label>
                     <input
                       type="text"
                       value={clientRole}
                       onChange={(e) => setClientRole(e.target.value)}
-                      placeholder="Ex: CTO / Tech Lead"
+                      placeholder={tr('Ex: CTO / Tech Lead', 'e.g., CTO / Tech Lead', 'Ej: CTO / Líder Técnico')}
                       className={`w-full px-3 py-1.5 rounded-lg border outline-none text-xs ${
                         isLight ? 'bg-white border-slate-300 focus:border-blue-500' : 'bg-[#181B24] border-white/10 focus:border-blue-400'
                       }`}
@@ -399,13 +420,13 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
 
                 <div>
                   <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                    Título do Projeto
+                    {tr('Título do Projeto', 'Project Title', 'Título del Proyecto')}
                   </label>
                   <input
                     type="text"
                     value={projectTitle}
                     onChange={(e) => setProjectTitle(e.target.value)}
-                    placeholder="Ex: Arquitetura Core E-commerce"
+                    placeholder={tr('Ex: Arquitetura Core E-commerce', 'e.g., Core E-commerce Architecture', 'Ej: Arquitectura Core E-commerce')}
                     className={`w-full px-3 py-1.5 rounded-lg border outline-none text-xs ${
                       isLight ? 'bg-white border-slate-300 focus:border-blue-500' : 'bg-[#181B24] border-white/10 focus:border-blue-400'
                     }`}
@@ -415,7 +436,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Prazo em Semanas
+                      {tr('Prazo em Semanas', 'Timeline (Weeks)', 'Plazo en Semanas')}
                     </label>
                     <input
                       type="number"
@@ -430,13 +451,13 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   </div>
                   <div>
                     <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Meta de SLA
+                      {tr('Meta de SLA', 'SLA Target', 'Meta de SLA')}
                     </label>
                     <input
                       type="text"
                       value={slaTarget}
                       onChange={(e) => setSlaTarget(e.target.value)}
-                      placeholder="Ex: 99.95%"
+                      placeholder={tr('Ex: 99.95%', 'e.g., 99.95%', 'Ej: 99.95%')}
                       className={`w-full px-3 py-1.5 rounded-lg border outline-none text-xs ${
                         isLight ? 'bg-white border-slate-300 focus:border-blue-500' : 'bg-[#181B24] border-white/10 focus:border-blue-400'
                       }`}
@@ -447,7 +468,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 {proposalType === 'migration' && (
                   <div>
                     <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Estratégia Predominante (7 Rs)
+                      {tr('Estratégia Predominante (7 Rs)', 'Primary Strategy (7 Rs)', 'Estrategia Predominante (7 Rs)')}
                     </label>
                     <select
                       value={migrationStrategy}
@@ -456,10 +477,10 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                         isLight ? 'bg-white border-slate-300 focus:border-blue-500' : 'bg-[#181B24] border-white/10 focus:border-blue-400'
                       }`}
                     >
-                      <option value="replatform">Replatform (Lift, Tinker & Shift - Otimizações Gerenciadas)</option>
-                      <option value="rehost">Rehost (Lift & Shift Puro - Transição Direta de VMs)</option>
-                      <option value="refactor">Refactor / Re-architect (Modernização Serverless/Containers)</option>
-                      <option value="hybrid">Híbrido (Coexistência On-Premise + Cloud)</option>
+                      <option value="replatform">{tr('Replatform (Lift, Tinker & Shift - Otimizações Gerenciadas)', 'Replatform (Lift, Tinker & Shift - Managed Optimizations)', 'Replatform (Lift, Tinker & Shift - Optimizaciones Gestionadas)')}</option>
+                      <option value="rehost">{tr('Rehost (Lift & Shift Puro - Transição Direta de VMs)', 'Rehost (Pure Lift & Shift - Direct VM Transition)', 'Rehost (Lift & Shift Puro - Transición Directa de VMs)')}</option>
+                      <option value="refactor">{tr('Refactor / Re-architect (Modernização Serverless/Containers)', 'Refactor / Re-architect (Serverless/Container Modernization)', 'Refactor / Re-architect (Modernización Serverless/Contenedores)')}</option>
+                      <option value="hybrid">{tr('Híbrido (Coexistência On-Premise + Cloud)', 'Hybrid (On-Premise + Cloud Coexistence)', 'Híbrido (Coexistencia On-Premise + Cloud)')}</option>
                     </select>
                   </div>
                 )}
@@ -472,13 +493,13 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
             }`}>
               <h3 className="text-xs font-bold uppercase tracking-wider mb-3 flex items-center space-x-1.5 text-emerald-500">
                 <DollarSign className="w-3.5 h-3.5" />
-                <span>Condições Comerciais & Investimento</span>
+                <span>{tr('Condições Comerciais & Investimento', 'Commercial Terms & Investment', 'Condiciones Comerciales e Inversión')}</span>
               </h3>
 
               <div className="space-y-3 text-xs">
                 <div>
                   <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                    Investimento em Serviços de Consultoria (R$)
+                    {tr('Investimento em Serviços de Consultoria (R$)', 'Consulting Services Investment (BRL)', 'Inversión en Servicios de Consultoría (R$)')}
                   </label>
                   <input
                     type="number"
@@ -490,13 +511,17 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                     }`}
                   />
                   <span className="text-[10px] text-slate-500 block mt-0.5">
-                    Valor total de consultoria (Landing Zone, Terraform, Testes e Operação Assistida).
+                    {tr(
+                      'Valor total de consultoria (Landing Zone, Terraform, Testes e Operação Assistida).',
+                      'Total consulting fee (Landing Zone, Terraform, Testing, and Assisted Operations).',
+                      'Monto total de consultoría (Landing Zone, Terraform, Pruebas y Operación Asistida).'
+                    )}
                   </span>
                 </div>
 
                 <div>
                   <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                    Sustentação Mensal / FinOps Opcional (R$/mês)
+                    {tr('Sustentação Mensal / FinOps Opcional (R$/mês)', 'Optional Monthly Support / FinOps (BRL/mo)', 'Soporte Mensual / FinOps Opcional (R$/mes)')}
                   </label>
                   <input
                     type="number"
@@ -513,30 +538,34 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                   isLight ? 'bg-white border-slate-200' : 'bg-black/30 border-white/5'
                 }`}>
                   <span className="font-bold text-[11px] block text-slate-400 uppercase tracking-wider mb-1.5">
-                    Estimativa de Consumo de Nuvem (OPEX)
+                    {tr('Estimativa de Consumo de Nuvem (OPEX)', 'Cloud Consumption Estimate (OPEX)', 'Estimación de Consumo en la Nube (OPEX)')}
                   </span>
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs text-slate-500 block">Mensal Estimado</span>
+                      <span className="text-xs text-slate-500 block">{tr('Mensal Estimado', 'Estimated Monthly', 'Mensual Estimado')}</span>
                       <span className="text-sm font-extrabold text-emerald-500">
                         ~ US$ {totalMonthlyUSD.toFixed(2)}
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="text-xs text-slate-500 block">Equivalente em Reais</span>
+                      <span className="text-xs text-slate-500 block">{tr('Equivalente em Reais', 'BRL Equivalent', 'Equivalente en Reales')}</span>
                       <span className="text-xs font-bold text-slate-400">
-                        R$ {totalMonthlyBRL.toFixed(2)}/mês
+                        R$ {totalMonthlyBRL.toFixed(2)}{tr('/mês', '/mo', '/mes')}
                       </span>
                     </div>
                   </div>
                   <span className="text-[10px] text-slate-500 block mt-1">
-                    Calculado com base nos {diagram.nodes.length} nós e serviços em {providerDisplay}.
+                    {tr(
+                      `Calculado com base nos ${diagram.nodes.length} nós e serviços em ${providerDisplay}.`,
+                      `Calculated based on ${diagram.nodes.length} nodes and services in ${providerDisplay}.`,
+                      `Calculado con base en los ${diagram.nodes.length} nodos y servicios en ${providerDisplay}.`
+                    )}
                   </span>
                 </div>
 
                 <div>
                   <label className={`block font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                    Consultor Responsável (EdsInfoBR)
+                    {tr('Consultor Responsável (EdsInfoBR)', 'Lead Consultant (EdsInfoBR)', 'Consultor Responsable (EdsInfoBR)')}
                   </label>
                   <input
                     type="text"
@@ -559,10 +588,14 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               <div>
                 <h4 className="text-xs font-bold flex items-center space-x-1.5 text-blue-500">
                   <ImageIcon className="w-4 h-4" />
-                  <span>Desenho de Arquitetura de Referência (Incluso sem fundo)</span>
+                  <span>{tr('Desenho de Arquitetura de Referência (Incluso sem fundo)', 'Reference Architecture Drawing (Included, Transparent)', 'Diagrama de Arquitectura de Referencia (Incluido sin fondo)')}</span>
                 </h4>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Somente os componentes do desenho, camadas e conexões com fundo transparente para integração no Word.
+                  {tr(
+                    'Somente os componentes do desenho, camadas e conexões com fundo transparente para integração no Word.',
+                    'Only diagram components, layers, and connections with a transparent background for seamless Word integration.',
+                    'Solo los componentes del diagrama, capas y conexiones con fondo transparente para integración en Word.'
+                  )}
                 </p>
               </div>
 
@@ -579,10 +612,10 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                         ? 'bg-blue-600 text-white font-semibold shadow-xs'
                         : isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'
                     }`}
-                    title="Estilo com cards claros e bordas nítidas (ideal para Word)"
+                    title={tr('Estilo com cards claros e bordas nítidas (ideal para Word)', 'Light card style with crisp borders (ideal for Word)', 'Estilo con tarjetas claras y bordes nítidos (ideal para Word)')}
                   >
                     <Palette className="w-3 h-3" />
-                    <span>Cards Claros</span>
+                    <span>{tr('Cards Claros', 'Light Cards', 'Tarjetas Claras')}</span>
                   </button>
                   <button
                     type="button"
@@ -592,10 +625,10 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                         ? 'bg-blue-600 text-white font-semibold shadow-xs'
                         : isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'
                     }`}
-                    title="Estilo original com cards escuros"
+                    title={tr('Estilo original com cards escuros', 'Original style with dark cards', 'Estilo original con tarjetas oscuras')}
                   >
                     <Layers className="w-3 h-3" />
-                    <span>Cards Escuros</span>
+                    <span>{tr('Cards Escuros', 'Dark Cards', 'Tarjetas Oscuras')}</span>
                   </button>
                 </div>
 
@@ -608,10 +641,10 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700'
                       : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
                   }`}
-                  title="Recapturar componentes da arquitetura"
+                  title={tr('Recapturar componentes da arquitetura', 'Recapture architecture components', 'Recapturar componentes de la arquitectura')}
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isCapturingImage ? 'animate-spin' : ''}`} />
-                  <span className="hidden sm:inline">Recapturar</span>
+                  <span className="hidden sm:inline">{tr('Recapturar', 'Recapture', 'Recapturar')}</span>
                 </button>
               </div>
             </div>
@@ -632,24 +665,24 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               {isCapturingImage ? (
                 <div className="flex flex-col items-center space-y-2 py-6 text-slate-400">
                   <RefreshCw className="w-5 h-5 animate-spin text-blue-500" />
-                  <span className="text-xs font-semibold">Capturando componentes com transparência...</span>
+                  <span className="text-xs font-semibold">{tr('Capturando componentes com transparência...', 'Capturing components with transparency...', 'Capturando componentes con transparencia...')}</span>
                 </div>
               ) : architectureImage?.dataUrl ? (
                 <div className="relative group max-h-[190px] w-full flex items-center justify-center">
                   <img
                     src={architectureImage.dataUrl}
-                    alt="Desenho da Arquitetura de Referência sem fundo"
+                    alt={tr('Desenho da Arquitetura de Referência sem fundo', 'Reference Architecture Diagram with transparent background', 'Diagrama de Arquitectura de Referencia sin fondo')}
                     className="max-h-[190px] object-contain drop-shadow-md"
                   />
                   <div className="absolute bottom-1.5 right-1.5 bg-black/80 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center space-x-1.5 border border-white/20 pointer-events-none">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>Fundo transparente • {architectureImage.cropWidth}x{architectureImage.cropHeight}px</span>
+                    <span>{tr('Fundo transparente', 'Transparent background', 'Fondo transparente')} • {architectureImage.cropWidth}x{architectureImage.cropHeight}px</span>
                   </div>
                 </div>
               ) : (
                 <div className="flex flex-col items-center space-y-1 py-4 text-slate-400">
                   <ImageIcon className="w-6 h-6 text-slate-500" />
-                  <span className="text-xs">Diagrama pronto para ser embutido na Seção 2 da proposta.</span>
+                  <span className="text-xs">{tr('Diagrama pronto para ser embutido na Seção 2 da proposta.', 'Diagram ready to be embedded in Section 2 of the proposal.', 'Diagrama listo para incluirse en la Sección 2 de la propuesta.')}</span>
                 </div>
               )}
             </div>
@@ -657,10 +690,10 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
             <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
               <span className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>O documento Word (.docx) conterá esta topologia em alta resolução sem fundo.</span>
+                <span>{tr('O documento Word (.docx) conterá esta topologia em alta resolução sem fundo.', 'The Word document (.docx) will include this high-resolution transparent topology.', 'El documento Word (.docx) incluirá esta topología en alta resolución sin fondo.')}</span>
               </span>
               <span className="font-mono text-[10px] text-slate-400">
-                {diagram.nodes.length} nós • {diagram.containers.length} sub-redes • {diagram.links.length} fluxos
+                {diagram.nodes.length} {tr('nós', 'nodes', 'nodos')} • {diagram.containers.length} {tr('sub-redes', 'subnets', 'subredes')} • {diagram.links.length} {tr('fluxos', 'flows', 'flujos')}
               </span>
             </div>
           </div>
@@ -671,48 +704,48 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
           }`}>
             <h4 className="text-xs font-bold flex items-center space-x-1.5 text-blue-500 mb-2">
               <Sparkles className="w-4 h-4" />
-              <span>Estrutura do Documento Word (.docx) que será gerado:</span>
+              <span>{tr('Estrutura do Documento Word (.docx) que será gerado:', 'Word Document (.docx) Structure to be Generated:', 'Estructura del Documento Word (.docx) que se generará:')}</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs">
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Capa Executiva e Metadados</span>
+                <span>{tr('Capa Executiva e Metadados', 'Executive Cover & Metadata', 'Portada Ejecutiva y Metadatos')}</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Sumário e KPIs Estratégicos</span>
+                <span>{tr('Sumário e KPIs Estratégicos', 'Summary & Strategic KPIs', 'Resumen y KPIs Estratégicos')}</span>
               </div>
               <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 font-bold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Desenho da Arquitetura (Sem Fundo)</span>
+                <span>{tr('Desenho da Arquitetura (Sem Fundo)', 'Architecture Diagram (Transparent)', 'Diagrama de Arquitectura (Sin Fondo)')}</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Inventário ({diagram.nodes.length} Componentes)</span>
+                <span>{tr(`Inventário (${diagram.nodes.length} Componentes)`, `Inventory (${diagram.nodes.length} Components)`, `Inventario (${diagram.nodes.length} Componentes)`)}</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Matriz de Conexões e Portas</span>
+                <span>{tr('Matriz de Conexões e Portas', 'Connections & Ports Matrix', 'Matriz de Conexiones y Puertos')}</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Roadmap em 5 Fases ({estimatedWeeks} semanas)</span>
+                <span>{tr(`Roadmap em 5 Fases (${estimatedWeeks} semanas)`, `5-Phase Roadmap (${estimatedWeeks} weeks)`, `Hoja de Ruta en 5 Fases (${estimatedWeeks} semanas)`)}</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Investimento e Faturamento</span>
+                <span>{tr('Investimento e Faturamento', 'Investment & Billing', 'Inversión y Facturación')}</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Matriz RACI de Responsabilidade</span>
+                <span>{tr('Matriz RACI de Responsabilidade', 'RACI Responsibility Matrix', 'Matriz RACI de Responsabilidad')}</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Premissas & Termos Legais</span>
+                <span>{tr('Premissas & Termos Legais', 'Assumptions & Legal Terms', 'Premisas y Términos Legales')}</span>
               </div>
               <div className="flex items-center space-x-2 text-slate-600 dark:text-slate-300">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Campos Formais de Assinatura</span>
+                <span>{tr('Campos Formais de Assinatura', 'Formal Signature Fields', 'Campos Formales de Firma')}</span>
               </div>
             </div>
           </div>
@@ -725,7 +758,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
           }`}
         >
           <div className="text-xs text-slate-500">
-            <span>Formato: Microsoft Word (.docx) • 100% Editável</span>
+            <span>{tr('Formato: Microsoft Word (.docx) • 100% Editável', 'Format: Microsoft Word (.docx) • 100% Editable', 'Formato: Microsoft Word (.docx) • 100% Editable')}</span>
           </div>
 
           <div className="flex items-center space-x-3">
@@ -737,7 +770,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                 isLight ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700' : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
               }`}
             >
-              Cancelar
+              {tr('Cancelar', 'Cancel', 'Cancelar')}
             </button>
 
             <button
@@ -749,12 +782,12 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               {isGenerating ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Gerando Word (.docx)...</span>
+                  <span>{tr('Gerando Word (.docx)...', 'Generating Word (.docx)...', 'Generando Word (.docx)...')}</span>
                 </>
               ) : (
                 <>
                   <Download className="w-4 h-4" />
-                  <span>Baixar Proposta em Word (.docx)</span>
+                  <span>{tr('Baixar Proposta em Word (.docx)', 'Download Word Proposal (.docx)', 'Descargar Propuesta en Word (.docx)')}</span>
                 </>
               )}
             </button>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Copy, Download, Code, Sparkles, Check, FileCode, Terminal, Rocket } from 'lucide-react';
 import { DiagramState } from '../types';
 import { generateTerraformCode, TerraformProjectFiles } from '../utils/terraformGenerator';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface TerraformModalProps {
   diagram: DiagramState;
@@ -12,6 +13,7 @@ interface TerraformModalProps {
 
 export const TerraformModal: React.FC<TerraformModalProps> = ({ diagram, onClose, theme, onOpenCloudDeploy }) => {
   const isLight = theme === 'light';
+  const { tr } = useLanguage();
   const files: TerraformProjectFiles = generateTerraformCode(diagram);
   type FileKey = keyof TerraformProjectFiles;
 
@@ -62,10 +64,10 @@ export const TerraformModal: React.FC<TerraformModalProps> = ({ diagram, onClose
       const data = await response.json();
       if (data.success && data.audit) {
         setAiSuggestions(
-          `### AI Infrastructure & IaC Recommendations\n\n` +
-          `**Security Score:** ${data.audit.securityScore}/10 | **HA Score:** ${data.audit.haScore}/10\n\n` +
-          `**Security Audit:**\n` + data.audit.securityFindings.map((f: string) => `- ${f}`).join('\n') + `\n\n` +
-          `**High Availability Tips:**\n` + data.audit.haRecommendations.map((r: string) => `- ${r}`).join('\n')
+          `### ${tr('Recomendações de IA para Infraestrutura & IaC', 'AI Infrastructure & IaC Recommendations', 'Recomendaciones de IA para Infraestructura e IaC')}\n\n` +
+          `**${tr('Segurança', 'Security Score', 'Seguridad')}:** ${data.audit.securityScore}/10 | **${tr('Alta Disponibilidade', 'HA Score', 'Alta Disponibilidad')}:** ${data.audit.haScore}/10\n\n` +
+          `**${tr('Auditoria de Segurança', 'Security Audit', 'Auditoría de Seguridad')}:**\n` + data.audit.securityFindings.map((f: string) => `- ${f}`).join('\n') + `\n\n` +
+          `**${tr('Dicas de Alta Disponibilidade', 'High Availability Tips', 'Consejos de Alta Disponibilidad')}:**\n` + data.audit.haRecommendations.map((r: string) => `- ${r}`).join('\n')
         );
       }
     } catch (err) {
@@ -94,10 +96,14 @@ export const TerraformModal: React.FC<TerraformModalProps> = ({ diagram, onClose
             </div>
             <div>
               <h2 className={`text-base font-bold ${isLight ? 'text-slate-950' : 'text-slate-100'}`}>
-                Terraform IaC Generator
+                {tr('Gerador de IaC Terraform', 'Terraform IaC Generator', 'Generador de IaC Terraform')}
               </h2>
               <p className={`text-xs ${isLight ? 'text-slate-600 font-medium' : 'text-slate-400'}`}>
-                Production Hashicorp HCL code generated from visual architecture
+                {tr(
+                  'Código HashiCorp HCL pronto para produção gerado a partir da arquitetura visual',
+                  'Production HashiCorp HCL code generated from visual architecture',
+                  'Código HashiCorp HCL de producción generado a partir de la arquitectura visual'
+                )}
               </p>
             </div>
           </div>
@@ -114,7 +120,7 @@ export const TerraformModal: React.FC<TerraformModalProps> = ({ diagram, onClose
                 className="flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-md text-xs font-bold shadow-sm transition-all whitespace-nowrap"
               >
                 <Rocket className="w-4 h-4" />
-                <span>Deploy na Nuvem</span>
+                <span>{tr('Deploy na Nuvem', 'Cloud Deploy', 'Desplegar en la Nube')}</span>
               </button>
             )}
 
@@ -124,7 +130,11 @@ export const TerraformModal: React.FC<TerraformModalProps> = ({ diagram, onClose
               className="flex items-center space-x-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-3 py-1.5 rounded-md text-xs font-semibold transition-all disabled:opacity-50 whitespace-nowrap"
             >
               <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>{isOptimizing ? 'Auditing Code...' : 'AI Security Audit'}</span>
+              <span>
+                {isOptimizing
+                  ? tr('Auditando Código...', 'Auditing Code...', 'Auditando Código...')
+                  : tr('Auditoria IA de Segurança', 'AI Security Audit', 'Auditoría IA de Seguridad')}
+              </span>
             </button>
 
             <button
@@ -136,7 +146,7 @@ export const TerraformModal: React.FC<TerraformModalProps> = ({ diagram, onClose
               }`}
             >
               <Download className={`w-4 h-4 ${isLight ? 'text-blue-600' : 'text-sky-400'}`} />
-              <span>Download All (.tf)</span>
+              <span>{tr('Baixar Todos (.tf)', 'Download All (.tf)', 'Descargar Todos (.tf)')}</span>
             </button>
 
             <button
@@ -185,7 +195,7 @@ export const TerraformModal: React.FC<TerraformModalProps> = ({ diagram, onClose
               }`}
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied!' : 'Copy Code'}</span>
+              <span>{copied ? tr('Copiado!', 'Copied!', '¡Copiado!') : tr('Copiar Código', 'Copy Code', 'Copiar Código')}</span>
             </button>
 
             <button
@@ -197,7 +207,7 @@ export const TerraformModal: React.FC<TerraformModalProps> = ({ diagram, onClose
               }`}
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Download {activeTab}</span>
+              <span>{tr('Baixar', 'Download', 'Descargar')} {activeTab}</span>
             </button>
           </div>
         </div>

@@ -65,6 +65,7 @@ import {
   saveTerraformDeploymentRecord,
 } from '../services/cloudStorageService';
 import { getIconByKey } from '../data/cloudIcons';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface CloudDeployModalProps {
   isOpen: boolean;
@@ -127,12 +128,13 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
   showToast,
   onRecordHistory,
 }) => {
+  const { tr } = useLanguage();
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'accounts' | 'deploy' | 'live'>(initialTab);
 
   // Accounts form state
   const [formProvider, setFormProvider] = useState<RealCloudProvider>('aws');
-  const [formLabel, setFormLabel] = useState('AWS Produção');
+  const [formLabel, setFormLabel] = useState(() => tr('AWS Produção', 'AWS Production', 'AWS Producción'));
   const [formRegion, setFormRegion] = useState('us-east-1');
   const [awsAccessKeyId, setAwsAccessKeyId] = useState('');
   const [awsSecretAccessKey, setAwsSecretAccessKey] = useState('');
@@ -255,7 +257,11 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
   const handleRegenerateCode = () => {
     const opts = buildOptionsFromConnections(connections, activeConnectionId || undefined);
     setTfFiles(generateTerraformCode(diagram, opts));
-    showToast?.('Código Terraform atualizado com os dados da arquitetura e conta ativa.');
+    showToast?.(tr(
+      'Código Terraform atualizado com os dados da arquitetura e conta ativa.',
+      'Terraform code updated with current architecture and active account data.',
+      'Código Terraform actualizado con los datos de la arquitectura y cuenta activa.'
+    ));
   };
 
   if (!isOpen) return null;
@@ -265,7 +271,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
   const handleProviderTabSwitch = (prov: RealCloudProvider) => {
     setFormProvider(prov);
     setFormRegion(PROVIDER_META[prov].defaultRegion);
-    setFormLabel(`${PROVIDER_META[prov].name} Principal`);
+    setFormLabel(`${PROVIDER_META[prov].name} ${tr('Principal', 'Primary', 'Principal')}`);
     setReconnectingId(null);
     setAccountStatusMsg(null);
   };
@@ -356,7 +362,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
     } catch (err: any) {
       setAccountStatusMsg({
         type: 'err',
-        text: err?.message || 'Erro ao verificar credenciais na nuvem.',
+        text: err?.message || tr('Erro ao verificar credenciais na nuvem.', 'Error verifying cloud credentials.', 'Error al verificar credenciales en la nube.'),
       });
     } finally {
       setConnectingLoading(false);
@@ -371,7 +377,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
       setConnections((prev) => prev.map((c) => (c.id === connId ? { ...c, ...connection } : c)));
       setAccountStatusMsg({ type: 'ok', text: message });
     } catch (err: any) {
-      setAccountStatusMsg({ type: 'err', text: err?.message || 'Teste falhou.' });
+      setAccountStatusMsg({ type: 'err', text: err?.message || tr('Teste falhou.', 'Connection test failed.', 'La prueba falló.') });
     } finally {
       setTestingConnId(null);
     }
@@ -400,7 +406,11 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
     if (conn.metadata?.compartmentId) setOciCompartmentId(conn.metadata.compartmentId);
     setAccountStatusMsg({
       type: 'ok',
-      text: `Reinsira a chave secreta para reativar a sessão de "${conn.label}".`,
+      text: tr(
+        `Reinsira a chave secreta para reativar a sessão de "${conn.label}".`,
+        `Re-enter the secret key to reactivate the session for "${conn.label}".`,
+        `Vuelve a ingresar la clave secreta para reactivar la sesión de "${conn.label}".`
+      ),
     });
   };
 
@@ -465,7 +475,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
             id: updated.jobId,
             userId,
             architectureId: diagram.id,
-            architectureTitle: diagram.title || 'Arquitetura',
+            architectureTitle: diagram.title || tr('Arquitetura', 'Architecture', 'Arquitectura'),
             workspaceId,
             connectionId: activeConnectionId || undefined,
             provider: activeConnection?.provider || 'multicloud',
@@ -473,8 +483,12 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
             status: updated.status,
             summaryText:
               updated.status === 'succeeded'
-                ? `terraform ${action} concluído (${updated.resources?.length || 0} recursos)`
-                : updated.error || `terraform ${action} falhou`,
+                ? tr(
+                    `terraform ${action} concluído (${updated.resources?.length || 0} recursos)`,
+                    `terraform ${action} completed (${updated.resources?.length || 0} resources)`,
+                    `terraform ${action} completado (${updated.resources?.length || 0} recursos)`
+                  )
+                : updated.error || tr(`terraform ${action} falhou`, `terraform ${action} failed`, `terraform ${action} falló`),
             planSummary: updated.planSummary,
             outputs: updated.outputs,
             resourcesCount: updated.resources?.length || 0,
@@ -487,9 +501,17 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
         }
 
         if (updated.status === 'succeeded') {
-          showToast?.(`Terraform "${action}" concluído com sucesso.`);
+          showToast?.(tr(
+            `Terraform "${action}" concluído com sucesso.`,
+            `Terraform "${action}" completed successfully.`,
+            `Terraform "${action}" completado con éxito.`
+          ));
         } else {
-          showToast?.(`Terraform "${action}" falhou. Verifique o console.`);
+          showToast?.(tr(
+            `Terraform "${action}" falhou. Verifique o console.`,
+            `Terraform "${action}" failed. Check the console.`,
+            `Terraform "${action}" falló. Revisa la consola.`
+          ));
         }
       };
 
@@ -497,7 +519,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
     } catch (err: any) {
       setLiveActionNotice({
         type: 'err',
-        text: err?.message || 'Erro ao executar comando Terraform.',
+        text: err?.message || tr('Erro ao executar comando Terraform.', 'Error running Terraform command.', 'Error al ejecutar el comando Terraform.'),
       });
     } finally {
       setIsRunningTf(false);
@@ -508,7 +530,11 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
     if (!activeConnectionId) {
       setLiveActionNotice({
         type: 'err',
-        text: 'Selecione uma conta cloud ativa primeiro na aba Contas Cloud.',
+        text: tr(
+          'Selecione uma conta cloud ativa primeiro na aba Contas Cloud.',
+          'Select an active cloud account first in the Cloud Accounts tab.',
+          'Selecciona una cuenta cloud activa primero en la pestaña Cuentas Cloud.'
+        ),
       });
       return;
     }
@@ -519,12 +545,16 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
       setDiscoveredResources(res.resources);
       setLiveActionNotice({
         type: 'ok',
-        text: `${res.resources.length} recursos encontrados na conta ${res.provider.toUpperCase()} (${res.region}).`,
+        text: tr(
+          `${res.resources.length} recursos encontrados na conta ${res.provider.toUpperCase()} (${res.region}).`,
+          `${res.resources.length} resources found in ${res.provider.toUpperCase()} account (${res.region}).`,
+          `${res.resources.length} recursos encontrados en la cuenta ${res.provider.toUpperCase()} (${res.region}).`
+        ),
       });
     } catch (err: any) {
       setLiveActionNotice({
         type: 'err',
-        text: err?.message || 'Falha ao consultar APIs da nuvem.',
+        text: err?.message || tr('Falha ao consultar APIs da nuvem.', 'Failed to query cloud APIs.', 'Error al consultar las APIs de la nube.'),
       });
     } finally {
       setIsDiscovering(false);
@@ -578,7 +608,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
         ),
       }));
     } catch (err: any) {
-      setLiveActionNotice({ type: 'err', text: err?.message || 'Comando falhou.' });
+      setLiveActionNotice({ type: 'err', text: err?.message || tr('Comando falhou.', 'Command failed.', 'El comando falló.') });
     } finally {
       setControllingId(null);
     }
@@ -589,7 +619,11 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
       (n) => n.liveState?.cloudResourceId === res.id
     );
     if (alreadyExists) {
-      showToast?.(`"${res.name}" já está sincronizado no Canvas.`);
+      showToast?.(tr(
+        `"${res.name}" já está sincronizado no Canvas.`,
+        `"${res.name}" is already synced on the Canvas.`,
+        `"${res.name}" ya está sincronizado en el Lienzo.`
+      ));
       return;
     }
 
@@ -630,7 +664,11 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
       ...prev,
       nodes: [...prev.nodes, newNode],
     }));
-    showToast?.(`"${res.name}" importado para o Canvas com telemetria live.`);
+    showToast?.(tr(
+      `"${res.name}" importado para o Canvas com telemetria live.`,
+      `"${res.name}" imported to Canvas with live telemetry.`,
+      `"${res.name}" importado al Lienzo con telemetría en vivo.`
+    ));
   };
 
   const handleCopyLogs = () => {
@@ -671,10 +709,14 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-bold tracking-tight truncate">
-                Cloud Deploy & Infraestrutura Live
+                {tr('Cloud Deploy & Infraestrutura Live', 'Cloud Deploy & Live Infrastructure', 'Cloud Deploy e Infraestructura en Vivo')}
               </h2>
               <p className={`text-xs truncate ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                Conecte AWS, GCP, Azure ou OCI, execute Terraform real e controle recursos direto do estúdio
+                {tr(
+                  'Conecte AWS, GCP, Azure ou OCI, execute Terraform real e controle recursos direto do estúdio',
+                  'Connect AWS, GCP, Azure, or OCI, run real Terraform, and control resources straight from the studio',
+                  'Conecta AWS, GCP, Azure u OCI, ejecuta Terraform real y controla recursos directo desde el estudio'
+                )}
               </p>
             </div>
           </div>
@@ -694,7 +736,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
               <span className="font-mono tabular-nums font-semibold whitespace-nowrap">
                 {activeConnection
                   ? `${activeConnection.provider.toUpperCase()} • ${activeConnection.accountHint} (${activeConnection.region})`
-                  : 'Nenhuma conta ativa'}
+                  : tr('Nenhuma conta ativa', 'No active account', 'Sin cuenta activa')}
               </span>
             </div>
 
@@ -704,7 +746,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
               className={`rounded-lg p-1.5 transition-colors ${
                 isLight ? 'hover:bg-slate-200 text-slate-600' : 'hover:bg-white/10 text-slate-400'
               }`}
-              title="Fechar console"
+              title={tr('Fechar console', 'Close console', 'Cerrar consola')}
             >
               <X className="h-5 w-5" />
             </button>
@@ -731,7 +773,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
               }`}
             >
               <KeyRound className="h-3.5 w-3.5" />
-              <span>1. Contas Cloud ({connections.filter((c) => c.hasActiveSession).length})</span>
+              <span>{tr('1. Contas Cloud', '1. Cloud Accounts', '1. Cuentas Cloud')} ({connections.filter((c) => c.hasActiveSession).length})</span>
             </button>
 
             <button
@@ -747,7 +789,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
               }`}
             >
               <Terminal className="h-3.5 w-3.5" />
-              <span>2. Deploy Terraform</span>
+              <span>{tr('2. Deploy Terraform', '2. Terraform Deploy', '2. Despliegue Terraform')}</span>
             </button>
 
             <button
@@ -763,7 +805,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
               }`}
             >
               <Activity className="h-3.5 w-3.5" />
-              <span>3. Controle & Recursos Live ({provisionedResources.length + discoveredResources.length})</span>
+              <span>{tr('3. Controle & Recursos Live', '3. Live Control & Resources', '3. Control y Recursos en Vivo')} ({provisionedResources.length + discoveredResources.length})</span>
             </button>
           </div>
 
@@ -775,7 +817,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
             <span className={tfBinaryInfo.installed ? 'text-emerald-500 font-semibold' : 'text-amber-500'}>
               {tfBinaryInfo.installed
                 ? `Terraform v${tfBinaryInfo.version}`
-                : 'Terraform v1.9.8 (auto-install no 1º run)'}
+                : tr('Terraform v1.9.8 (auto-install no 1º run)', 'Terraform v1.9.8 (auto-install on 1st run)', 'Terraform v1.9.8 (auto-instalación en 1ª ejec.)')}
             </span>
           </div>
         </div>
@@ -790,10 +832,16 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold">
-                      {reconnectingId ? 'Reconectar Sessão Cloud' : 'Conectar Nova Conta Cloud'}
+                      {reconnectingId
+                        ? tr('Reconectar Sessão Cloud', 'Reconnect Cloud Session', 'Reconectar Sesión Cloud')
+                        : tr('Conectar Nova Conta Cloud', 'Connect New Cloud Account', 'Conectar Nueva Cuenta Cloud')}
                     </h3>
                     <p className={`text-[11px] ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                      Validação real via API oficial (STS, OAuth2, ARM ou HTTP Signature OCI).
+                      {tr(
+                        'Validação real via API oficial (STS, OAuth2, ARM ou HTTP Signature OCI).',
+                        'Real validation via official API (STS, OAuth2, ARM, or OCI HTTP Signature).',
+                        'Validación real vía API oficial (STS, OAuth2, ARM o Firma HTTP OCI).'
+                      )}
                     </p>
                   </div>
                   {reconnectingId && (
@@ -802,7 +850,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                       onClick={() => setReconnectingId(null)}
                       className="text-xs font-semibold text-blue-500 hover:underline whitespace-nowrap"
                     >
-                      Cancelar reconexão
+                      {tr('Cancelar reconexão', 'Cancel reconnection', 'Cancelar reconexión')}
                     </button>
                   )}
                 </div>
@@ -834,20 +882,20 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-                        Rótulo / Ambiente
+                        {tr('Rótulo / Ambiente', 'Label / Environment', 'Etiqueta / Entorno')}
                       </label>
                       <input
                         type="text"
                         required
                         value={formLabel}
                         onChange={(e) => setFormLabel(e.target.value)}
-                        placeholder="Ex: AWS Produção"
+                        placeholder={tr('Ex: AWS Produção', 'e.g. AWS Production', 'Ej: AWS Producción')}
                         className={inputCls}
                       />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-                        Região Padrão
+                        {tr('Região Padrão', 'Default Region', 'Región Predeterminada')}
                       </label>
                       <div className="flex gap-1.5">
                         <input
@@ -900,13 +948,13 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                       </div>
                       <div>
                         <label className="block text-[11px] font-bold uppercase tracking-wider mb-1">
-                          Session Token (Opcional / STS)
+                          {tr('Session Token (Opcional / STS)', 'Session Token (Optional / STS)', 'Session Token (Opcional / STS)')}
                         </label>
                         <input
                           type="password"
                           value={awsSessionToken}
                           onChange={(e) => setAwsSessionToken(e.target.value)}
-                          placeholder="Token temporário STS se aplicável"
+                          placeholder={tr('Token temporário STS se aplicável', 'Temporary STS token if applicable', 'Token temporal STS si aplica')}
                           className={`${inputCls} font-mono`}
                         />
                       </div>
@@ -925,7 +973,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                           required
                           value={gcpProjectId}
                           onChange={(e) => setGcpProjectId(e.target.value)}
-                          placeholder="meu-projeto-gcp-123"
+                          placeholder={tr('meu-projeto-gcp-123', 'my-gcp-project-123', 'mi-proyecto-gcp-123')}
                           className={`${inputCls} font-mono`}
                         />
                       </div>
@@ -936,7 +984,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                           </label>
                           <label className="cursor-pointer text-[11px] font-bold text-blue-500 hover:underline flex items-center gap-1">
                             <Upload className="h-3 w-3" />
-                            <span>Importar .json</span>
+                            <span>{tr('Importar .json', 'Import .json', 'Importar .json')}</span>
                             <input
                               type="file"
                               accept=".json,application/json"
@@ -1066,7 +1114,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                             type="text"
                             value={ociCompartmentId}
                             onChange={(e) => setOciCompartmentId(e.target.value)}
-                            placeholder="ocid1.compartment.oc1.. (ou usa tenancy)"
+                            placeholder={tr('ocid1.compartment.oc1.. (ou usa tenancy)', 'ocid1.compartment.oc1.. (or uses tenancy)', 'ocid1.compartment.oc1.. (o usa tenancy)')}
                             className={`${inputCls} font-mono`}
                           />
                         </div>
@@ -1078,7 +1126,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                           </label>
                           <label className="cursor-pointer text-[11px] font-bold text-blue-500 hover:underline flex items-center gap-1">
                             <Upload className="h-3 w-3" />
-                            <span>Importar .pem</span>
+                            <span>{tr('Importar .pem', 'Import .pem', 'Importar .pem')}</span>
                             <input
                               type="file"
                               accept=".pem,.key"
@@ -1109,7 +1157,12 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   >
                     <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-emerald-500" />
                     <span>
-                      <strong>Segurança de Credenciais:</strong> Chaves secretas e arquivos PEM permanecem exclusivamente na memória RAM da sessão do servidor e <strong>nunca</strong> são salvos no Firestore ou no navegador.
+                      <strong>{tr('Segurança de Credenciais:', 'Credential Security:', 'Seguridad de Credenciales:')}</strong>{' '}
+                      {tr(
+                        'Chaves secretas e arquivos PEM permanecem exclusivamente na memória RAM da sessão do servidor e nunca são salvos no Firestore ou no navegador.',
+                        'Secret keys and PEM files stay exclusively in server session RAM and are never saved to Firestore or the browser.',
+                        'Las claves secretas y archivos PEM permanecen exclusivamente en la memoria RAM de la sesión del servidor y nunca se guardan en Firestore ni en el navegador.'
+                      )}
                     </span>
                   </div>
 
@@ -1143,10 +1196,10 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                       )}
                       <span>
                         {connectingLoading
-                          ? 'Validando Credenciais...'
+                          ? tr('Validando Credenciais...', 'Validating Credentials...', 'Validando Credenciales...')
                           : reconnectingId
-                          ? 'Reativar Sessão Cloud'
-                          : 'Testar & Conectar Conta'}
+                          ? tr('Reativar Sessão Cloud', 'Reactivate Cloud Session', 'Reactivar Sesión Cloud')
+                          : tr('Testar & Conectar Conta', 'Test & Connect Account', 'Probar y Conectar Cuenta')}
                       </span>
                     </button>
                   </div>
@@ -1156,9 +1209,9 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
               {/* Right: Saved / Active Connections */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold">Contas Conectadas</h3>
+                  <h3 className="text-sm font-bold">{tr('Contas Conectadas', 'Connected Accounts', 'Cuentas Conectadas')}</h3>
                   <span className="text-[11px] font-mono tabular-nums text-slate-500">
-                    {connections.length} perfil(is)
+                    {connections.length} {tr('perfil(is)', 'profile(s)', 'perfil(es)')}
                   </span>
                 </div>
 
@@ -1169,7 +1222,11 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                     }`}
                   >
                     <Cloud className="mx-auto mb-2 h-8 w-8 text-blue-500 opacity-70" />
-                    Nenhuma conta conectada ainda. Preencha as credenciais ao lado para conectar AWS, GCP, Azure ou OCI.
+                    {tr(
+                      'Nenhuma conta conectada ainda. Preencha as credenciais ao lado para conectar AWS, GCP, Azure ou OCI.',
+                      'No accounts connected yet. Fill in the credentials on the left to connect AWS, GCP, Azure, or OCI.',
+                      'Aún no hay cuentas conectadas. Completa las credenciales a la izquierda para conectar AWS, GCP, Azure u OCI.'
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-2.5">
@@ -1200,10 +1257,10 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                               </div>
                               <div className="mt-1 text-[10px] font-semibold">
                                 {conn.hasActiveSession ? (
-                                  <span className="text-emerald-500">Sessão RAM ativa no servidor</span>
+                                  <span className="text-emerald-500">{tr('Sessão RAM ativa no servidor', 'Active RAM session on server', 'Sesión RAM activa en el servidor')}</span>
                                 ) : (
                                   <span className="text-amber-500">
-                                    Perfil salvo (reinsira a chave secreta para usar)
+                                    {tr('Perfil salvo (reinsira a chave secreta para usar)', 'Saved profile (re-enter secret key to use)', 'Perfil guardado (vuelve a ingresar la clave secreta para usar)')}
                                   </span>
                                 )}
                               </div>
@@ -1213,7 +1270,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                               type="button"
                               onClick={() => handleRemoveConnection(conn.id)}
                               className="p-1.5 rounded-md text-rose-500 hover:bg-rose-500/10"
-                              title="Remover conexão"
+                              title={tr('Remover conexão', 'Remove connection', 'Eliminar conexión')}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1231,7 +1288,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                   : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
                               }`}
                             >
-                              {isActive ? 'Conta Ativa' : 'Selecionar'}
+                              {isActive ? tr('Conta Ativa', 'Active Account', 'Cuenta Activa') : tr('Selecionar', 'Select', 'Seleccionar')}
                             </button>
 
                             {conn.hasActiveSession ? (
@@ -1248,7 +1305,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                 <RefreshCw
                                   className={`h-3 w-3 ${testingConnId === conn.id ? 'animate-spin' : ''}`}
                                 />
-                                <span>Testar</span>
+                                <span>{tr('Testar', 'Test', 'Probar')}</span>
                               </button>
                             ) : (
                               <button
@@ -1256,7 +1313,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                 onClick={() => startReconnect(conn)}
                                 className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-500 hover:bg-amber-500/25 whitespace-nowrap"
                               >
-                                Reconectar Chave
+                                {tr('Reconectar Chave', 'Reconnect Key', 'Reconectar Clave')}
                               </button>
                             )}
 
@@ -1269,7 +1326,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                 }}
                                 className="rounded-md bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-white whitespace-nowrap ml-auto"
                               >
-                                Ir para Deploy →
+                                {tr('Ir para Deploy →', 'Go to Deploy →', 'Ir a Despliegue →')}
                               </button>
                             )}
                           </div>
@@ -1299,7 +1356,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                         : 'border-white/10 bg-[#141821] text-slate-100'
                     }`}
                   >
-                    <option value="">Sem conta selecionada (somente Init/Validate)</option>
+                    <option value="">{tr('Sem conta selecionada (somente Init/Validate)', 'No account selected (Init/Validate only)', 'Sin cuenta seleccionada (solo Init/Validate)')}</option>
                     {connections
                       .filter((c) => c.hasActiveSession)
                       .map((c) => (
@@ -1317,10 +1374,10 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                         ? 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
                         : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
                     }`}
-                    title="Regenerar código .tf a partir do diagrama atual"
+                    title={tr('Regenerar código .tf a partir do diagrama atual', 'Regenerate .tf code from current diagram', 'Regenerar código .tf desde el diagrama actual')}
                   >
                     <RefreshCw className="h-3.5 w-3.5 text-blue-500" />
-                    <span>Sincronizar Canvas → HCL</span>
+                    <span>{tr('Sincronizar Canvas → HCL', 'Sync Canvas → HCL', 'Sincronizar Lienzo → HCL')}</span>
                   </button>
                 </div>
 
@@ -1365,12 +1422,12 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                     className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white whitespace-nowrap disabled:opacity-50"
                     title={
                       activeConnection?.hasActiveSession
-                        ? 'Executar terraform apply -auto-approve na conta selecionada'
-                        : 'Conecte e selecione uma conta cloud ativa para fazer Apply'
+                        ? tr('Executar terraform apply -auto-approve na conta selecionada', 'Run terraform apply -auto-approve on selected account', 'Ejecutar terraform apply -auto-approve en la cuenta seleccionada')
+                        : tr('Conecte e selecione uma conta cloud ativa para fazer Apply', 'Connect and select an active cloud account to run Apply', 'Conecta y selecciona una cuenta cloud activa para ejecutar Apply')
                     }
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>Apply (Deploy Real)</span>
+                    <span>{tr('Apply (Deploy Real)', 'Apply (Real Deploy)', 'Apply (Despliegue Real)')}</span>
                   </button>
                   <button
                     type="button"
@@ -1397,21 +1454,21 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   ) : (
                     <div className="flex items-center gap-1 rounded-lg border border-rose-500 bg-rose-500/15 px-2 py-1">
                       <span className="text-[11px] font-bold text-rose-500 whitespace-nowrap">
-                        Confirmar Destroy?
+                        {tr('Confirmar Destroy?', 'Confirm Destroy?', '¿Confirmar Destroy?')}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleRunTerraform('destroy')}
                         className="rounded bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white whitespace-nowrap"
                       >
-                        Sim, Destruir
+                        {tr('Sim, Destruir', 'Yes, Destroy', 'Sí, Destruir')}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDestroyAll(false)}
                         className="rounded px-2 py-0.5 text-[11px] font-semibold text-slate-400 hover:text-white whitespace-nowrap"
                       >
-                        Cancelar
+                        {tr('Cancelar', 'Cancel', 'Cancelar')}
                       </button>
                     </div>
                   )}
@@ -1429,7 +1486,11 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
                     <span>
-                      Conecte uma conta AWS, GCP, Azure ou OCI para habilitar <strong>Plan / Apply / Destroy</strong> reais na nuvem. (Init e Validate funcionam sem credenciais.)
+                      {tr(
+                        'Conecte uma conta AWS, GCP, Azure ou OCI para habilitar Plan / Apply / Destroy reais na nuvem. (Init e Validate funcionam sem credenciais.)',
+                        'Connect an AWS, GCP, Azure, or OCI account to enable real cloud Plan / Apply / Destroy. (Init and Validate work without credentials.)',
+                        'Conecta una cuenta AWS, GCP, Azure u OCI para habilitar Plan / Apply / Destroy reales en la nube. (Init y Validate funcionan sin credenciales.)'
+                      )}
                     </span>
                   </div>
                   <button
@@ -1437,7 +1498,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                     onClick={() => setActiveTab('accounts')}
                     className="rounded-md bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white whitespace-nowrap"
                   >
-                    Conectar Conta
+                    {tr('Conectar Conta', 'Connect Account', 'Conectar Cuenta')}
                   </button>
                 </div>
               )}
@@ -1488,7 +1549,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   <div className="flex items-center justify-between border-b border-white/10 bg-[#11151E] px-3.5 py-2">
                     <div className="flex items-center gap-2 text-xs font-mono">
                       <Terminal className="h-3.5 w-3.5 text-emerald-400" />
-                      <span className="font-bold">Console Terraform</span>
+                      <span className="font-bold">{tr('Console Terraform', 'Terraform Console', 'Consola Terraform')}</span>
                       {currentJob && (
                         <span
                           className={`ml-2 text-[11px] font-bold ${
@@ -1513,18 +1574,18 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
-                      <span>{copiedLogs ? 'Copiado' : 'Copiar Log'}</span>
+                      <span>{copiedLogs ? tr('Copiado', 'Copied', 'Copiado') : tr('Copiar Log', 'Copy Log', 'Copiar Log')}</span>
                     </button>
                   </div>
 
                   {/* Plan Summary Diff Strip */}
                   {currentJob?.planSummary && (
                     <div className="border-b border-white/10 bg-[#0F172A] px-3.5 py-2 flex items-center justify-between text-xs font-mono tabular-nums">
-                      <span className="font-bold text-slate-300">Resumo do Plan:</span>
+                      <span className="font-bold text-slate-300">{tr('Resumo do Plan:', 'Plan Summary:', 'Resumen del Plan:')}</span>
                       <div className="flex items-center gap-4 font-bold">
-                        <span className="text-emerald-400">+{currentJob.planSummary.add} criar</span>
-                        <span className="text-amber-400">~{currentJob.planSummary.change} alterar</span>
-                        <span className="text-rose-400">-{currentJob.planSummary.destroy} destruir</span>
+                        <span className="text-emerald-400">+{currentJob.planSummary.add} {tr('criar', 'add', 'crear')}</span>
+                        <span className="text-amber-400">~{currentJob.planSummary.change} {tr('alterar', 'change', 'cambiar')}</span>
+                        <span className="text-rose-400">-{currentJob.planSummary.destroy} {tr('destruir', 'destroy', 'destruir')}</span>
                       </div>
                     </div>
                   )}
@@ -1532,7 +1593,11 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   <div className="h-[340px] flex-1 overflow-y-auto p-3.5 font-mono text-[11px] leading-relaxed tabular-nums space-y-0.5 custom-scrollbar">
                     {!currentJob ? (
                       <div className="text-slate-500">
-                        Pronto para executar. Selecione uma ação acima (Init, Validate, Plan ou Apply) para iniciar o provisionamento no workspace "{workspaceId}".
+                        {tr(
+                          `Pronto para executar. Selecione uma ação acima (Init, Validate, Plan ou Apply) para iniciar o provisionamento no workspace "${workspaceId}".`,
+                          `Ready to run. Select an action above (Init, Validate, Plan, or Apply) to start provisioning in workspace "${workspaceId}".`,
+                          `Listo para ejecutar. Selecciona una acción arriba (Init, Validate, Plan o Apply) para iniciar el aprovisionamiento en el workspace "${workspaceId}".`
+                        )}
                       </div>
                     ) : (
                       currentJob.logs.map((line, i) => (
@@ -1555,7 +1620,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                     {isRunningTf && (
                       <div className="flex items-center gap-2 pt-2 text-amber-400">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        <span>Executando Terraform CLI...</span>
+                        <span>{tr('Executando Terraform CLI...', 'Running Terraform CLI...', 'Ejecutando Terraform CLI...')}</span>
                       </div>
                     )}
                     <div ref={logsEndRef} />
@@ -1569,7 +1634,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   {Object.keys(tfOutputs).length > 0 && (
                     <div className={`rounded-xl border p-4 ${surfaceBg}`}>
                       <h4 className="text-xs font-bold uppercase tracking-wider mb-2">
-                        Terraform Outputs Provisionados
+                        {tr('Terraform Outputs Provisionados', 'Provisioned Terraform Outputs', 'Outputs Terraform Aprovisionados')}
                       </h4>
                       <div className="space-y-1.5 font-mono text-xs tabular-nums">
                         {Object.entries(tfOutputs).map(([k, v]) => (
@@ -1596,7 +1661,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   {deploymentHistory.length > 0 && (
                     <div className={`rounded-xl border p-4 ${surfaceBg}`}>
                       <h4 className="text-xs font-bold uppercase tracking-wider mb-2">
-                        Histórico de Execuções (Firestore)
+                        {tr('Histórico de Execuções (Firestore)', 'Execution History (Firestore)', 'Historial de Ejecuciones (Firestore)')}
                       </h4>
                       <div className="space-y-1.5 text-xs">
                         {deploymentHistory.slice(0, 5).map((d) => (
@@ -1654,10 +1719,14 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   <div>
                     <h3 className="text-sm font-bold flex items-center gap-2">
                       <Layers className="h-4 w-4 text-emerald-500" />
-                      <span>Recursos Gerenciados pelo State Terraform ({provisionedResources.length})</span>
+                      <span>{tr('Recursos Gerenciados pelo State Terraform', 'Resources Managed by Terraform State', 'Recursos Gestionados por el State Terraform')} ({provisionedResources.length})</span>
                     </h3>
                     <p className={`text-[11px] ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                      Recursos provisionados neste workspace com sincronização direta nos nós do Canvas.
+                      {tr(
+                        'Recursos provisionados neste workspace com sincronização direta nos nós do Canvas.',
+                        'Resources provisioned in this workspace with direct sync to Canvas nodes.',
+                        'Recursos aprovisionados en este workspace con sincronización directa a los nodos del Lienzo.'
+                      )}
                     </p>
                   </div>
 
@@ -1680,30 +1749,38 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                             activeConnectionId || undefined
                           )
                         );
-                        showToast?.('Estado Terraform sincronizado com os ícones do Canvas.');
+                        showToast?.(tr(
+                          'Estado Terraform sincronizado com os ícones do Canvas.',
+                          'Terraform state synced with Canvas nodes.',
+                          'Estado de Terraform sincronizado con los íconos del Lienzo.'
+                        ));
                       }}
                       className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white whitespace-nowrap"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
-                      <span>Sincronizar State → Canvas</span>
+                      <span>{tr('Sincronizar State → Canvas', 'Sync State → Canvas', 'Sincronizar State → Lienzo')}</span>
                     </button>
                   </div>
                 </div>
 
                 {provisionedResources.length === 0 ? (
                   <div className="py-6 text-center text-xs text-slate-500">
-                    Nenhum recurso provisionado no arquivo <code className="font-mono">terraform.tfstate</code> deste workspace ainda. Execute <strong>Apply</strong> na aba Deploy Terraform.
+                    {tr(
+                      'Nenhum recurso provisionado no arquivo terraform.tfstate deste workspace ainda. Execute Apply na aba Deploy Terraform.',
+                      'No resources provisioned in this workspace terraform.tfstate yet. Run Apply in the Terraform Deploy tab.',
+                      'Aún no hay recursos aprovisionados en el terraform.tfstate de este workspace. Ejecuta Apply en la pestaña Despliegue Terraform.'
+                    )}
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className={`border-b text-[10px] uppercase tracking-wider ${isLight ? 'border-slate-200 text-slate-500' : 'border-white/10 text-slate-400'}`}>
-                          <th className="py-2 pr-3">Endereço Terraform</th>
-                          <th className="py-2 pr-3">ID Cloud</th>
+                          <th className="py-2 pr-3">{tr('Endereço Terraform', 'Terraform Address', 'Dirección Terraform')}</th>
+                          <th className="py-2 pr-3">{tr('ID Cloud', 'Cloud ID', 'ID Cloud')}</th>
                           <th className="py-2 pr-3">Endpoint / IP</th>
-                          <th className="py-2 pr-3">Status</th>
-                          <th className="py-2 text-right">Ações Terraform</th>
+                          <th className="py-2 pr-3">{tr('Status', 'Status', 'Estado')}</th>
+                          <th className="py-2 text-right">{tr('Ações Terraform', 'Terraform Actions', 'Acciones Terraform')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/5 font-mono text-[11px] tabular-nums">
@@ -1727,7 +1804,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                     className="rounded border border-white/10 px-2 py-1 hover:bg-white/10 inline-flex items-center gap-1 whitespace-nowrap"
                                   >
                                     <ExternalLink className="h-3 w-3" />
-                                    <span>Console</span>
+                                    <span>{tr('Console', 'Console', 'Consola')}</span>
                                   </a>
                                 )}
                                 <button
@@ -1739,7 +1816,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                   }}
                                   className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-sans font-bold text-amber-500 hover:bg-amber-500/20 whitespace-nowrap"
                                 >
-                                  Recriar
+                                  {tr('Recriar', 'Replace', 'Recrear')}
                                 </button>
                                 <button
                                   type="button"
@@ -1750,7 +1827,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                   }}
                                   className="rounded border border-rose-500/30 bg-rose-500/10 px-2 py-1 font-sans font-bold text-rose-500 hover:bg-rose-500/20 whitespace-nowrap"
                                 >
-                                  Destruir
+                                  {tr('Destruir', 'Destroy', 'Destruir')}
                                 </button>
                               </div>
                             </td>
@@ -1768,10 +1845,14 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                   <div>
                     <h3 className="text-sm font-bold flex items-center gap-2">
                       <Server className="h-4 w-4 text-blue-500" />
-                      <span>Descoberta & Controle Direto na Conta Cloud</span>
+                      <span>{tr('Descoberta & Controle Direto na Conta Cloud', 'Direct Cloud Account Discovery & Control', 'Descubrimiento y Control Directo en Cuenta Cloud')}</span>
                     </h3>
                     <p className={`text-[11px] ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                      Consulte VMs, bancos RDS, VPCs e Storage diretamente da conta ativa, ligue/desligue instâncias ou importe para o Canvas.
+                      {tr(
+                        'Consulte VMs, bancos RDS, VPCs e Storage diretamente da conta ativa, ligue/desligue instâncias ou importe para o Canvas.',
+                        'Query VMs, RDS databases, VPCs, and Storage directly from the active account, start/stop instances, or import to Canvas.',
+                        'Consulta VMs, bases RDS, VPCs y Storage directamente desde la cuenta activa, enciende/apaga instancias o impórtalas al Lienzo.'
+                      )}
                     </p>
                   </div>
 
@@ -1787,24 +1868,28 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                     ) : (
                       <RefreshCw className="h-3.5 w-3.5" />
                     )}
-                    <span>{isDiscovering ? 'Consultando APIs...' : 'Listar Recursos da Conta'}</span>
+                    <span>{isDiscovering ? tr('Consultando APIs...', 'Querying APIs...', 'Consultando APIs...') : tr('Listar Recursos da Conta', 'List Account Resources', 'Listar Recursos de la Cuenta')}</span>
                   </button>
                 </div>
 
                 {discoveredResources.length === 0 ? (
                   <div className="py-6 text-center text-xs text-slate-500">
-                    Clique em <strong>Listar Recursos da Conta</strong> para inspecionar e controlar recursos reais na conta conectada.
+                    {tr(
+                      'Clique em Listar Recursos da Conta para inspecionar e controlar recursos reais na conta conectada.',
+                      'Click List Account Resources to inspect and control real resources in the connected account.',
+                      'Haz clic en Listar Recursos de la Cuenta para inspeccionar y controlar recursos reales en la cuenta conectada.'
+                    )}
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className={`border-b text-[10px] uppercase tracking-wider ${isLight ? 'border-slate-200 text-slate-500' : 'border-white/10 text-slate-400'}`}>
-                          <th className="py-2 pr-3">Serviço / Nome</th>
-                          <th className="py-2 pr-3">ID / Região</th>
+                          <th className="py-2 pr-3">{tr('Serviço / Nome', 'Service / Name', 'Servicio / Nombre')}</th>
+                          <th className="py-2 pr-3">{tr('ID / Região', 'ID / Region', 'ID / Región')}</th>
                           <th className="py-2 pr-3">IP / Endpoint</th>
-                          <th className="py-2 pr-3">Estado</th>
-                          <th className="py-2 text-right">Controle Live</th>
+                          <th className="py-2 pr-3">{tr('Estado', 'State', 'Estado')}</th>
+                          <th className="py-2 text-right">{tr('Controle Live', 'Live Control', 'Control en Vivo')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/5 text-xs">
@@ -1846,7 +1931,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                     className="inline-flex items-center gap-1 rounded bg-emerald-600 hover:bg-emerald-500 px-2 py-1 text-[11px] font-bold text-white whitespace-nowrap"
                                   >
                                     <Power className="h-3 w-3" />
-                                    <span>Iniciar</span>
+                                    <span>{tr('Iniciar', 'Start', 'Iniciar')}</span>
                                   </button>
                                 )}
                                 {res.supportedActions.includes('stop') && (
@@ -1857,7 +1942,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                     className="inline-flex items-center gap-1 rounded bg-amber-600 hover:bg-amber-500 px-2 py-1 text-[11px] font-bold text-white whitespace-nowrap"
                                   >
                                     <Square className="h-3 w-3" />
-                                    <span>Parar</span>
+                                    <span>{tr('Parar', 'Stop', 'Detener')}</span>
                                   </button>
                                 )}
                                 {res.supportedActions.includes('reboot') && (
@@ -1868,7 +1953,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                     className="inline-flex items-center gap-1 rounded border border-blue-500/40 bg-blue-500/15 px-2 py-1 text-[11px] font-bold text-blue-500 hover:bg-blue-500/25 whitespace-nowrap"
                                   >
                                     <RotateCcw className="h-3 w-3" />
-                                    <span>Reiniciar</span>
+                                    <span>{tr('Reiniciar', 'Reboot', 'Reiniciar')}</span>
                                   </button>
                                 )}
                                 <button
@@ -1879,10 +1964,10 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                       ? 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
                                       : 'border-white/15 bg-white/5 text-slate-200 hover:bg-white/10'
                                   }`}
-                                  title="Adicionar recurso ao Canvas"
+                                  title={tr('Adicionar recurso ao Canvas', 'Add resource to Canvas', 'Añadir recurso al Lienzo')}
                                 >
                                   <Plus className="h-3 w-3" />
-                                  <span>Canvas</span>
+                                  <span>{tr('Canvas', 'Canvas', 'Lienzo')}</span>
                                 </button>
                                 {res.consoleUrl && (
                                   <a
@@ -1890,7 +1975,7 @@ export const CloudDeployModal: React.FC<CloudDeployModalProps> = ({
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="p-1 rounded hover:bg-white/10 text-slate-400"
-                                    title="Abrir no Console Cloud"
+                                    title={tr('Abrir no Console Cloud', 'Open in Cloud Console', 'Abrir en Consola Cloud')}
                                   >
                                     <ExternalLink className="h-3.5 w-3.5" />
                                   </a>

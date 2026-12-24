@@ -26,6 +26,7 @@ import {
   saveArchitectureToCloud,
 } from '../services/cloudStorageService';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface SavedArchitecturesModalProps {
   onLoadDiagram: (diagram: DiagramState) => void;
@@ -46,6 +47,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
   onOpenAuthModal,
   theme,
 }) => {
+  const { tr, locale } = useLanguage();
   const isLight = theme === 'light';
   const { currentUser } = useAuth();
   const [items, setItems] = useState<EnrichedArchitectureItem[]>([]);
@@ -94,7 +96,11 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
 
   const handleDelete = async (e: React.MouseEvent, item: EnrichedArchitectureItem) => {
     e.stopPropagation();
-    if (!confirm(`Deseja realmente excluir "${item.title}"?`)) return;
+    if (!confirm(tr(
+      `Deseja realmente excluir "${item.title}"?`,
+      `Are you sure you want to delete "${item.title}"?`,
+      `¿Seguro que deseas eliminar "${item.title}"?`
+    ))) return;
 
     try {
       if (item.source === 'cloud' && currentUser) {
@@ -102,11 +108,12 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
       }
       deleteSavedArchitecture(item.id);
       setItems((prev) => prev.filter((i) => i.id !== item.id));
-      setFeedback('Arquitetura excluída com sucesso.');
+      setFeedback(tr('Arquitetura excluída com sucesso.', 'Architecture deleted successfully.', 'Arquitectura eliminada con éxito.'));
       setTimeout(() => setFeedback(null), 3000);
     } catch (err) {
       console.error('Failed to delete architecture:', err);
-      alert('Não foi possível excluir o item.');
+      setFeedback(tr('Não foi possível excluir o item.', 'Could not delete the item.', 'No se pudo eliminar el elemento.'));
+      setTimeout(() => setFeedback(null), 3500);
     }
   };
 
@@ -122,11 +129,20 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
         title: item.title,
         description: item.description,
       });
-      setFeedback(`"${item.title}" sincronizado com a nuvem Firestore!`);
+      setFeedback(tr(
+        `"${item.title}" sincronizado com a nuvem Firestore!`,
+        `"${item.title}" synced to Firestore cloud!`,
+        `"${item.title}" sincronizado con la nube Firestore!`
+      ));
       setTimeout(() => setFeedback(null), 3000);
       await loadArchitectures();
     } catch (err: any) {
-      alert(`Falha ao sincronizar: ${err?.message || 'Erro desconhecido'}`);
+      setFeedback(tr(
+        `Falha ao sincronizar: ${err?.message || 'Erro desconhecido'}`,
+        `Sync failed: ${err?.message || 'Unknown error'}`,
+        `Error al sincronizar: ${err?.message || 'Error desconocido'}`
+      ));
+      setTimeout(() => setFeedback(null), 4000);
     }
   };
 
@@ -171,19 +187,19 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
             <div>
               <div className="flex items-center space-x-2">
                 <h2 className={`text-sm font-bold tracking-wide ${isLight ? 'text-slate-950' : 'text-white'}`}>
-                  Minhas Arquiteturas Salvas
+                  {tr('Minhas Arquiteturas Salvas', 'My Saved Architectures', 'Mis Arquitecturas Guardadas')}
                 </h2>
                 {currentUser && (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center space-x-1">
                     <Cloud className="w-3 h-3" />
-                    <span>Nuvem Conectada</span>
+                    <span>{tr('Nuvem Conectada', 'Cloud Connected', 'Nube Conectada')}</span>
                   </span>
                 )}
               </div>
               <p className={`text-xs ${isLight ? 'text-slate-600 font-medium' : 'text-slate-400'}`}>
                 {currentUser
-                  ? `Sincronizadas com a conta ${currentUser.email}`
-                  : 'Gerencie e recarregue seus projetos de arquitetura'}
+                  ? tr(`Sincronizadas com a conta ${currentUser.email}`, `Synced with account ${currentUser.email}`, `Sincronizadas con la cuenta ${currentUser.email}`)
+                  : tr('Gerencie e recarregue seus projetos de arquitetura', 'Manage and reload your architecture projects', 'Gestiona y recarga tus proyectos de arquitectura')}
               </p>
             </div>
           </div>
@@ -191,7 +207,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
           <div className="flex items-center space-x-2">
             <button
               onClick={loadArchitectures}
-              title="Atualizar lista"
+              title={tr('Atualizar lista', 'Refresh list', 'Actualizar lista')}
               className={`p-1.5 rounded-md border transition-colors ${
                 isLight
                   ? 'border-slate-200 hover:bg-slate-100 text-slate-600'
@@ -209,11 +225,12 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
               className="flex items-center space-x-1.5 bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-md text-xs font-semibold shadow-sm transition-all"
             >
               <Plus className="w-4 h-4" />
-              <span>Nova Arquitetura</span>
+              <span>{tr('Nova Arquitetura', 'New Architecture', 'Nueva Arquitectura')}</span>
             </button>
 
             <button
               onClick={onClose}
+              title={tr('Fechar', 'Close', 'Cerrar')}
               className={`p-1.5 rounded-md transition-colors ${
                 isLight ? 'hover:bg-slate-200 text-slate-600 hover:text-slate-900' : 'hover:bg-white/10 text-slate-400 hover:text-slate-200'
               }`}
@@ -235,7 +252,11 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
             <div className="flex items-center space-x-2">
               <Cloud className="w-4 h-4 shrink-0 text-amber-500" />
               <span>
-                Cadastre-se com e-mail e senha para salvar suas arquiteturas na nuvem e acessá-las de qualquer computador.
+                {tr(
+                  'Cadastre-se com e-mail e senha para salvar suas arquiteturas na nuvem e acessá-las de qualquer computador.',
+                  'Sign up with email and password to save your architectures to the cloud and access them from any computer.',
+                  'Regístrate con correo y contraseña para guardar tus arquitecturas en la nube y acceder a ellas desde cualquier equipo.'
+                )}
               </span>
             </div>
             {onOpenAuthModal && (
@@ -247,7 +268,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
                 className="shrink-0 ml-3 flex items-center space-x-1 px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white font-semibold text-[11px] shadow-sm transition-all"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Entrar / Cadastrar</span>
+                <span>{tr('Entrar / Cadastrar', 'Sign In / Sign Up', 'Entrar / Registrarse')}</span>
               </button>
             )}
           </div>
@@ -258,7 +279,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
           isLight ? 'border-slate-100 bg-white' : 'border-white/5 bg-white/[0.02]'
         }`}>
           <div className="flex items-center space-x-1.5">
-            <span className={`text-[11px] font-semibold ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>Filtrar:</span>
+            <span className={`text-[11px] font-semibold ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>{tr('Filtrar:', 'Filter:', 'Filtrar:')}</span>
             <button
               onClick={() => setFilter('all')}
               className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
@@ -267,7 +288,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
                   : isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-white'
               }`}
             >
-              Todas ({items.length})
+              {tr('Todas', 'All', 'Todas')} ({items.length})
             </button>
             <button
               onClick={() => setFilter('cloud')}
@@ -277,7 +298,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
                   : isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-white'
               }`}
             >
-              Nuvem Firestore ({items.filter((i) => i.source === 'cloud').length})
+              {tr('Nuvem Firestore', 'Firestore Cloud', 'Nube Firestore')} ({items.filter((i) => i.source === 'cloud').length})
             </button>
             <button
               onClick={() => setFilter('local')}
@@ -305,10 +326,14 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
             <div className={`py-16 text-center space-y-3 ${isLight ? 'text-slate-500' : 'text-slate-500'}`}>
               <HardDrive className={`w-10 h-10 mx-auto ${isLight ? 'text-slate-400' : 'text-slate-600'}`} />
               <p className={`text-xs font-medium ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
-                Nenhuma arquitetura encontrada neste filtro.
+                {tr('Nenhuma arquitetura encontrada neste filtro.', 'No architectures found for this filter.', 'No se encontraron arquitecturas con este filtro.')}
               </p>
               <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-600'}`}>
-                Clique no menu "Salvar Arquitetura" na barra superior para salvar seu projeto atual.
+                {tr(
+                  'Clique no menu "Salvar Arquitetura" na barra superior para salvar seu projeto atual.',
+                  'Click "Save Architecture" in the top bar to save your current project.',
+                  'Haz clic en "Guardar Arquitectura" en la barra superior para guardar tu proyecto actual.'
+                )}
               </p>
             </div>
           ) : (
@@ -340,7 +365,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
                           {item.source === 'cloud' ? (
                             <>
                               <Cloud className="w-3 h-3 text-blue-500" />
-                              <span>Nuvem</span>
+                              <span>{tr('Nuvem', 'Cloud', 'Nube')}</span>
                             </>
                           ) : (
                             <>
@@ -358,7 +383,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
                           }`}
                         >
                           <Layers className="w-3 h-3" />
-                          <span>{item.nodeCount} Recursos</span>
+                          <span>{item.nodeCount} {tr('Recursos', 'Resources', 'Recursos')}</span>
                         </span>
                       </div>
 
@@ -366,7 +391,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
                         {item.source === 'local' && currentUser && (
                           <button
                             onClick={(e) => handleSyncToCloud(e, item)}
-                            title="Sincronizar com a Nuvem Firestore"
+                            title={tr('Sincronizar com a Nuvem Firestore', 'Sync with Firestore Cloud', 'Sincronizar con la Nube Firestore')}
                             className={`p-1 rounded transition-colors ${
                               isLight
                                 ? 'text-slate-400 hover:text-blue-600 hover:bg-blue-50'
@@ -379,7 +404,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
 
                         <button
                           onClick={(e) => handleDelete(e, item)}
-                          title="Excluir Arquitetura"
+                          title={tr('Excluir Arquitetura', 'Delete Architecture', 'Eliminar Arquitectura')}
                           className={`p-1 rounded transition-colors ${
                             isLight
                               ? 'text-slate-400 hover:text-red-600 hover:bg-red-50'
@@ -418,8 +443,8 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
                     <span className="flex items-center space-x-1">
                       <Calendar className={`w-3 h-3 ${isLight ? 'text-slate-500' : 'text-slate-600'}`} />
                       <span>
-                        {new Date(item.updatedAt).toLocaleDateString()}{' '}
-                        {new Date(item.updatedAt).toLocaleTimeString([], {
+                        {new Date(item.updatedAt).toLocaleDateString(locale)}{' '}
+                        {new Date(item.updatedAt).toLocaleTimeString(locale, {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
@@ -433,7 +458,7 @@ export const SavedArchitecturesModal: React.FC<SavedArchitecturesModalProps> = (
                           : 'text-blue-400 group-hover:text-blue-300'
                       }`}
                     >
-                      <span>Abrir</span>
+                      <span>{tr('Abrir', 'Open', 'Abrir')}</span>
                       <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>

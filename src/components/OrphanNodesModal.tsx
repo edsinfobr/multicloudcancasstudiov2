@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Unlink, Trash2, X } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export interface OrphanNodesModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export const OrphanNodesModal: React.FC<OrphanNodesModalProps> = ({
   onCancel,
   theme = 'dark'
 }) => {
+  const { tr } = useLanguage();
   if (!isOpen) return null;
   const isLight = theme === 'light';
 
@@ -40,9 +42,11 @@ export const OrphanNodesModal: React.FC<OrphanNodesModalProps> = ({
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold">Gestão de Nós e Containers</h3>
+              <h3 className="text-sm font-bold">
+                {tr('Gestão de Nós e Containers', 'Node & Container Management', 'Gestión de Nodos y Contenedores')}
+              </h3>
               <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-                Prevenção de nós órfãos e integridade lógica
+                {tr('Prevenção de nós órfãos e integridade lógica', 'Orphan node prevention and logical integrity', 'Prevención de nodos huérfanos e integridad lógica')}
               </p>
             </div>
           </div>
@@ -59,11 +63,23 @@ export const OrphanNodesModal: React.FC<OrphanNodesModalProps> = ({
         {/* Content */}
         <div className="p-5 space-y-3">
           <p className="text-xs leading-relaxed">
-            O container <strong className="text-blue-500 font-bold">{containerNames.join(', ')}</strong> contém{' '}
-            <strong className="text-amber-500 font-bold">{containedNodesCount} recurso(s)</strong> vinculado(s).
+            {tr('O container', 'The container', 'El contenedor')}{' '}
+            <strong className="text-blue-500 font-bold">{containerNames.join(', ')}</strong>{' '}
+            {tr('contém', 'contains', 'contiene')}{' '}
+            <strong className="text-amber-500 font-bold">
+              {containedNodesCount}{' '}
+              {containedNodesCount === 1
+                ? tr('recurso', 'resource', 'recurso')
+                : tr('recursos', 'resources', 'recursos')}
+            </strong>{' '}
+            {tr('vinculado(s).', 'linked.', 'vinculado(s).')}
           </p>
           <p className={`text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'} leading-relaxed`}>
-            Como deseja prosseguir com a exclusão para garantir a consistência da topologia?
+            {tr(
+              'Como deseja prosseguir com a exclusão para garantir a consistência da topologia?',
+              'How would you like to proceed with deletion to maintain topology consistency?',
+              '¿Cómo deseas continuar con la eliminación para mantener la consistencia de la topología?'
+            )}
           </p>
 
           <div className="pt-2 space-y-2.5">
@@ -82,10 +98,14 @@ export const OrphanNodesModal: React.FC<OrphanNodesModalProps> = ({
               </div>
               <div className="flex-1">
                 <div className="text-xs font-bold text-blue-600 dark:text-blue-400">
-                  Desvincular e Manter Recursos
+                  {tr('Desvincular e Manter Recursos', 'Unlink & Keep Resources', 'Desvincular y Mantener Recursos')}
                 </div>
                 <div className={`text-[11px] mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                  Remove apenas o container. Os recursos permanecem no canvas e suas referências são desvinculadas com segurança.
+                  {tr(
+                    'Remove apenas o container. Os recursos permanecem no canvas e suas referências são desvinculadas com segurança.',
+                    'Removes only the container. Resources remain on the canvas and their references are safely unlinked.',
+                    'Elimina solo el contenedor. Los recursos permanecen en el lienzo y sus referencias se desvinculan de forma segura.'
+                  )}
                 </div>
               </div>
             </button>
@@ -105,10 +125,14 @@ export const OrphanNodesModal: React.FC<OrphanNodesModalProps> = ({
               </div>
               <div className="flex-1">
                 <div className="text-xs font-bold text-rose-600 dark:text-rose-400">
-                  Excluir em Cascata (Cascade Delete)
+                  {tr('Excluir em Cascata (Cascade Delete)', 'Cascade Delete', 'Eliminar en Cascada (Cascade Delete)')}
                 </div>
                 <div className={`text-[11px] mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                  Exclui o container e todos os {containedNodesCount} recursos e conexões que estavam dentro dele.
+                  {tr(
+                    `Exclui o container e todos os ${containedNodesCount} recursos e conexões que estavam dentro dele.`,
+                    `Deletes the container along with all ${containedNodesCount} resources and connections inside it.`,
+                    `Elimina el contenedor y todos los ${containedNodesCount} recursos y conexiones que estaban dentro.`
+                  )}
                 </div>
               </div>
             </button>
@@ -127,7 +151,7 @@ export const OrphanNodesModal: React.FC<OrphanNodesModalProps> = ({
                 : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-300'
             }`}
           >
-            Cancelar
+            {tr('Cancelar', 'Cancel', 'Cancelar')}
           </button>
         </div>
       </div>

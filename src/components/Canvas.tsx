@@ -8,6 +8,7 @@ import { Trash2, Copy, Move, ZoomIn, ZoomOut, Maximize2, CheckSquare, Link as Li
 import { PresentationHud } from './PresentationHud';
 import { fitDiagramToContainer } from '../utils/canvasNavigation';
 import { OrphanNodesModal } from './OrphanNodesModal';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export type GridPatternType = 'lines' | 'dots' | 'cross' | 'dense' | 'none';
 
@@ -108,7 +109,45 @@ export const Canvas: React.FC<CanvasProps> = ({
   onUndo,
   onRedo
 }) => {
+  const { locale, tr } = useLanguage();
   const isLight = theme === 'light';
+  const gridOptions: Array<{
+    id: GridPatternType;
+    label: string;
+    desc: string;
+    icon: React.ReactNode;
+  }> = [
+    {
+      id: 'lines',
+      label: tr('Quadriculado', 'Grid Lines', 'Cuadrícula'),
+      desc: tr('Grade técnica com linhas contínuas', 'Technical grid with continuous lines', 'Cuadrícula técnica con líneas continuas'),
+      icon: <Grid className="w-4 h-4 text-blue-500" />
+    },
+    {
+      id: 'dots',
+      label: tr('Pontilhado', 'Dotted', 'Punteada'),
+      desc: tr('Pontos discretos nas interseções', 'Subtle dots at intersections', 'Puntos discretos en las intersecciones'),
+      icon: <CircleDot className="w-4 h-4 text-purple-500" />
+    },
+    {
+      id: 'cross',
+      label: tr('Cruzes', 'Crosshair', 'Cruces'),
+      desc: tr('Retículo com cruzes de precisão (+)', 'Precision crosshair reticle (+)', 'Retícula con cruces de precisión (+)') ,
+      icon: <Hash className="w-4 h-4 text-emerald-500" />
+    },
+    {
+      id: 'dense',
+      label: tr('Milimetrado', 'Millimeter', 'Milimetrada'),
+      desc: tr('Grade fina detalhada com subdivisões', 'Fine detailed grid with subdivisions', 'Cuadrícula fina detallada con subdivisiones'),
+      icon: <LayoutGrid className="w-4 h-4 text-amber-500" />
+    },
+    {
+      id: 'none',
+      label: tr('Em Branco (Liso)', 'Blank (Plain)', 'En Blanco (Liso)'),
+      desc: tr('Fundo 100% limpo sem grade', '100% clean background without grid', 'Fondo 100% limpio sin cuadrícula'),
+      icon: <Square className="w-4 h-4 text-slate-400" />
+    }
+  ];
   const [snapToGrid, setSnapToGrid] = useState<boolean>(true);
   const [gridType, setGridType] = useState<GridPatternType>(() => {
     if (typeof window !== 'undefined') {
@@ -1377,14 +1416,15 @@ export const Canvas: React.FC<CanvasProps> = ({
     const singleProvider = targetNodes.length > 0 && targetNodes.every((n) => n.provider === targetNodes[0]?.provider) 
       ? targetNodes[0]?.provider 
       : null;
-    const isCloudGroup = singleProvider && ['aws', 'azure', 'gcp', 'oci'].includes(singleProvider);
-    const cloudNames: Record<string, string> = { aws: 'AWS', azure: 'Azure', gcp: 'GCP', oci: 'OCI' };
-    const brandColors: Record<string, string> = { aws: '#FF9900', azure: '#0078D4', gcp: '#4285F4', oci: '#F80000' };
+    const isCloudGroup = singleProvider && ['aws', 'azure', 'gcp', 'oci', 'magalu', 'huawei', 'alibaba'].includes(singleProvider);
+    const cloudNames: Record<string, string> = { aws: 'AWS', azure: 'Azure', gcp: 'GCP', oci: 'OCI', magalu: 'MGC', huawei: 'Huawei Cloud', alibaba: 'Alibaba Cloud' };
+    const brandColors: Record<string, string> = { aws: '#FF9900', azure: '#0078D4', gcp: '#4285F4', oci: '#F80000', magalu: '#0086FF', huawei: '#CF0A2C', alibaba: '#FF6A00' };
 
     const groupProvider = singleProvider || targetNodes[0]?.provider || targetContainers[0]?.provider || diagram.primaryProvider || 'generic';
+    const itemCount = targetNodes.length + targetContainers.length;
     const groupName = isCloudGroup 
       ? cloudNames[singleProvider] 
-      : `Grupo (${targetNodes.length + targetContainers.length} componentes)`;
+      : tr(`Grupo (${itemCount} componentes)`, `Group (${itemCount} components)`, `Grupo (${itemCount} componentes)`);
 
     const groupContainer: DiagramContainer = {
       id: isCloudGroup ? `cloud_group_${singleProvider}_${Date.now()}` : `group_${Date.now()}`,
@@ -1530,21 +1570,31 @@ export const Canvas: React.FC<CanvasProps> = ({
           <span className="text-xs font-semibold">
             {connectingSourceId ? (
               <>
-                Ligar a partir de <strong className="text-white font-bold">{diagram.nodes.find((n) => n.id === connectingSourceId)?.name}</strong>: Clique no componente de destino (ex: EC2, Banco de Dados).
+                {tr('Ligar a partir de', 'Connect from', 'Conectar desde')}{' '}
+                <strong className="text-white font-bold">{diagram.nodes.find((n) => n.id === connectingSourceId)?.name}</strong>
+                {tr(
+                  ': Clique no componente de destino (ex: EC2, Banco de Dados).',
+                  ': Click the target component (e.g. EC2, Database).',
+                  ': Haz clic en el componente de destino (ej: EC2, Base de Datos).'
+                )}
               </>
             ) : (
-              <>Clique no <strong>primeiro componente</strong> (ex: Load Balancer) para iniciar a ligação.</>
+              <>
+                {tr('Clique no', 'Click the', 'Haz clic en el')}{' '}
+                <strong>{tr('primeiro componente', 'first component', 'primer componente')}</strong>{' '}
+                {tr('(ex: Load Balancer) para iniciar a ligação.', '(e.g. Load Balancer) to start connecting.', '(ej: Load Balancer) para iniciar la conexión.')}
+              </>
             )}
           </span>
 
           {/* Active Routing Selector for New Connection */}
           <div className="flex items-center space-x-1 pl-2 border-l border-blue-400/30">
-            <span className="text-[10px] uppercase font-bold text-blue-300">Traçado:</span>
+            <span className="text-[10px] uppercase font-bold text-blue-300">{tr('Traçado:', 'Routing:', 'Trazado:')}</span>
             {[
-              { id: 'curved', label: 'Curva', icon: Spline },
-              { id: 'orthogonal', label: 'Ortogonal', icon: CornerDownRight },
-              { id: 'straight', label: 'Reta', icon: Minus },
-              { id: 'arc', label: 'Arco', icon: Waypoints }
+              { id: 'curved', label: tr('Curva', 'Curved', 'Curva'), icon: Spline },
+              { id: 'orthogonal', label: tr('Ortogonal', 'Orthogonal', 'Ortogonal'), icon: CornerDownRight },
+              { id: 'straight', label: tr('Reta', 'Straight', 'Recta'), icon: Minus },
+              { id: 'arc', label: tr('Arco', 'Arc', 'Arco'), icon: Waypoints }
             ].map((m) => {
               const Icon = m.icon;
               const isAct = preferredLineType === m.id;
@@ -1558,7 +1608,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                       ? 'bg-blue-500 text-white shadow-sm ring-1 ring-white/50'
                       : 'bg-white/10 hover:bg-white/20 text-blue-200'
                   }`}
-                  title={`Definir traçado ${m.label}`}
+                  title={tr(`Definir traçado ${m.label}`, `Set ${m.label} routing`, `Definir trazado ${m.label}`)}
                 >
                   <Icon className="w-3 h-3" />
                   <span>{m.label}</span>
@@ -1573,10 +1623,10 @@ export const Canvas: React.FC<CanvasProps> = ({
               setIsConnectingMode(false);
             }}
             className="ml-2 bg-white/10 hover:bg-white/20 p-1 px-2 rounded-md text-xs font-medium text-slate-200 flex items-center space-x-1 border border-white/10"
-            title="Cancelar Conexão (Esc)"
+            title={tr('Cancelar Conexão (Esc)', 'Cancel Connection (Esc)', 'Cancelar Conexión (Esc)')}
           >
             <X className="w-3.5 h-3.5 text-red-400" />
-            <span>Cancelar</span>
+            <span>{tr('Cancelar', 'Cancel', 'Cancelar')}</span>
           </button>
         </div>
       )}
@@ -1593,7 +1643,8 @@ export const Canvas: React.FC<CanvasProps> = ({
           }`}>
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
             <span>
-              {selectedNodeIds.length + selectedContainerIds.length || (selectedLinkId ? 1 : 0)} selecionado(s)
+              {selectedNodeIds.length + selectedContainerIds.length || (selectedLinkId ? 1 : 0)}{' '}
+              {tr('selecionado(s)', 'selected', 'seleccionado(s)')}
             </span>
           </div>
 
@@ -1602,10 +1653,10 @@ export const Canvas: React.FC<CanvasProps> = ({
             <button
               onClick={(e) => handleStartConnection(e, selectedNodeIds[0])}
               className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-indigo-600/40 hover:bg-indigo-600/70 text-indigo-200 border border-indigo-500/50 transition-all font-semibold whitespace-nowrap shrink-0"
-              title="Ligar este componente a outro"
+              title={tr('Ligar este componente a outro', 'Connect this component to another', 'Conectar este componente a otro')}
             >
               <Zap className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
-              <span className="whitespace-nowrap">Conectar</span>
+              <span className="whitespace-nowrap">{tr('Conectar', 'Connect', 'Conectar')}</span>
             </button>
           )}
 
@@ -1614,10 +1665,10 @@ export const Canvas: React.FC<CanvasProps> = ({
             <button
               onClick={handleGroup}
               className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/60 text-indigo-200 border border-indigo-500/40 transition-all font-semibold"
-              title="Agrupar componentes selecionados em um novo container (Ctrl+G)"
+              title={tr('Agrupar componentes selecionados em um novo container (Ctrl+G)', 'Group selected components into a new container (Ctrl+G)', 'Agrupar componentes seleccionados en un nuevo contenedor (Ctrl+G)')}
             >
               <FolderPlus className="w-3.5 h-3.5 text-indigo-300" />
-              <span>Agrupar</span>
+              <span>{tr('Agrupar', 'Group', 'Agrupar')}</span>
               <span className="text-[10px] text-indigo-300/80 font-mono ml-1">Ctrl+G</span>
             </button>
           )}
@@ -1627,10 +1678,10 @@ export const Canvas: React.FC<CanvasProps> = ({
             <button
               onClick={handleUngroup}
               className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/50 text-amber-200 border border-amber-500/40 transition-all font-semibold"
-              title="Desagrupar container selecionado (Ctrl+Shift+G)"
+              title={tr('Desagrupar container selecionado (Ctrl+Shift+G)', 'Ungroup selected container (Ctrl+Shift+G)', 'Desagrupar contenedor seleccionado (Ctrl+Shift+G)')}
             >
               <FolderMinus className="w-3.5 h-3.5 text-amber-300" />
-              <span>Desagrupar</span>
+              <span>{tr('Desagrupar', 'Ungroup', 'Desagrupar')}</span>
               <span className="text-[10px] text-amber-300/80 font-mono ml-1">Ctrl+Shift+G</span>
             </button>
           )}
@@ -1649,10 +1700,10 @@ export const Canvas: React.FC<CanvasProps> = ({
                     ? 'bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200'
                     : 'bg-blue-500/15 hover:bg-blue-500/30 text-blue-300 border-blue-500/30'
                 }`}
-                title="Alinhar Nós Horizontalmente (Ajusta todos para o mesmo eixo Y)"
+                title={tr('Alinhar Nós Horizontalmente (Ajusta todos para o mesmo eixo Y)', 'Align Nodes Horizontally (Aligns all to same Y axis)', 'Alinear Nodos Horizontalmente (Ajusta todos al mismo eje Y)')}
               >
                 <Rows className="w-3.5 h-3.5 text-blue-400" />
-                <span>Alinhar Horiz.</span>
+                <span>{tr('Alinhar Horiz.', 'Align Horiz.', 'Alinear Horiz.')}</span>
               </button>
 
               <button
@@ -1664,10 +1715,10 @@ export const Canvas: React.FC<CanvasProps> = ({
                     ? 'bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200'
                     : 'bg-blue-500/15 hover:bg-blue-500/30 text-blue-300 border-blue-500/30'
                 }`}
-                title="Alinhar Nós Verticalmente (Ajusta todos para o mesmo eixo X)"
+                title={tr('Alinhar Nós Verticalmente (Ajusta todos para o mesmo eixo X)', 'Align Nodes Vertically (Aligns all to same X axis)', 'Alinear Nodos Verticalmente (Ajusta todos al mismo eje X)')}
               >
                 <Columns className="w-3.5 h-3.5 text-blue-400" />
-                <span>Alinhar Vert.</span>
+                <span>{tr('Alinhar Vert.', 'Align Vert.', 'Alinear Vert.')}</span>
               </button>
 
               {selectedNodeIds.length >= 3 && (
@@ -1681,9 +1732,9 @@ export const Canvas: React.FC<CanvasProps> = ({
                         ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
                         : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
                     }`}
-                    title="Espaçar Nós Horizontalmente com distâncias iguais"
+                    title={tr('Espaçar Nós Horizontalmente com distâncias iguais', 'Distribute Nodes Horizontally with equal spacing', 'Espaciar Nodos Horizontalmente con distancias iguales')}
                   >
-                    Espaçar H
+                    {tr('Espaçar H', 'Space H', 'Espaciar H')}
                   </button>
                   <button
                     type="button"
@@ -1694,9 +1745,9 @@ export const Canvas: React.FC<CanvasProps> = ({
                         ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
                         : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
                     }`}
-                    title="Espaçar Nós Verticalmente com distâncias iguais"
+                    title={tr('Espaçar Nós Verticalmente com distâncias iguais', 'Distribute Nodes Vertically with equal spacing', 'Espaciar Nodos Verticalmente con distancias iguales')}
                   >
-                    Espaçar V
+                    {tr('Espaçar V', 'Space V', 'Espaciar V')}
                   </button>
                 </>
               )}
@@ -1708,10 +1759,10 @@ export const Canvas: React.FC<CanvasProps> = ({
             <button
               onClick={handleDuplicateSelected}
               className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 border border-blue-500/30 transition-all font-medium"
-              title="Duplicar selecionados (Ctrl+D)"
+              title={tr('Duplicar selecionados (Ctrl+D)', 'Duplicate selected (Ctrl+D)', 'Duplicar seleccionados (Ctrl+D)')}
             >
               <Copy className="w-3.5 h-3.5" />
-              <span>Duplicar</span>
+              <span>{tr('Duplicar', 'Duplicate', 'Duplicar')}</span>
               <span className="text-[10px] text-blue-400/80 font-mono ml-1">Ctrl+D</span>
             </button>
           )}
@@ -1722,13 +1773,13 @@ export const Canvas: React.FC<CanvasProps> = ({
               isLight ? 'border-slate-300' : 'border-white/10'
             }`}>
               <span className={`text-[11px] font-bold mr-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                Traçado:
+                {tr('Traçado:', 'Routing:', 'Trazado:')}
               </span>
               {[
-                { id: 'curved', label: 'Curva', icon: Spline, title: 'Curva Suave (Bézier fluida)' },
-                { id: 'orthogonal', label: 'Ortogonal', icon: CornerDownRight, title: 'Ortogonal 90° (Ângulos retos / Manhattan)' },
-                { id: 'straight', label: 'Reta', icon: Minus, title: 'Reta Direta (Ponto a ponto)' },
-                { id: 'arc', label: 'Arco', icon: Waypoints, title: 'Arco Suave (Curvatura arqueada)' }
+                { id: 'curved', label: tr('Curva', 'Curved', 'Curva'), icon: Spline, title: tr('Curva Suave (Bézier fluida)', 'Smooth Curve (Fluid Bézier)', 'Curva Suave (Bézier fluida)') },
+                { id: 'orthogonal', label: tr('Ortogonal', 'Orthogonal', 'Ortogonal'), icon: CornerDownRight, title: tr('Ortogonal 90° (Ângulos retos / Manhattan)', 'Orthogonal 90° (Right angles / Manhattan)', 'Ortogonal 90° (Ángulos rectos / Manhattan)') },
+                { id: 'straight', label: tr('Reta', 'Straight', 'Recta'), icon: Minus, title: tr('Reta Direta (Ponto a ponto)', 'Straight Line (Point to point)', 'Recta Directa (Punto a punto)') },
+                { id: 'arc', label: tr('Arco', 'Arc', 'Arco'), icon: Waypoints, title: tr('Arco Suave (Curvatura arqueada)', 'Smooth Arc (Arched curvature)', 'Arco Suave (Curvatura arqueada)') }
               ].map((item) => {
                 const Icon = item.icon;
                 const currentLink = diagram.links.find((l) => l.id === selectedLinkId);
@@ -1773,10 +1824,10 @@ export const Canvas: React.FC<CanvasProps> = ({
                           ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
                           : 'bg-amber-500/20 border-amber-500/40 text-amber-200 hover:bg-amber-500/30'
                       }`}
-                      title="Redefinir traçado manual para modo automático"
+                      title={tr('Redefinir traçado manual para modo automático', 'Reset manual routing to automatic mode', 'Restablecer trazado manual al modo automático')}
                     >
                       <RotateCcw className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Redefinir</span>
+                      <span>{tr('Redefinir', 'Reset', 'Restablecer')}</span>
                     </button>
                   );
                 }
@@ -1812,12 +1863,12 @@ export const Canvas: React.FC<CanvasProps> = ({
                     }`}
                     title={
                       isAnim
-                        ? 'Animação de fluxo ativa nesta conexão (Clique para desativar)'
-                        : 'Ativar animação de fluxo (Estilo Draw.io). Ao ativar, os rótulos de conexão são desativados automaticamente.'
+                        ? tr('Animação de fluxo ativa nesta conexão (Clique para desativar)', 'Flow animation active on this connection (Click to disable)', 'Animación de flujo activa en esta conexión (Haz clic para desactivar)')
+                        : tr('Ativar animação de fluxo (Estilo Draw.io). Ao ativar, os rótulos de conexão são desativados automaticamente.', 'Enable flow animation (Draw.io style). Enabling automatically hides connection labels.', 'Activar animación de flujo (Estilo Draw.io). Al activar, las etiquetas de conexión se ocultan automáticamente.')
                     }
                   >
                     <Activity className={`w-3.5 h-3.5 ${isAnim ? 'animate-pulse text-white' : ''}`} />
-                    <span className="whitespace-nowrap">{isAnim ? 'Fluxo: ON' : 'Animar'}</span>
+                    <span className="whitespace-nowrap">{isAnim ? tr('Fluxo: ON', 'Flow: ON', 'Flujo: ON') : tr('Animar', 'Animate', 'Animar')}</span>
                   </button>
                 );
               })()}
@@ -1825,7 +1876,7 @@ export const Canvas: React.FC<CanvasProps> = ({
               <span className={`text-[10px] hidden md:inline ml-1 font-medium ${
                 isLight ? 'text-amber-700' : 'text-amber-400'
               }`}>
-                ✦ Arraste a alça amarela para reposicionar
+                {tr('✦ Arraste a alça amarela para reposicionar', '✦ Drag the yellow handle to reposition', '✦ Arrastra el tirador amarillo para reposicionar')}
               </span>
             </div>
           )}
@@ -1834,20 +1885,20 @@ export const Canvas: React.FC<CanvasProps> = ({
           <button
             onClick={handleDeleteSelected}
             className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/40 text-red-300 border border-red-500/30 transition-all font-medium"
-            title="Excluir selecionados (Delete)"
+            title={tr('Excluir selecionados (Delete)', 'Delete selected (Delete)', 'Eliminar seleccionados (Supr)')}
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Excluir</span>
+            <span>{tr('Excluir', 'Delete', 'Eliminar')}</span>
           </button>
 
           {/* Selecionar Todos */}
           <button
             onClick={handleSelectAll}
             className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-all text-xs font-medium"
-            title="Selecionar Todos (Ctrl+A)"
+            title={tr('Selecionar Todos (Ctrl+A)', 'Select All (Ctrl+A)', 'Seleccionar Todo (Ctrl+A)')}
           >
             <CheckSquare className="w-3.5 h-3.5" />
-            <span>Todos</span>
+            <span>{tr('Todos', 'All', 'Todos')}</span>
             <span className="text-[10px] text-slate-500 font-mono ml-1">Ctrl+A</span>
           </button>
         </div>
@@ -1863,7 +1914,7 @@ export const Canvas: React.FC<CanvasProps> = ({
               : 'bg-[#03045E]/85 border-[#023E8A]/60 text-slate-100 shadow-black/80'
           }`}
         >
-          {/* 2 Botões: Desfazer e Refazer Alterações (Apenas setas) */}
+          {/* Undo & Redo buttons */}
           {(onUndo || onRedo) && (
             <>
               <div className="flex items-center space-x-1">
@@ -1872,8 +1923,8 @@ export const Canvas: React.FC<CanvasProps> = ({
                   id="canvas-btn-undo"
                   disabled={!canUndo}
                   onClick={onUndo}
-                  title="Desfazer alterações (Ctrl+Z)"
-                  aria-label="Desfazer alterações"
+                  title={tr('Desfazer alterações (Ctrl+Z)', 'Undo changes (Ctrl+Z)', 'Deshacer cambios (Ctrl+Z)')}
+                  aria-label={tr('Desfazer alterações', 'Undo changes', 'Deshacer cambios')}
                   className={`p-1.5 rounded-lg border flex items-center justify-center transition-all ${
                     canUndo
                       ? isLight
@@ -1889,8 +1940,8 @@ export const Canvas: React.FC<CanvasProps> = ({
                   id="canvas-btn-redo"
                   disabled={!canRedo}
                   onClick={onRedo}
-                  title="Refazer alterações (Ctrl+Y ou Ctrl+Shift+Z)"
-                  aria-label="Refazer alterações"
+                  title={tr('Refazer alterações (Ctrl+Y ou Ctrl+Shift+Z)', 'Redo changes (Ctrl+Y or Ctrl+Shift+Z)', 'Rehacer cambios (Ctrl+Y o Ctrl+Shift+Z)')}
+                  aria-label={tr('Refazer alterações', 'Redo changes', 'Rehacer cambios')}
                   className={`p-1.5 rounded-lg border flex items-center justify-center transition-all ${
                     canRedo
                       ? isLight
@@ -1920,10 +1971,10 @@ export const Canvas: React.FC<CanvasProps> = ({
                   ? 'bg-white text-[#023E8A] border-[#ADE8F4] hover:bg-[#ADE8F4]/30'
                   : 'bg-[#023E8A]/30 text-slate-300 border-[#023E8A]/40 hover:bg-[#023E8A]/50 hover:text-white'
               }`}
-              title="Ferramenta de Seleção (Atalho: V) - Selecionar e editar elementos"
+              title={tr('Ferramenta de Seleção (Atalho: V) - Selecionar e editar elementos', 'Selection Tool (Shortcut: V) - Select and edit elements', 'Herramienta de Selección (Atajo: V) - Seleccionar y editar elementos')}
             >
               <MousePointer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Seleção</span>
+              <span className="hidden sm:inline">{tr('Seleção', 'Select', 'Selección')}</span>
               <span className={`text-[9px] font-mono px-1 py-0.2 rounded ml-0.5 ${isLight ? 'bg-black/10' : 'bg-white/10'}`}>V</span>
             </button>
 
@@ -1938,10 +1989,10 @@ export const Canvas: React.FC<CanvasProps> = ({
                   ? 'bg-white text-[#023E8A] border-[#ADE8F4] hover:bg-[#ADE8F4]/30'
                   : 'bg-[#023E8A]/30 text-slate-300 border-[#023E8A]/40 hover:bg-[#023E8A]/50 hover:text-white'
               }`}
-              title="Ferramenta Mão Panorâmica (Atalho: H ou segurar Barra de Espaço) - Movimentar todo o desenho livremente para direita, esquerda, cima e baixo"
+              title={tr('Ferramenta Mão Panorâmica (Atalho: H ou segurar Barra de Espaço) - Movimentar todo o desenho livremente', 'Pan Hand Tool (Shortcut: H or hold Spacebar) - Pan freely across the canvas', 'Herramienta Mano Panorámica (Atajo: H o mantener Espacio) - Mover el lienzo libremente')}
             >
               <Hand className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Mão</span>
+              <span className="hidden sm:inline">{tr('Mão', 'Hand', 'Mano')}</span>
               <span className={`text-[9px] font-mono px-1 py-0.2 rounded ml-0.5 ${isLight ? 'bg-black/10' : 'bg-white/10'}`}>H</span>
             </button>
           </div>
@@ -1953,13 +2004,13 @@ export const Canvas: React.FC<CanvasProps> = ({
             <span className={`text-[10px] font-bold uppercase tracking-wider px-1 whitespace-nowrap ${
               isLight ? 'text-slate-500' : 'text-slate-400'
             }`}>
-              Linhas:
+              {tr('Linhas:', 'Lines:', 'Líneas:')}
             </span>
             {[
-              { id: 'curved', label: 'Curva', icon: Spline, title: 'Curva Suave (Bézier fluida)' },
-              { id: 'orthogonal', label: 'Ortogonal', icon: CornerDownRight, title: 'Ortogonal 90° (Ângulos retos / Manhattan)' },
-              { id: 'straight', label: 'Reta', icon: Minus, title: 'Reta Direta (Ponto a ponto)' },
-              { id: 'arc', label: 'Arco', icon: Waypoints, title: 'Arco Suave (Curvatura arqueada)' }
+              { id: 'curved', label: tr('Curva', 'Curved', 'Curva'), icon: Spline, title: tr('Curva Suave (Bézier fluida)', 'Smooth Curve (Fluid Bézier)', 'Curva Suave (Bézier fluida)') },
+              { id: 'orthogonal', label: tr('Ortogonal', 'Orthogonal', 'Ortogonal'), icon: CornerDownRight, title: tr('Ortogonal 90° (Ângulos retos / Manhattan)', 'Orthogonal 90° (Right angles / Manhattan)', 'Ortogonal 90° (Ángulos rectos / Manhattan)') },
+              { id: 'straight', label: tr('Reta', 'Straight', 'Recta'), icon: Minus, title: tr('Reta Direta (Ponto a ponto)', 'Straight Line (Point to point)', 'Recta Directa (Punto a punto)') },
+              { id: 'arc', label: tr('Arco', 'Arc', 'Arco'), icon: Waypoints, title: tr('Arco Suave (Curvatura arqueada)', 'Smooth Arc (Arched curvature)', 'Arco Suave (Curvatura arqueada)') }
             ].map((item) => {
               const Icon = item.icon;
               const isAct = preferredLineType === item.id;
@@ -1975,7 +2026,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                       ? 'bg-white text-[#023E8A] border-[#ADE8F4] hover:bg-[#ADE8F4]/30'
                       : 'bg-[#023E8A]/30 text-slate-300 border-[#023E8A]/40 hover:bg-[#023E8A]/50 hover:text-white'
                   }`}
-                  title={`${item.title} (Clique para definir estilo padrão)`}
+                  title={`${item.title} (${tr('Clique para definir estilo padrão', 'Click to set default style', 'Haz clic para definir estilo predeterminado')})`}
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline whitespace-nowrap">{item.label}</span>
@@ -1992,9 +2043,13 @@ export const Canvas: React.FC<CanvasProps> = ({
                     ? 'bg-[#ADE8F4]/30 text-[#023E8A] border-[#0096C7]/40 hover:bg-[#ADE8F4]/60 shadow-sm'
                     : 'bg-[#023E8A]/40 text-[#48CAE4] border-[#0077B6]/40 hover:bg-[#023E8A]/60 shadow-sm'
                 }`}
-                title={`Aplicar estilo ${preferredLineType} a todas as ${diagram.links.length} ligações do diagrama`}
+                title={tr(
+                  `Aplicar estilo ${preferredLineType} a todas as ${diagram.links.length} ligações do diagrama`,
+                  `Apply ${preferredLineType} style to all ${diagram.links.length} links in the diagram`,
+                  `Aplicar estilo ${preferredLineType} a todas las ${diagram.links.length} conexiones del diagrama`
+                )}
               >
-                <span className="whitespace-nowrap">Aplicar a Todas</span>
+                <span className="whitespace-nowrap">{tr('Aplicar a Todas', 'Apply to All', 'Aplicar a Todas')}</span>
               </button>
             )}
           </div>
@@ -2018,13 +2073,13 @@ export const Canvas: React.FC<CanvasProps> = ({
               }`}
               title={
                 diagram.animateConnections
-                  ? 'Animação de Fluxo Ativa (Estilo Draw.io). Clique para pausar.'
-                  : 'Ativar Animação das Setas de Conexões (Estilo Draw.io / Dan Rezende). Ao ativar, os rótulos de conexões são desativados automaticamente.'
+                  ? tr('Animação de Fluxo Ativa (Estilo Draw.io). Clique para pausar.', 'Flow Animation Active (Draw.io style). Click to pause.', 'Animación de Flujo Activa (Estilo Draw.io). Haz clic para pausar.')
+                  : tr('Ativar Animação das Setas de Conexões (Estilo Draw.io). Ao ativar, os rótulos de conexões são desativados automaticamente.', 'Enable Connection Arrow Flow Animation (Draw.io style). Enabling automatically hides connection labels.', 'Activar Animación de Flechas de Conexión (Estilo Draw.io). Al activar, las etiquetas de conexión se ocultan automáticamente.')
               }
             >
               <Activity className={`w-3.5 h-3.5 shrink-0 ${diagram.animateConnections ? 'animate-pulse text-white' : isLight ? 'text-[#0077B6]' : 'text-[#48CAE4]'}`} />
               <span className="whitespace-nowrap">
-                {diagram.animateConnections ? 'Fluxo: ON' : 'Animar Fluxo'}
+                {diagram.animateConnections ? tr('Fluxo: ON', 'Flow: ON', 'Flujo: ON') : tr('Animar Fluxo', 'Animate Flow', 'Animar Flujo')}
               </span>
             </button>
 
@@ -2043,13 +2098,13 @@ export const Canvas: React.FC<CanvasProps> = ({
               }`}
               title={
                 diagram.showConnectionLabels !== false
-                  ? 'Rótulos e protocolos das conexões visíveis. Clique para ocultar.'
-                  : 'Rótulos e protocolos das conexões ocultados. Clique para exibir.'
+                  ? tr('Rótulos e protocolos das conexões visíveis. Clique para ocultar.', 'Connection labels and protocols visible. Click to hide.', 'Etiquetas y protocolos de conexión visibles. Haz clic para ocultar.')
+                  : tr('Rótulos e protocolos das conexões ocultados. Clique para exibir.', 'Connection labels and protocols hidden. Click to show.', 'Etiquetas y protocolos de conexión ocultos. Haz clic para mostrar.')
               }
             >
               <Tag className={`w-3 h-3 shrink-0 ${diagram.showConnectionLabels !== false ? (isLight ? 'text-blue-600' : 'text-blue-400') : 'text-slate-400 opacity-60'}`} />
               <span className="hidden sm:inline whitespace-nowrap">
-                {diagram.showConnectionLabels !== false ? 'Rótulos' : 'Sem Rótulos'}
+                {diagram.showConnectionLabels !== false ? tr('Rótulos', 'Labels', 'Etiquetas') : tr('Sem Rótulos', 'No Labels', 'Sin Etiquetas')}
               </span>
             </button>
           </div>
@@ -2068,14 +2123,14 @@ export const Canvas: React.FC<CanvasProps> = ({
                 ? 'bg-white text-[#023E8A] border-[#ADE8F4] hover:bg-[#ADE8F4]/30'
                 : 'bg-[#023E8A]/30 text-slate-300 border-[#023E8A]/40 hover:text-white hover:bg-[#023E8A]/50'
             }`}
-            title="Opções de Grade da Lousa (Quadriculado, Pontilhado, Cruzes, Milimetrado, Em Branco)"
+            title={tr('Opções de Grade da Lousa (Quadriculado, Pontilhado, Cruzes, Milimetrado, Em Branco)', 'Canvas Grid Options (Grid Lines, Dotted, Crosshair, Millimeter, Blank)', 'Opciones de Cuadrícula (Cuadrícula, Punteada, Cruces, Milimetrada, En Blanco)')}
           >
             <Grid className={`w-3.5 h-3.5 shrink-0 ${gridType !== 'none' ? (isLight ? 'text-white' : 'text-[#48CAE4]') : 'text-slate-400'}`} />
             <span
               className="whitespace-nowrap inline-block shrink-0"
               style={{ whiteSpace: 'nowrap', display: 'inline-block' }}
             >
-              Grade:&nbsp;{gridType === 'none' ? 'OFF' : GRID_OPTIONS.find((o) => o.id === gridType)?.label || 'ON'}
+              {tr('Grade:', 'Grid:', 'Cuadrícula:')}&nbsp;{gridType === 'none' ? 'OFF' : gridOptions.find((o) => o.id === gridType)?.label || 'ON'}
             </span>
             <ChevronDown className={`w-3 h-3 shrink-0 transition-transform duration-150 ${isGridMenuOpen ? 'rotate-180' : ''}`} />
           </button>
@@ -2092,7 +2147,7 @@ export const Canvas: React.FC<CanvasProps> = ({
             >
               <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-200 dark:border-white/10">
                 <span className={`text-[10px] font-bold uppercase tracking-wider ${isLight ? 'text-slate-700' : 'text-slate-400'}`}>
-                  Estilos de Grade da Lousa
+                  {tr('Estilos de Grade da Lousa', 'Canvas Grid Styles', 'Estilos de Cuadrícula')}
                 </span>
                 <span className={`text-[9px] font-mono px-1 rounded ${isLight ? 'bg-slate-100 text-slate-600' : 'bg-white/10 text-slate-400'}`}>
                   24px
@@ -2100,7 +2155,7 @@ export const Canvas: React.FC<CanvasProps> = ({
               </div>
 
               <div className="space-y-1">
-                {GRID_OPTIONS.map((opt) => {
+                {gridOptions.map((opt) => {
                   const isSelected = gridType === opt.id;
                   return (
                     <button
@@ -2159,7 +2214,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                 >
                   <div className="flex items-center space-x-1.5">
                     <Magnet className={`w-3.5 h-3.5 ${snapToGrid ? 'text-amber-500' : 'text-slate-400'}`} />
-                    <span>Atrair para Grade (Snap)</span>
+                    <span>{tr('Atrair para Grade (Snap)', 'Snap to Grid', 'Ajustar a Cuadrícula (Snap)')}</span>
                   </div>
                   <span className="text-[10px] font-bold font-mono px-1 rounded bg-black/10 dark:bg-white/10">
                     {snapToGrid ? 'ON' : 'OFF'}
@@ -2176,7 +2231,7 @@ export const Canvas: React.FC<CanvasProps> = ({
             className={`p-1 rounded-md transition-colors font-bold ${
               isLight ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/10 text-slate-300'
             }`}
-            title="Diminuir Zoom (Mouse wheel)"
+            title={tr('Diminuir Zoom (Roda do mouse)', 'Zoom Out (Mouse wheel)', 'Alejar (Rueda del ratón)')}
           >
             <ZoomOut className="w-4 h-4" />
           </button>
@@ -2189,7 +2244,7 @@ export const Canvas: React.FC<CanvasProps> = ({
             className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold ${
               isLight ? 'hover:bg-[#ADE8F4]/30 text-[#0077B6]' : 'hover:bg-[#023E8A]/40 text-[#48CAE4]'
             }`}
-            title="Resetar Zoom (100%) e Posição Inicial"
+            title={tr('Resetar Zoom (100%) e Posição Inicial', 'Reset Zoom (100%) and Initial Position', 'Restablecer Zoom (100%) y Posición Inicial')}
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -2199,7 +2254,7 @@ export const Canvas: React.FC<CanvasProps> = ({
             className={`p-1 rounded-md transition-colors font-bold ${
               isLight ? 'hover:bg-slate-100 text-slate-700' : 'hover:bg-white/10 text-slate-300'
             }`}
-            title="Aumentar Zoom (Mouse wheel)"
+            title={tr('Aumentar Zoom (Roda do mouse)', 'Zoom In (Mouse wheel)', 'Acercar (Rueda del ratón)')}
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -2211,7 +2266,7 @@ export const Canvas: React.FC<CanvasProps> = ({
             className={`p-1 rounded-md transition-colors text-[10px] uppercase font-semibold flex items-center space-x-1 ${
               isLight ? 'hover:bg-slate-100 text-slate-600 hover:text-slate-900' : 'hover:bg-white/10 text-slate-400 hover:text-slate-200'
             }`}
-            title="Ajustar e Centralizar Desenho à Tela"
+            title={tr('Ajustar e Centralizar Desenho à Tela', 'Fit and Center Diagram to Screen', 'Ajustar y Centrar Diagrama a la Pantalla')}
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>
@@ -2718,7 +2773,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                           className={`border rounded px-1.5 py-0.5 text-xs outline-none w-28 ${
                             isLight ? 'bg-slate-100 border-blue-500 text-slate-950' : 'bg-black/60 border-blue-500 text-slate-100'
                           }`}
-                          title="Nome do Container"
+                          title={tr('Nome do Container', 'Container Name', 'Nombre del Contenedor')}
                         />
                         {(c.type === 'vpc' || c.type === 'subnet' || c.cidrBlock !== undefined) && (
                           <input
@@ -2733,7 +2788,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                             className={`border rounded px-1.5 py-0.5 text-[11px] font-mono font-bold outline-none w-28 ${
                               isLight ? 'bg-slate-100 border-blue-500 text-blue-900' : 'bg-black/60 border-blue-500 text-emerald-400'
                             }`}
-                            title="Range IP (CIDR)"
+                            title={tr('Range IP (CIDR)', 'IP Range (CIDR)', 'Rango IP (CIDR)')}
                           />
                         )}
                         <button
@@ -2741,7 +2796,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                           onClick={handleSaveContainerInfo}
                           className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-600 text-white hover:bg-blue-700 cursor-pointer shadow-xs"
                         >
-                          Salvar
+                          {tr('Salvar', 'Save', 'Guardar')}
                         </button>
                       </div>
                     ) : (
@@ -2758,7 +2813,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                               isLight ? 'bg-slate-100 text-slate-600' : 'bg-white/10 text-slate-400'
                             }`}>
                               {c.type === 'region'
-                                ? 'REGION'
+                                ? tr('REGIÃO', 'REGION', 'REGIÓN')
                                 : c.type === 'ai_stack'
                                 ? 'AI STACK'
                                 : c.type === 'on_premise'
@@ -2772,7 +2827,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                                 : c.type === 'asg'
                                 ? 'ASG'
                                 : c.type === 'generic'
-                                ? 'GENÉRICO'
+                                ? tr('GENÉRICO', 'GENERIC', 'GENÉRICO')
                                 : c.type.replace(/_/g, ' ')}
                             </span>
                           )}
@@ -2792,7 +2847,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                                 ? 'bg-blue-50/90 border-blue-300 text-blue-800 hover:bg-blue-100 shadow-xs'
                                 : 'bg-blue-950/40 border-blue-500/30 text-sky-300 hover:bg-blue-900/50 shadow-xs'
                             }`}
-                            title="Range IP (CIDR) - Clique duplo ou clique aqui para editar"
+                            title={tr('Range IP (CIDR) - Clique duplo ou clique aqui para editar', 'IP Range (CIDR) - Double-click or click here to edit', 'Rango IP (CIDR) - Doble clic o clic aquí para editar')}
                           >
                             <Network className="w-3 h-3 text-sky-500 shrink-0" />
                             <span>{c.cidrBlock || (c.type === 'vpc' ? '10.0.0.0/16' : c.type === 'subnet' ? '10.0.1.0/24' : '')}</span>
@@ -2813,10 +2868,10 @@ export const Canvas: React.FC<CanvasProps> = ({
                     handleUngroup();
                   }}
                   className="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/40 flex items-center space-x-1 shadow-md transition-all hover:scale-105"
-                  title="Desagrupar este container (Ctrl+Shift+G)"
+                  title={tr('Desagrupar este container (Ctrl+Shift+G)', 'Ungroup this container (Ctrl+Shift+G)', 'Desagrupar este contenedor (Ctrl+Shift+G)')}
                 >
                   <FolderMinus className="w-3 h-3 text-amber-300" />
-                  <span>Desagrupar</span>
+                  <span>{tr('Desagrupar', 'Ungroup', 'Desagrupar')}</span>
                 </button>
               )}
 
@@ -2826,42 +2881,42 @@ export const Canvas: React.FC<CanvasProps> = ({
                   <div
                     onMouseDown={(e) => handleMouseDownResize(e, c.id, 'nw')}
                     className="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 bg-amber-400 border-2 border-[#12141A] rounded-full cursor-nwse-resize z-20 hover:scale-125 transition-transform shadow-md"
-                    title="Redimensionar Canto Superior Esquerdo"
+                    title={tr('Redimensionar Canto Superior Esquerdo', 'Resize Top-Left Corner', 'Redimensionar Esquina Superior Izquierda')}
                   />
                   <div
                     onMouseDown={(e) => handleMouseDownResize(e, c.id, 'ne')}
                     className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-amber-400 border-2 border-[#12141A] rounded-full cursor-nesw-resize z-20 hover:scale-125 transition-transform shadow-md"
-                    title="Redimensionar Canto Superior Direito"
+                    title={tr('Redimensionar Canto Superior Direito', 'Resize Top-Right Corner', 'Redimensionar Esquina Superior Derecha')}
                   />
                   <div
                     onMouseDown={(e) => handleMouseDownResize(e, c.id, 'se')}
                     className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 bg-amber-400 border-2 border-[#12141A] rounded-full cursor-nwse-resize z-20 hover:scale-125 transition-transform shadow-md"
-                    title="Redimensionar Canto Inferior Direito"
+                    title={tr('Redimensionar Canto Inferior Direito', 'Resize Bottom-Right Corner', 'Redimensionar Esquina Inferior Derecha')}
                   />
                   <div
                     onMouseDown={(e) => handleMouseDownResize(e, c.id, 'sw')}
                     className="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 bg-amber-400 border-2 border-[#12141A] rounded-full cursor-nesw-resize z-20 hover:scale-125 transition-transform shadow-md"
-                    title="Redimensionar Canto Inferior Esquerdo"
+                    title={tr('Redimensionar Canto Inferior Esquerdo', 'Resize Bottom-Left Corner', 'Redimensionar Esquina Inferior Izquierda')}
                   />
                   <div
                     onMouseDown={(e) => handleMouseDownResize(e, c.id, 'n')}
                     className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-amber-400 border-2 border-[#12141A] rounded-full cursor-ns-resize z-20 hover:scale-125 transition-transform shadow-md"
-                    title="Redimensionar Altura Superior"
+                    title={tr('Redimensionar Altura Superior', 'Resize Top Edge', 'Redimensionar Altura Superior')}
                   />
                   <div
                     onMouseDown={(e) => handleMouseDownResize(e, c.id, 's')}
                     className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-amber-400 border-2 border-[#12141A] rounded-full cursor-ns-resize z-20 hover:scale-125 transition-transform shadow-md"
-                    title="Redimensionar Altura Inferior"
+                    title={tr('Redimensionar Altura Inferior', 'Resize Bottom Edge', 'Redimensionar Altura Inferior')}
                   />
                   <div
                     onMouseDown={(e) => handleMouseDownResize(e, c.id, 'w')}
                     className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-3.5 h-3.5 bg-amber-400 border-2 border-[#12141A] rounded-full cursor-ew-resize z-20 hover:scale-125 transition-transform shadow-md"
-                    title="Redimensionar Largura Esquerda"
+                    title={tr('Redimensionar Largura Esquerda', 'Resize Left Edge', 'Redimensionar Ancho Izquierdo')}
                   />
                   <div
                     onMouseDown={(e) => handleMouseDownResize(e, c.id, 'e')}
                     className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-3.5 h-3.5 bg-amber-400 border-2 border-[#12141A] rounded-full cursor-ew-resize z-20 hover:scale-125 transition-transform shadow-md"
-                    title="Redimensionar Largura Direita"
+                    title={tr('Redimensionar Largura Direita', 'Resize Right Edge', 'Redimensionar Ancho Derecho')}
                   />
                 </>
               )}
@@ -3001,10 +3056,10 @@ export const Canvas: React.FC<CanvasProps> = ({
                   type="button"
                   onClick={(e) => handleStartConnection(e, node.id)}
                   className="interactive-control absolute -bottom-3.5 left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-600 hover:bg-blue-500 text-white border border-blue-300 shadow-lg flex items-center space-x-1 transition-transform hover:scale-110 whitespace-nowrap"
-                  title="Criar conexão a partir deste componente"
+                  title={tr('Criar conexão a partir deste componente', 'Create connection from this component', 'Crear conexión desde este componente')}
                 >
                   <Zap className="w-2.5 h-2.5 text-amber-300 fill-amber-300" />
-                  <span>Ligar</span>
+                  <span>{tr('Ligar', 'Connect', 'Conectar')}</span>
                 </button>
               )}
 
@@ -3013,7 +3068,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                 <div className="connection-target-overlay absolute inset-0 rounded-xl ring-4 ring-emerald-400 bg-emerald-500/25 flex flex-col items-center justify-center z-30 backdrop-blur-[1px] animate-pulse">
                   <span className="bg-emerald-600 text-white font-bold text-[9px] px-2 py-0.5 rounded shadow-md flex items-center space-x-1 whitespace-nowrap">
                     <ArrowRight className="w-3 h-3" />
-                    <span>Ligar Aqui</span>
+                    <span>{tr('Ligar Aqui', 'Connect Here', 'Conectar Aquí')}</span>
                   </span>
                 </div>
               )}
@@ -3036,7 +3091,7 @@ export const Canvas: React.FC<CanvasProps> = ({
               <Sparkles className="w-4 h-4 text-blue-400 animate-spin" style={{ animationDuration: '3s' }} />
             </div>
             <span className="text-[9px] font-extrabold uppercase tracking-wider text-blue-400 text-center">
-              Soltar para Adicionar
+              {tr('Soltar para Adicionar', 'Drop to Add', 'Soltar para Añadir')}
             </span>
             <span className="text-[8px] font-mono text-blue-300/80 mt-0.5">
               X: {dragOverPos.x} Y: {dragOverPos.y}
@@ -3075,7 +3130,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                 <span className={`text-[10px] font-bold uppercase tracking-wider ${
                   isLight ? 'text-blue-700' : 'text-blue-400'
                 }`}>
-                  Carimbo do Diagrama
+                  {tr('Carimbo do Diagrama', 'Diagram Stamp', 'Sello del Diagrama')}
                 </span>
               </div>
               {!isPresentationMode && onOpenMetadataModal && (
@@ -3090,30 +3145,30 @@ export const Canvas: React.FC<CanvasProps> = ({
                       ? 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-300'
                       : 'opacity-80 group-hover:opacity-100 bg-blue-600/20 hover:bg-blue-600/50 text-blue-300 border border-blue-500/30'
                   }`}
-                  title="Editar Dados (Autor, Cargo, Data, Projeto)"
+                  title={tr('Editar Dados (Autor, Cargo, Data, Projeto)', 'Edit Details (Author, Role, Date, Project)', 'Editar Datos (Autor, Cargo, Fecha, Proyecto)')}
                 >
-                  Editar
+                  {tr('Editar', 'Edit', 'Editar')}
                 </button>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
               <div className={`col-span-2 pb-1 border-b ${isLight ? 'border-slate-200' : 'border-white/5'}`}>
-                <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>Projeto</span>
+                <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>{tr('Projeto', 'Project', 'Proyecto')}</span>
                 <span className={`font-bold truncate block ${isLight ? 'text-slate-950' : 'text-white'}`}>
-                  {diagram.metadata?.project || diagram.title || 'Projeto Cloud'}
+                  {diagram.metadata?.project || diagram.title || tr('Projeto Cloud', 'Cloud Project', 'Proyecto Cloud')}
                 </span>
               </div>
 
               <div>
-                <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>Autor</span>
+                <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>{tr('Autor', 'Author', 'Autor')}</span>
                 <span className={`font-bold truncate block ${isLight ? 'text-slate-950' : 'text-slate-200'}`}>
                   {diagram.metadata?.author || '—'}
                 </span>
               </div>
 
               <div>
-                <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>Cargo</span>
+                <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>{tr('Cargo', 'Role', 'Cargo')}</span>
                 <span className={`font-bold truncate block ${isLight ? 'text-slate-950' : 'text-slate-200'}`}>
                   {diagram.metadata?.role || '—'}
                 </span>
@@ -3121,7 +3176,7 @@ export const Canvas: React.FC<CanvasProps> = ({
 
               {diagram.metadata?.company && (
                 <div className={`col-span-2 pt-1 border-t ${isLight ? 'border-slate-200' : 'border-white/5'}`}>
-                  <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>Organização</span>
+                  <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>{tr('Organização', 'Organization', 'Organización')}</span>
                   <span className={`font-bold truncate block ${isLight ? 'text-slate-950' : 'text-slate-200'}`}>
                     {diagram.metadata.company}
                   </span>
@@ -3129,9 +3184,9 @@ export const Canvas: React.FC<CanvasProps> = ({
               )}
 
               <div className={`col-span-2 pt-1 border-t ${isLight ? 'border-slate-200' : 'border-white/5'}`}>
-                <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>Data</span>
+                <span className={`block text-[9px] uppercase font-bold tracking-wider ${isLight ? 'text-slate-800' : 'text-slate-400'}`}>{tr('Data', 'Date', 'Fecha')}</span>
                 <span className={`font-bold truncate block ${isLight ? 'text-slate-950' : 'text-slate-300'}`}>
-                  {diagram.metadata?.date || new Date().toLocaleDateString('pt-BR')}
+                  {diagram.metadata?.date || new Date().toLocaleDateString(locale)}
                 </span>
               </div>
 

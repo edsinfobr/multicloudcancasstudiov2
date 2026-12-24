@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, MessageSquare, Bug, Lightbulb, Sparkles, Heart, Copy, Check, ExternalLink, X, Send } from 'lucide-react';
 import { DiagramState } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -17,8 +18,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   diagram,
   theme = 'dark'
 }) => {
-  if (!isOpen) return null;
-
+  const { tr, locale } = useLanguage();
   const [type, setType] = useState<FeedbackType>('bug');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -27,33 +27,35 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const [copied, setCopied] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  if (!isOpen) return null;
+
   const targetEmail = 'edsinfobr@gmail.com';
 
   const feedbackTypes = [
     {
       id: 'bug',
-      label: 'Relatar Erro / Bug',
+      label: tr('Relatar Erro / Bug', 'Report Error / Bug', 'Reportar Error / Bug'),
       icon: Bug,
       color: 'text-red-400 bg-red-500/10 border-red-500/30 hover:bg-red-500/20',
       defaultSubject: '[MultiCloud Canvas Bug] '
     },
     {
       id: 'feature',
-      label: 'Sugestão de Recurso',
+      label: tr('Sugestão de Recurso', 'Feature Suggestion', 'Sugerencia de Función'),
       icon: Lightbulb,
       color: 'text-amber-400 bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20',
-      defaultSubject: '[MultiCloud Canvas Sugestão] '
+      defaultSubject: tr('[MultiCloud Canvas Sugestão] ', '[MultiCloud Canvas Feature] ', '[MultiCloud Canvas Sugerencia] ')
     },
     {
       id: 'tip',
-      label: 'Dica ou Melhoria',
+      label: tr('Dica ou Melhoria', 'Tip or Improvement', 'Consejo o Mejora'),
       icon: Sparkles,
       color: 'text-blue-400 bg-blue-500/10 border-blue-500/30 hover:bg-blue-500/20',
-      defaultSubject: '[MultiCloud Canvas Dica] '
+      defaultSubject: tr('[MultiCloud Canvas Dica] ', '[MultiCloud Canvas Tip] ', '[MultiCloud Canvas Mejora] ')
     },
     {
       id: 'compliment',
-      label: 'Elogio / Feedback',
+      label: tr('Elogio / Feedback', 'Compliment / Feedback', 'Elogio / Comentario'),
       icon: Heart,
       color: 'text-pink-400 bg-pink-500/10 border-pink-500/30 hover:bg-pink-500/20',
       defaultSubject: '[MultiCloud Canvas Feedback] '
@@ -69,22 +71,22 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   };
 
   const getFullBodyText = () => {
-    let text = message.trim() || '(Sua mensagem aqui)';
+    let text = message.trim() || tr('(Sua mensagem aqui)', '(Your message here)', '(Tu mensaje aquí)');
 
     if (userName.trim()) {
-      text += `\n\n---\nEnviado por: ${userName.trim()}`;
+      text += `\n\n---\n${tr('Enviado por:', 'Sent by:', 'Enviado por:')} ${userName.trim()}`;
     }
 
     if (includeTechInfo && diagram) {
-      const providers = Array.from(new Set(diagram.nodes.map((n) => n.provider.toUpperCase()))).join(', ') || 'Nenhum';
-      text += `\n\n=== Informações Técnicas da Arquitetura ===\n`;
-      text += `Projeto: ${diagram.title || 'Untitled'}\n`;
-      text += `Provedor Principal: ${diagram.primaryProvider.toUpperCase()}\n`;
-      text += `Total de Componentes: ${diagram.nodes.length}\n`;
-      text += `Total de Conexões: ${diagram.links.length}\n`;
-      text += `Provedores Presentes: ${providers}\n`;
-      text += `Navegador: ${navigator.userAgent}\n`;
-      text += `Data: ${new Date().toLocaleString('pt-BR')}\n`;
+      const providers = Array.from(new Set(diagram.nodes.map((n) => n.provider.toUpperCase()))).join(', ') || tr('Nenhum', 'None', 'Ninguno');
+      text += `\n\n=== ${tr('Informações Técnicas da Arquitetura', 'Architecture Technical Information', 'Información Técnica de la Arquitectura')} ===\n`;
+      text += `${tr('Projeto', 'Project', 'Proyecto')}: ${diagram.title || 'Untitled'}\n`;
+      text += `${tr('Provedor Principal', 'Primary Provider', 'Proveedor Principal')}: ${diagram.primaryProvider.toUpperCase()}\n`;
+      text += `${tr('Total de Componentes', 'Total Components', 'Total de Componentes')}: ${diagram.nodes.length}\n`;
+      text += `${tr('Total de Conexões', 'Total Connections', 'Total de Conexiones')}: ${diagram.links.length}\n`;
+      text += `${tr('Provedores Presentes', 'Providers Used', 'Proveedores Presentes')}: ${providers}\n`;
+      text += `${tr('Navegador', 'Browser', 'Navegador')}: ${navigator.userAgent}\n`;
+      text += `${tr('Data', 'Date', 'Fecha')}: ${new Date().toLocaleString(locale)}\n`;
     }
 
     return text;
@@ -101,7 +103,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
   const handleCopyFormattedText = () => {
     const finalSubject = subject.trim() || `[MultiCloud Canvas Feedback] ${type.toUpperCase()}`;
-    const fullText = `Para: ${targetEmail}\nAssunto: ${finalSubject}\n\n${getFullBodyText()}`;
+    const fullText = `${tr('Para', 'To', 'Para')}: ${targetEmail}\n${tr('Assunto', 'Subject', 'Asunto')}: ${finalSubject}\n\n${getFullBodyText()}`;
 
     navigator.clipboard.writeText(fullText).then(() => {
       setCopied(true);
@@ -133,15 +135,20 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             </div>
             <div>
               <h3 className={`text-base font-bold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                Enviar Feedback / Reportar Erro
+                {tr('Enviar Feedback / Reportar Erro', 'Send Feedback / Report Bug', 'Enviar Comentarios / Reportar Error')}
               </h3>
               <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                Envie suas dúvidas, erros, sugestões ou elogios diretamente ao mantenedor.
+                {tr(
+                  'Envie suas dúvidas, erros, sugestões ou elogios diretamente ao mantenedor.',
+                  'Send your questions, bugs, suggestions, or compliments directly to the maintainer.',
+                  'Envía tus dudas, errores, sugerencias o elogios directamente al mantenedor.'
+                )}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
+            title={tr('Fechar', 'Close', 'Cerrar')}
             className={`p-1.5 rounded-lg transition-colors ${
               isLight ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-200' : 'text-slate-400 hover:text-white hover:bg-white/10'
             }`}
@@ -159,7 +166,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <div className="flex items-center space-x-2 text-xs">
               <Mail className="w-4 h-4 text-blue-500" />
               <span className={isLight ? 'text-slate-700' : 'text-slate-300'}>
-                Destinatário: <strong className={isLight ? 'text-blue-950' : 'text-blue-300'}>{targetEmail}</strong>
+                {tr('Destinatário:', 'Recipient:', 'Destinatario:')} <strong className={isLight ? 'text-blue-950' : 'text-blue-300'}>{targetEmail}</strong>
               </span>
             </div>
             <button
@@ -174,12 +181,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               {copiedEmail ? (
                 <>
                   <Check className="w-3 h-3 text-emerald-500" />
-                  <span>Copiado!</span>
+                  <span>{tr('Copiado!', 'Copied!', '¡Copiado!')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3 h-3" />
-                  <span>Copiar E-mail</span>
+                  <span>{tr('Copiar E-mail', 'Copy Email', 'Copiar Correo')}</span>
                 </>
               )}
             </button>
@@ -188,17 +195,17 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           {/* Type Selection */}
           <div>
             <label className={`block text-xs font-semibold mb-2 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-              Tipo de Mensagem
+              {tr('Tipo de Mensagem', 'Message Type', 'Tipo de Mensaje')}
             </label>
             <div className="grid grid-cols-2 gap-2">
-              {feedbackTypes.map((t) => {
-                const Icon = t.icon;
-                const isSelected = type === t.id;
+              {feedbackTypes.map((ft) => {
+                const Icon = ft.icon;
+                const isSelected = type === ft.id;
                 return (
                   <button
-                    key={t.id}
+                    key={ft.id}
                     type="button"
-                    onClick={() => handleSelectType(t.id as FeedbackType)}
+                    onClick={() => handleSelectType(ft.id as FeedbackType)}
                     className={`flex items-center space-x-2 p-2.5 rounded-xl border text-xs font-medium transition-all text-left ${
                       isSelected
                         ? isLight
@@ -210,7 +217,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                     }`}
                   >
                     <Icon className={`w-4 h-4 ${isSelected ? (isLight ? 'text-blue-700' : 'text-blue-300') : 'text-slate-400'}`} />
-                    <span>{t.label}</span>
+                    <span>{ft.label}</span>
                   </button>
                 );
               })}
@@ -220,13 +227,14 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           {/* User Name */}
           <div>
             <label className={`block text-xs font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-              Seu Nome / Identificação <span className="text-slate-400 font-normal">(Opcional)</span>
+              {tr('Seu Nome / Identificação', 'Your Name / Handle', 'Tu Nombre / Identificación')}{' '}
+              <span className="text-slate-400 font-normal">({tr('Opcional', 'Optional', 'Opcional')})</span>
             </label>
             <input
               type="text"
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
-              placeholder="Ex: João Silva ou @edsinfobr"
+              placeholder={tr('Ex: João Silva ou @edsinfobr', 'e.g. Alex Rivera or @handle', 'Ej: Carlos Silva o @usuario')}
               className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                 isLight
                   ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -238,13 +246,13 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           {/* Subject */}
           <div>
             <label className={`block text-xs font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-              Assunto do E-mail
+              {tr('Assunto do E-mail', 'Email Subject', 'Asunto del Correo')}
             </label>
             <input
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Assunto do e-mail"
+              placeholder={tr('Assunto do e-mail', 'Email subject', 'Asunto del correo')}
               className={`w-full border rounded-xl px-3 py-2 text-xs outline-none transition-colors ${
                 isLight
                   ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -256,13 +264,17 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
           {/* Message Area */}
           <div>
             <label className={`block text-xs font-semibold mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-              Mensagem / Descrição Detalhada
+              {tr('Mensagem / Descrição Detalhada', 'Message / Detailed Description', 'Mensaje / Descripción Detallada')}
             </label>
             <textarea
               rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Descreva o erro ocorrido, sua sugestão de nova funcionalidade ou feedback para a plataforma..."
+              placeholder={tr(
+                'Descreva o erro ocorrido, sua sugestão de nova funcionalidade ou feedback para a plataforma...',
+                'Describe the issue encountered, your feature suggestion, or feedback for the platform...',
+                'Describe el error ocurrido, tu sugerencia de nueva función o comentario para la plataforma...'
+              )}
               className={`w-full border rounded-xl p-3 text-xs outline-none transition-colors custom-scrollbar ${
                 isLight
                   ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white'
@@ -284,10 +296,14 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               />
               <div className="text-xs">
                 <span className={`font-semibold block ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
-                  Anexar resumo técnico do projeto no e-mail
+                  {tr('Anexar resumo técnico do projeto no e-mail', 'Attach technical project summary to email', 'Adjuntar resumen técnico del proyecto en el correo')}
                 </span>
                 <span className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                  Inclui título da arquitetura ("{diagram.title}"), nº de nós, conexões e versão do navegador para diagnóstico.
+                  {tr(
+                    `Inclui título da arquitetura ("${diagram.title}"), nº de nós, conexões e versão do navegador para diagnóstico.`,
+                    `Includes architecture title ("${diagram.title}"), node count, connections, and browser version for troubleshooting.`,
+                    `Incluye el título de la arquitectura ("${diagram.title}"), nº de nodos, conexiones y versión del navegador para diagnóstico.`
+                  )}
                 </span>
               </div>
             </label>
@@ -307,12 +323,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               {copied ? (
                 <>
                   <Check className="w-4 h-4 text-emerald-500" />
-                  <span>Copiado!</span>
+                  <span>{tr('Copiado!', 'Copied!', '¡Copiado!')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-4 h-4 text-slate-400" />
-                  <span>Copiar Conteúdo</span>
+                  <span>{tr('Copiar Conteúdo', 'Copy Content', 'Copiar Contenido')}</span>
                 </>
               )}
             </button>
@@ -322,7 +338,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-xl text-xs font-bold shadow-md flex items-center justify-center space-x-2 transition-all active:scale-95"
             >
               <Send className="w-4 h-4" />
-              <span>Enviar por E-mail</span>
+              <span>{tr('Enviar por E-mail', 'Send via Email', 'Enviar por Correo')}</span>
               <ExternalLink className="w-3.5 h-3.5 opacity-70" />
             </button>
           </div>

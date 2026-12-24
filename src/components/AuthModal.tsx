@@ -34,7 +34,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   initialMode = 'login',
 }) => {
   const isLight = theme === 'light';
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
   const {
     signInWithEmail,
     signUpWithEmail,
@@ -175,7 +175,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     ? 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
                     : 'text-slate-400 hover:text-slate-100 hover:bg-white/5'
                 }`}
-                title="Fechar"
+                title={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -261,16 +261,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div className="space-y-1.5 flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold">Ativar E-mail no Firebase</span>
+                    <span className="font-bold">{tr('Ativar E-mail no Firebase', 'Enable Email in Firebase', 'Activar correo en Firebase')}</span>
                     <span className="text-[10px] font-mono opacity-80">{firebaseProjectId}</span>
                   </div>
                   <p className="text-[11px] leading-snug">
-                    O provedor <strong>E-mail/senha</strong> precisa ser ativado no console do Firebase:
+                    {tr('O provedor E-mail/senha precisa ser ativado no console do Firebase:', 'The Email/Password provider must be enabled in the Firebase console:', 'El proveedor Correo/contraseña debe activarse en la consola de Firebase:')}
                   </p>
                   <ol className="text-[11px] list-decimal list-inside space-y-0.5 font-medium">
-                    <li>Abra a guia <strong>Sign-in method</strong> no console.</li>
-                    <li>Clique no provedor <strong>E-mail/senha</strong>.</li>
-                    <li>Ative a opção <strong>Habilitar</strong> e salve.</li>
+                    <li>{tr('Abra a guia Sign-in method no console.', 'Open the Sign-in method tab in the console.', 'Abre la pestaña Sign-in method en la consola.')}</li>
+                    <li>{tr('Clique no provedor E-mail/senha.', 'Click the Email/Password provider.', 'Haz clic en el proveedor Correo electrónico/contraseña.')}</li>
+                    <li>{tr('Ative a opção Habilitar e salve.', 'Toggle Enable on and save.', 'Activa la opción Habilitar y guarda.')}</li>
                   </ol>
                   <div className="pt-1 flex items-center space-x-2">
                     <a
@@ -279,7 +279,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       rel="noopener noreferrer"
                       className="inline-flex items-center space-x-1 px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white font-bold text-[11px] transition-colors"
                     >
-                      <span>Abrir Firebase Console</span>
+                      <span>{tr('Abrir Firebase Console', 'Open Firebase Console', 'Abrir Firebase Console')}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
@@ -542,7 +542,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           >
             <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" />
             <span>
-              Projetos e metadados salvos de forma privada no Firestore com regras isoladas por usuário.
+              {tr('Projetos e metadados salvos de forma privada no Firestore com regras isoladas por usuário.', 'Projects and metadata saved privately in Firestore with per-user isolated rules.', 'Proyectos y metadatos guardados de forma privada en Firestore con reglas aisladas por usuario.')}
             </span>
           </div>
         </form>

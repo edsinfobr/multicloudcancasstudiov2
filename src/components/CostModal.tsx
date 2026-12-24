@@ -30,6 +30,7 @@ import {
 import { DiagramState, DiagramNode, CloudProvider } from '../types';
 import { calculateTotalCost } from '../utils/costCalculator';
 import { exportCostReportToXlsx } from '../utils/spreadsheetExport';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface CostModalProps {
   diagram: DiagramState;
@@ -40,6 +41,7 @@ interface CostModalProps {
 }
 
 export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExportPdf, theme }) => {
+  const { tr } = useLanguage();
   const isLight = theme === 'light';
   const [viewMode, setViewMode] = useState<'current' | 'comparison'>('current');
   const [currency, setCurrency] = useState<'USD' | 'BRL'>('BRL');
@@ -70,6 +72,19 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
     }).format(amount);
   };
 
+  const getCategoryLabel = (cat: string) => {
+    switch (cat) {
+      case 'compute': return tr('Computação', 'Compute', 'Cómputo');
+      case 'database': return tr('Bancos de Dados', 'Databases', 'Bases de Datos');
+      case 'storage': return tr('Armazenamento', 'Storage', 'Almacenamiento');
+      case 'networking': return tr('Rede & CDN', 'Network & CDN', 'Red y CDN');
+      case 'ai': return tr('Inteligência Artificial', 'Artificial Intelligence', 'Inteligencia Artificial');
+      case 'security': return tr('Segurança', 'Security', 'Seguridad');
+      case 'analytics': return tr('Analytics / Dados', 'Analytics / Data', 'Analítica / Datos');
+      default: return cat;
+    }
+  };
+
   const getProviderBadge = (provider: string) => {
     switch (provider) {
       case 'aws':
@@ -87,7 +102,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
       case 'alibaba':
         return { label: 'Alibaba', bg: isLight ? 'bg-orange-100 text-orange-900 border-orange-300' : 'bg-[#FF6A00]/20 text-orange-300 border-[#FF6A00]/40', border: 'border-[#FF6A00]' };
       default:
-        return { label: 'Genérico', bg: isLight ? 'bg-slate-100 text-slate-800 border-slate-300' : 'bg-slate-800 text-slate-300 border-slate-700', border: 'border-slate-500' };
+        return { label: tr('Genérico', 'Generic', 'Genérico'), bg: isLight ? 'bg-slate-100 text-slate-800 border-slate-300' : 'bg-slate-800 text-slate-300 border-slate-700', border: 'border-slate-500' };
     }
   };
 
@@ -262,25 +277,31 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
             <div>
               <div className="flex items-center space-x-2">
                 <h2 className={`text-base font-bold ${isLight ? 'text-slate-950' : 'text-slate-100'}`}>
-                  Calculadora de Custos de Nuvem
+                  {tr('Calculadora de Custos de Nuvem', 'Cloud Cost Calculator', 'Calculadora de Costos en la Nube')}
                 </h2>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                   viewMode === 'current'
                     ? isLight ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-blue-500/10 text-blue-400 border-blue-500/30'
                     : isLight ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                 }`}>
-                  {viewMode === 'current' ? 'Modo Normal' : 'Modo Comparativo'}
+                  {viewMode === 'current'
+                    ? tr('Modo Normal', 'Standard Mode', 'Modo Normal')
+                    : tr('Modo Comparativo', 'Comparison Mode', 'Modo Comparativo')}
                 </span>
               </div>
               <p className={`text-xs ${isLight ? 'text-slate-600 font-medium' : 'text-slate-400'}`}>
                 <span>
                   {viewMode === 'current'
-                    ? 'Exibindo exclusivamente os custos dos recursos da arquitetura atual.'
-                    : 'Comparativo de preços e dimensionamento equivalente entre AWS, Azure, GCP e OCI.'}
+                    ? tr('Exibindo exclusivamente os custos dos recursos da arquitetura atual.', 'Showing costs exclusively for resources in the current architecture.', 'Mostrando exclusivamente los costos de los recursos de la arquitectura actual.')
+                    : tr('Comparativo de preços e dimensionamento equivalente entre AWS, Azure, GCP e OCI.', 'Equivalent pricing and sizing comparison across AWS, Azure, GCP, and OCI.', 'Comparativo de precios y dimensionamiento equivalente entre AWS, Azure, GCP y OCI.')}
                 </span>
                 <span className={`flex items-center gap-1.5 text-[11px] mt-1 ${isLight ? 'text-amber-800 font-semibold' : 'text-amber-400 font-medium'}`}>
                   <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 text-amber-500" />
-                  <span>Essa é uma estimativa e não representa o custo final. Taxas, impostos e a conversão do dólar podem influenciar no custo final.</span>
+                  <span>{tr(
+                    'Essa é uma estimativa e não representa o custo final. Taxas, impostos e a conversão do dólar podem influenciar no custo final.',
+                    'This is an estimate and does not represent final pricing. Fees, taxes, and currency exchange rates may affect the final cost.',
+                    'Esta es una estimación y no representa el costo final. Tasas, impuestos y la conversión de divisas pueden influir en el costo final.'
+                  )}</span>
                 </span>
               </p>
             </div>
@@ -304,13 +325,13 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
               }`}
             >
               <Layers className="w-4 h-4" />
-              <span>Arquitetura Atual</span>
+              <span>{tr('Arquitetura Atual', 'Current Architecture', 'Arquitectura Actual')}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
                 viewMode === 'current'
                   ? isLight ? 'bg-blue-100 text-blue-800' : 'bg-blue-500/30 text-blue-200'
                   : isLight ? 'bg-slate-300/70 text-slate-700' : 'bg-white/10 text-slate-400'
               }`}>
-                {diagram.nodes.length} nós
+                {diagram.nodes.length} {tr('nós', 'nodes', 'nodos')}
               </span>
             </button>
 
@@ -328,13 +349,13 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
               }`}
             >
               <Scale className="w-4 h-4" />
-              <span>Comparativo de Provedores</span>
+              <span>{tr('Comparativo de Provedores', 'Provider Comparison', 'Comparativo de Proveedores')}</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
                 viewMode === 'comparison'
                   ? isLight ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-500/30 text-emerald-200'
                   : isLight ? 'bg-slate-300/70 text-slate-700' : 'bg-white/10 text-slate-400'
               }`}>
-                4 Nuvem
+                {tr('4 Nuvens', '4 Clouds', '4 Nubes')}
               </span>
             </button>
           </div>
@@ -392,7 +413,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   className={`w-12 border rounded px-1 py-0.5 text-xs font-bold outline-none text-center ${
                     isLight ? 'bg-white border-emerald-400 text-emerald-950' : 'bg-black/60 border-emerald-500/40 text-emerald-300 focus:border-emerald-400'
                   }`}
-                  title="Ajuste a cotação do Dólar para Real"
+                  title={tr('Ajuste a cotação do Dólar para Real', 'Adjust USD to BRL exchange rate', 'Ajusta la tasa de cambio de Dólar a Real')}
                 />
               </div>
             )}
@@ -405,10 +426,10 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                     ? 'bg-red-50 hover:bg-red-100 border-red-300 text-red-700'
                     : 'bg-red-500/10 hover:bg-red-500/20 border-red-500/30 text-red-300'
                 }`}
-                title="Gerar e baixar relatório de custos da arquitetura atual em PDF (sem provedores externos)"
+                title={tr('Gerar e baixar relatório de custos da arquitetura atual em PDF', 'Generate and download current architecture cost report as PDF', 'Generar y descargar informe de costos de la arquitectura actual en PDF')}
               >
                 <FileText className={`w-3.5 h-3.5 ${isLight ? 'text-red-600' : 'text-red-400'}`} />
-                <span>Report PDF</span>
+                <span>{tr('Relatório PDF', 'PDF Report', 'Informe PDF')}</span>
               </button>
             )}
 
@@ -420,7 +441,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-800'
                   : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-300'
               }`}
-              title="Exportar planilha completa em Excel (.xlsx)"
+              title={tr('Exportar planilha completa em Excel (.xlsx)', 'Export full spreadsheet to Excel (.xlsx)', 'Exportar hoja de cálculo completa a Excel (.xlsx)')}
             >
               <FileSpreadsheet className={`w-3.5 h-3.5 ${isLight ? 'text-emerald-600' : 'text-emerald-400'}`} />
               <span>Excel (.xlsx)</span>
@@ -434,7 +455,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
                   : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200'
               }`}
-              title="Exportar dados em CSV (.csv)"
+              title={tr('Exportar dados em CSV (.csv)', 'Export data as CSV (.csv)', 'Exportar datos en CSV (.csv)')}
             >
               <Download className={`w-3.5 h-3.5 ${isLight ? 'text-emerald-600' : 'text-emerald-400'}`} />
               <span>CSV</span>
@@ -448,7 +469,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   ? 'bg-blue-50 hover:bg-blue-100 border-blue-300 text-blue-800'
                   : 'bg-blue-500/10 hover:bg-blue-500/20 border-blue-500/30 text-blue-300'
               }`}
-              title="Exportar dados estruturados em JSON"
+              title={tr('Exportar dados estruturados em JSON', 'Export structured data as JSON', 'Exportar datos estructurados en JSON')}
             >
               <Code2 className={`w-3.5 h-3.5 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
               <span>JSON</span>
@@ -459,6 +480,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
               className={`p-1.5 rounded-lg transition-colors ${
                 isLight ? 'hover:bg-slate-200 text-slate-600 hover:text-slate-900' : 'hover:bg-white/10 text-slate-400 hover:text-slate-200'
               }`}
+              title={tr('Fechar', 'Close', 'Cerrar')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -481,7 +503,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <span className={`text-[10px] font-bold uppercase tracking-wider ${
                     isLight ? 'text-slate-700' : 'text-slate-400'
                   }`}>
-                    {currency === 'BRL' ? 'Custo Mensal da Arquitetura' : 'Monthly Cost (Architecture)'}
+                    {tr('Custo Mensal da Arquitetura', 'Monthly Cost (Architecture)', 'Costo Mensual de la Arquitectura')}
                   </span>
                   <div className={`p-1 rounded ${isLight ? 'bg-amber-100 text-amber-700' : 'bg-amber-500/20 text-amber-400'}`}>
                     <DollarSign className="w-3.5 h-3.5" />
@@ -495,7 +517,9 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <span className={`text-[10px] block mt-0.5 ${
                   isLight ? 'text-slate-600 font-medium' : 'text-slate-500'
                 }`}>
-                  {currency === 'BRL' ? `Base 730h/mês (Câmbio R$ ${exchangeRate.toFixed(2)})` : 'Based on 730 hrs/month baseline'}
+                  {currency === 'BRL'
+                    ? tr(`Base 730h/mês (Câmbio R$ ${exchangeRate.toFixed(2)})`, `730 hrs/month baseline (Rate R$ ${exchangeRate.toFixed(2)})`, `Base 730h/mes (Cambio R$ ${exchangeRate.toFixed(2)})`)
+                    : tr('Base 730 horas/mês', 'Based on 730 hrs/month baseline', 'Base de 730 horas/mes')}
                 </span>
               </div>
 
@@ -506,7 +530,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <span className={`text-[10px] font-bold uppercase tracking-wider ${
                     isLight ? 'text-slate-700' : 'text-slate-400'
                   }`}>
-                    {currency === 'BRL' ? 'Projeção Anual' : 'Annual Projection'}
+                    {tr('Projeção Anual', 'Annual Projection', 'Proyección Anual')}
                   </span>
                   <div className={`p-1 rounded ${isLight ? 'bg-blue-100 text-blue-700' : 'bg-blue-500/20 text-blue-400'}`}>
                     <TrendingUp className="w-3.5 h-3.5" />
@@ -520,7 +544,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <span className={`text-[10px] block mt-0.5 ${
                   isLight ? 'text-slate-600 font-medium' : 'text-slate-500'
                 }`}>
-                  Estimativa de 12 meses acumulados
+                  {tr('Estimativa de 12 meses acumulados', '12-month cumulative estimate', 'Estimación acumulada de 12 meses')}
                 </span>
               </div>
 
@@ -531,7 +555,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <span className={`text-[10px] font-bold uppercase tracking-wider ${
                     isLight ? 'text-slate-700' : 'text-slate-400'
                   }`}>
-                    Recursos Ativos
+                    {tr('Recursos Ativos', 'Active Resources', 'Recursos Activos')}
                   </span>
                   <div className={`p-1 rounded ${isLight ? 'bg-emerald-100 text-emerald-700' : 'bg-emerald-500/20 text-emerald-400'}`}>
                     <Server className="w-3.5 h-3.5" />
@@ -540,12 +564,12 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <span className={`text-2xl font-black mt-1 block ${
                   isLight ? 'text-emerald-700' : 'text-emerald-400'
                 }`}>
-                  {diagram.nodes.length} nós
+                  {diagram.nodes.length} {tr('nós', 'nodes', 'nodos')}
                 </span>
                 <span className={`text-[10px] block mt-0.5 ${
                   isLight ? 'text-slate-600 font-medium' : 'text-slate-500'
                 }`}>
-                  {diagram.nodes.length - costReport.zeroCostCount} com custo • {costReport.zeroCostCount} gratuitos (IAM/VPC)
+                  {diagram.nodes.length - costReport.zeroCostCount} {tr('com custo', 'billable', 'con costo')} • {costReport.zeroCostCount} {tr('gratuitos (IAM/VPC)', 'free (IAM/VPC)', 'gratuitos (IAM/VPC)')}
                 </span>
               </div>
 
@@ -556,7 +580,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <span className={`text-[10px] font-bold uppercase tracking-wider ${
                     isLight ? 'text-slate-700' : 'text-slate-400'
                   }`}>
-                    Estrutura de Nuvem
+                    {tr('Estrutura de Nuvem', 'Cloud Structure', 'Estructura de Nube')}
                   </span>
                   <div className={`p-1 rounded ${isLight ? 'bg-purple-100 text-purple-700' : 'bg-purple-500/20 text-purple-400'}`}>
                     <Building2 className="w-3.5 h-3.5" />
@@ -565,14 +589,16 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <span className={`text-lg font-black mt-1 block truncate ${
                   isLight ? 'text-purple-700' : 'text-purple-300'
                 }`}>
-                  {costReport.isMultiCloud ? 'Multi-Cloud Híbrida' : `Nuvem ${costReport.dominantProvider.toUpperCase()}`}
+                  {costReport.isMultiCloud
+                    ? tr('Multi-Cloud Híbrida', 'Hybrid Multi-Cloud', 'Multi-Cloud Híbrida')
+                    : tr(`Nuvem ${costReport.dominantProvider.toUpperCase()}`, `${costReport.dominantProvider.toUpperCase()} Cloud`, `Nube ${costReport.dominantProvider.toUpperCase()}`)}
                 </span>
                 <span className={`text-[10px] block mt-0.5 ${
                   isLight ? 'text-slate-600 font-medium' : 'text-slate-500'
                 }`}>
                   {costReport.isMultiCloud
-                    ? 'Recursos distribuídos entre múltiplos provedores'
-                    : `Cargas concentradas em ${costReport.dominantProvider.toUpperCase()}`}
+                    ? tr('Recursos distribuídos entre múltiplos provedores', 'Resources distributed across multiple providers', 'Recursos distribuidos entre múltiples proveedores')
+                    : tr(`Cargas concentradas em ${costReport.dominantProvider.toUpperCase()}`, `Workloads concentrated in ${costReport.dominantProvider.toUpperCase()}`, `Cargas concentradas en ${costReport.dominantProvider.toUpperCase()}`)}
                 </span>
               </div>
             </div>
@@ -591,16 +617,16 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       <h3 className={`text-xs font-bold uppercase tracking-wider ${
                         isLight ? 'text-slate-900' : 'text-slate-200'
                       }`}>
-                        Custos por Provedor na Arquitetura
+                        {tr('Custos por Provedor na Arquitetura', 'Costs by Provider in Architecture', 'Costos por Proveedor en la Arquitectura')}
                       </h3>
                     </div>
                     <span className={`text-[10px] font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                      Fatia do Orçamento Atual
+                      {tr('Fatia do Orçamento Atual', 'Share of Current Budget', 'Parte del Presupuesto Actual')}
                     </span>
                   </div>
 
                   <div className="space-y-3">
-                    {['aws', 'azure', 'gcp', 'oci', 'generic'].map((prov) => {
+                    {['aws', 'azure', 'gcp', 'oci', 'magalu', 'huawei', 'alibaba', 'generic'].map((prov) => {
                       const cost = costReport.byProvider[prov] || 0;
                       const count = costReport.byProviderCount[prov] || 0;
                       if (count === 0 && cost === 0) return null;
@@ -617,12 +643,12 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                                 {badge.label}
                               </span>
                               <span className={`text-[11px] font-medium ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                                {count} {count === 1 ? 'recurso' : 'recursos'}
+                                {count} {count === 1 ? tr('recurso', 'resource', 'recurso') : tr('recursos', 'resources', 'recursos')}
                               </span>
                             </div>
                             <div className="flex items-center space-x-2">
                               <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
-                                {formatCost(cost)}/mês
+                                {formatCost(cost)}/{tr('mês', 'mo', 'mes')}
                               </span>
                               <span className={`text-[10px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                                 ({pct}%)
@@ -637,7 +663,10 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                                 prov === 'aws' ? 'bg-amber-500' :
                                 prov === 'azure' ? 'bg-sky-500' :
                                 prov === 'gcp' ? 'bg-emerald-500' :
-                                prov === 'oci' ? 'bg-red-500' : 'bg-purple-500'
+                                prov === 'oci' ? 'bg-red-500' :
+                                prov === 'magalu' ? 'bg-[#0086FF]' :
+                                prov === 'huawei' ? 'bg-[#CF0A2C]' :
+                                prov === 'alibaba' ? 'bg-[#FF6A00]' : 'bg-purple-500'
                               }`}
                               style={{ width: `${Math.max(pct, cost > 0 ? 3 : 0)}%` }}
                             />
@@ -648,7 +677,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
 
                     {diagram.nodes.length === 0 && (
                       <p className={`text-xs text-center py-3 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                        Nenhum recurso adicionado ao diagrama ainda.
+                        {tr('Nenhum recurso adicionado ao diagrama ainda.', 'No resources added to the diagram yet.', 'Aún no se han añadido recursos al diagrama.')}
                       </p>
                     )}
                   </div>
@@ -664,11 +693,11 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       <h3 className={`text-xs font-bold uppercase tracking-wider ${
                         isLight ? 'text-slate-900' : 'text-slate-200'
                       }`}>
-                        Custos por Categoria de Serviço
+                        {tr('Custos por Categoria de Serviço', 'Costs by Service Category', 'Costos por Categoría de Servicio')}
                       </h3>
                     </div>
                     <span className={`text-[10px] font-semibold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                      Camadas da Aplicação
+                      {tr('Camadas da Aplicação', 'Application Layers', 'Capas de la Aplicación')}
                     </span>
                   </div>
 
@@ -685,21 +714,15 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                           <div className="flex items-center justify-between text-xs">
                             <div className="flex items-center space-x-2">
                               <span className={`text-xs font-bold capitalize ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
-                                {cat === 'compute' ? 'Computação' :
-                                 cat === 'database' ? 'Bancos de Dados' :
-                                 cat === 'storage' ? 'Armazenamento' :
-                                 cat === 'networking' ? 'Rede & CDN' :
-                                 cat === 'ai' ? 'Inteligência Artificial' :
-                                 cat === 'security' ? 'Segurança' :
-                                 cat === 'analytics' ? 'Analytics / Dados' : cat}
+                                {getCategoryLabel(cat)}
                               </span>
                               <span className={`text-[10px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                                ({count} nós)
+                                ({count} {tr('nós', 'nodes', 'nodos')})
                               </span>
                             </div>
                             <div className="flex items-center space-x-2">
                               <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
-                                {formatCost(cost)}/mês
+                                {formatCost(cost)}/{tr('mês', 'mo', 'mes')}
                               </span>
                               <span className={`text-[10px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                                 ({pct}%)
@@ -720,7 +743,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
 
                     {Object.keys(costReport.byCategory).length === 0 && (
                       <p className={`text-xs text-center py-3 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                        Nenhuma categoria computada.
+                        {tr('Nenhuma categoria computada.', 'No categories computed.', 'Ninguna categoría calculada.')}
                       </p>
                     )}
                   </div>
@@ -737,10 +760,14 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                     <h3 className={`text-xs font-bold uppercase tracking-wider ${
                       isLight ? 'text-slate-950' : 'text-slate-200'
                     }`}>
-                      Detalhamento de Recursos e Custos da Arquitetura
+                      {tr('Detalhamento de Recursos e Custos da Arquitetura', 'Architecture Resource & Cost Breakdown', 'Detalle de Recursos y Costos de la Arquitectura')}
                     </h3>
                     <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                      Listagem individual de todos os nós presentes no canvas ({filteredItems.length} de {costReport.items.length} itens)
+                      {tr(
+                        `Listagem individual de todos os nós presentes no canvas (${filteredItems.length} de ${costReport.items.length} itens)`,
+                        `Individual listing of all nodes on the canvas (${filteredItems.length} of ${costReport.items.length} items)`,
+                        `Listado individual de todos los nodos presentes en el lienzo (${filteredItems.length} de ${costReport.items.length} elementos)`
+                      )}
                     </p>
                   </div>
 
@@ -752,7 +779,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       <Search className={`w-3.5 h-3.5 ${isLight ? 'text-slate-500' : 'text-slate-400'}`} />
                       <input
                         type="text"
-                        placeholder="Buscar recurso..."
+                        placeholder={tr('Buscar recurso...', 'Search resource...', 'Buscar recurso...')}
                         value={resourceSearch}
                         onChange={(e) => setResourceSearch(e.target.value)}
                         className="bg-transparent outline-none text-xs w-32 placeholder:text-slate-400"
@@ -772,7 +799,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                         isLight ? 'bg-slate-50 border-slate-300 text-slate-800' : 'bg-[#1a1d24] border-white/10 text-slate-200'
                       }`}
                     >
-                      <option value="all">Todos Provedores</option>
+                      <option value="all">{tr('Todos Provedores', 'All Providers', 'Todos los Proveedores')}</option>
                       <option value="aws">AWS</option>
                       <option value="azure">Azure</option>
                       <option value="gcp">GCP</option>
@@ -780,7 +807,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       <option value="magalu">MGC</option>
                       <option value="huawei">Huawei Cloud</option>
                       <option value="alibaba">Alibaba Cloud</option>
-                      <option value="generic">Genérico</option>
+                      <option value="generic">{tr('Genérico', 'Generic', 'Genérico')}</option>
                     </select>
 
                     {/* Filter Category */}
@@ -791,14 +818,14 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                         isLight ? 'bg-slate-50 border-slate-300 text-slate-800' : 'bg-[#1a1d24] border-white/10 text-slate-200'
                       }`}
                     >
-                      <option value="all">Todas Categorias</option>
-                      <option value="compute">Computação</option>
-                      <option value="database">Bancos de Dados</option>
-                      <option value="storage">Armazenamento</option>
-                      <option value="networking">Rede</option>
-                      <option value="ai">IA</option>
-                      <option value="security">Segurança</option>
-                      <option value="analytics">Analytics</option>
+                      <option value="all">{tr('Todas Categorias', 'All Categories', 'Todas las Categorías')}</option>
+                      <option value="compute">{tr('Computação', 'Compute', 'Cómputo')}</option>
+                      <option value="database">{tr('Bancos de Dados', 'Databases', 'Bases de Datos')}</option>
+                      <option value="storage">{tr('Armazenamento', 'Storage', 'Almacenamiento')}</option>
+                      <option value="networking">{tr('Rede', 'Networking', 'Red')}</option>
+                      <option value="ai">{tr('IA', 'AI', 'IA')}</option>
+                      <option value="security">{tr('Segurança', 'Security', 'Seguridad')}</option>
+                      <option value="analytics">{tr('Analytics', 'Analytics', 'Analítica')}</option>
                     </select>
                   </div>
                 </div>
@@ -812,12 +839,12 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       isLight ? 'bg-slate-100 text-slate-800 border-slate-200' : 'bg-white/5 text-slate-400 border-white/10'
                     }`}>
                       <tr>
-                        <th className="p-3">Recurso</th>
-                        <th className="p-3">Provedor</th>
-                        <th className="p-3">Categoria</th>
-                        <th className="p-3">Especificações & Dimensionamento</th>
-                        <th className="p-3 text-right">Custo Mensal ({currency})</th>
-                        <th className="p-3 text-right">Custo Anual ({currency})</th>
+                        <th className="p-3">{tr('Recurso', 'Resource', 'Recurso')}</th>
+                        <th className="p-3">{tr('Provedor', 'Provider', 'Proveedor')}</th>
+                        <th className="p-3">{tr('Categoria', 'Category', 'Categoría')}</th>
+                        <th className="p-3">{tr('Especificações & Dimensionamento', 'Specs & Sizing', 'Especificaciones y Dimensionamiento')}</th>
+                        <th className="p-3 text-right">{tr('Custo Mensal', 'Monthly Cost', 'Costo Mensual')} ({currency})</th>
+                        <th className="p-3 text-right">{tr('Custo Anual', 'Annual Cost', 'Costo Anual')} ({currency})</th>
                       </tr>
                     </thead>
                     <tbody className={`divide-y ${
@@ -841,7 +868,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                             </td>
                             <td className="p-3 uppercase text-[10px] font-semibold">
                               <span className={isLight ? 'text-slate-700' : 'text-slate-400'}>
-                                {item.category}
+                                {getCategoryLabel(item.category)}
                               </span>
                             </td>
                             <td className={`p-3 font-mono text-[11px] ${isLight ? 'text-slate-700 font-medium' : 'text-slate-400'}`}>
@@ -852,14 +879,14 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                                 ? isLight ? 'text-slate-400 font-normal' : 'text-slate-500 font-normal'
                                 : isLight ? 'text-amber-700 font-black' : 'text-amber-400 font-bold'
                             }`}>
-                              {item.monthlyCost === 0 ? 'R$ 0,00' : formatCost(item.monthlyCost)}
+                              {formatCost(item.monthlyCost)}
                             </td>
                             <td className={`p-3 text-right ${
                               item.annualCost === 0
                                 ? isLight ? 'text-slate-400' : 'text-slate-500'
                                 : isLight ? 'text-slate-800 font-semibold' : 'text-slate-300'
                             }`}>
-                              {item.annualCost === 0 ? 'R$ 0,00' : formatCost(item.annualCost)}
+                              {formatCost(item.annualCost)}
                             </td>
                           </tr>
                         );
@@ -868,7 +895,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       {filteredItems.length === 0 && (
                         <tr>
                           <td colSpan={6} className={`text-center py-8 text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                            Nenhum recurso encontrado com os filtros aplicados.
+                            {tr('Nenhum recurso encontrado com os filtros aplicados.', 'No resources found matching the active filters.', 'No se encontraron recursos con los filtros aplicados.')}
                           </td>
                         </tr>
                       )}
@@ -879,7 +906,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       }`}>
                         <tr>
                           <td colSpan={4} className="p-3 text-right uppercase text-[11px]">
-                            Subtotal Itens Visíveis ({filteredItems.length}):
+                            {tr('Subtotal Itens Visíveis', 'Visible Items Subtotal', 'Subtotal Elementos Visibles')} ({filteredItems.length}):
                           </td>
                           <td className={`p-3 text-right font-black text-sm ${isLight ? 'text-amber-700' : 'text-amber-400'}`}>
                             {formatCost(filteredTotalMonthly)}
@@ -899,7 +926,11 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 }`}>
                   <Info className="w-3.5 h-3.5 shrink-0" />
                   <span>
-                    Custos calculados com base On-Demand para 730 horas/mês contínuas. Recursos lógicos (ex: IAM Roles, VPC Peering, Subnets e Simuladores Locais) são calculados com custo zero.
+                    {tr(
+                      'Custos calculados com base On-Demand para 730 horas/mês contínuas. Recursos lógicos (ex: IAM Roles, VPC Peering, Subnets e Simuladores Locais) são calculados com custo zero.',
+                      'Costs calculated on an On-Demand basis for 730 continuous hours/month. Logical resources (e.g., IAM Roles, VPC Peering, Subnets, and Local Simulators) are priced at zero.',
+                      'Costos calculados en base On-Demand para 730 horas/mes continuas. Recursos lógicos (ej: IAM Roles, VPC Peering, Subredes y Simuladores Locales) tienen costo cero.'
+                    )}
                   </span>
                 </div>
               </div>
@@ -924,7 +955,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <span className={`text-[10px] font-bold uppercase tracking-wider ${
                     isLight ? 'text-emerald-900' : 'text-emerald-400'
                   }`}>
-                    🏆 Provedor Mais Econômico
+                    🏆 {tr('Provedor Mais Econômico', 'Most Cost-Effective Provider', 'Proveedor Más Económico')}
                   </span>
                   <div className={`p-1 rounded ${isLight ? 'bg-emerald-200 text-emerald-800' : 'bg-emerald-500/20 text-emerald-300'}`}>
                     <Award className="w-3.5 h-3.5" />
@@ -938,7 +969,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <span className={`text-[10px] block mt-0.5 font-bold ${
                   isLight ? 'text-emerald-700' : 'text-emerald-400'
                 }`}>
-                  {formatCost(costReport.cheapestProvider.monthlyCost)}/mês (~24% menor que a média)
+                  {formatCost(costReport.cheapestProvider.monthlyCost)}/{tr('mês', 'mo', 'mes')} ({tr('~24% menor que a média', '~24% below average', '~24% menor que el promedio')})
                 </span>
               </div>
 
@@ -950,7 +981,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <span className={`text-[10px] font-bold uppercase tracking-wider ${
                     isLight ? 'text-blue-900' : 'text-blue-400'
                   }`}>
-                    ⚡ Melhor p/ IA & Modern Apps
+                    ⚡ {tr('Melhor p/ IA & Modern Apps', 'Best for AI & Modern Apps', 'Mejor para IA y Apps Modernas')}
                   </span>
                   <div className={`p-1 rounded ${isLight ? 'bg-blue-200 text-blue-800' : 'bg-blue-500/20 text-blue-300'}`}>
                     <Sparkles className="w-3.5 h-3.5" />
@@ -964,7 +995,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <span className={`text-[10px] block mt-0.5 ${
                   isLight ? 'text-blue-700' : 'text-blue-400'
                 }`}>
-                  {formatCost(costReport.multiCloudComparison.gcpMonthly)}/mês • Scale-to-Zero & Gemini
+                  {formatCost(costReport.multiCloudComparison.gcpMonthly)}/{tr('mês', 'mo', 'mes')} • Scale-to-Zero & Gemini
                 </span>
               </div>
 
@@ -976,7 +1007,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <span className={`text-[10px] font-bold uppercase tracking-wider ${
                     isLight ? 'text-slate-700' : 'text-slate-400'
                   }`}>
-                    Economia Potencial Máxima
+                    {tr('Economia Potencial Máxima', 'Max Potential Savings', 'Ahorro Potencial Máximo')}
                   </span>
                   <div className={`p-1 rounded ${isLight ? 'bg-purple-100 text-purple-700' : 'bg-purple-500/20 text-purple-400'}`}>
                     <TrendingDown className="w-3.5 h-3.5" />
@@ -985,12 +1016,16 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <span className={`text-2xl font-black mt-1 block ${
                   isLight ? 'text-purple-700' : 'text-purple-400'
                 }`}>
-                  {formatCost(costReport.maxSavingsMonthly)}/mês
+                  {formatCost(costReport.maxSavingsMonthly)}/{tr('mês', 'mo', 'mes')}
                 </span>
                 <span className={`text-[10px] block mt-0.5 ${
                   isLight ? 'text-slate-600 font-medium' : 'text-slate-500'
                 }`}>
-                  Até {formatCost(costReport.maxSavingsAnnual)} de economia por ano
+                  {tr(
+                    `Até ${formatCost(costReport.maxSavingsAnnual)} de economia por ano`,
+                    `Up to ${formatCost(costReport.maxSavingsAnnual)} in annual savings`,
+                    `Hasta ${formatCost(costReport.maxSavingsAnnual)} de ahorro anual`
+                  )}
                 </span>
               </div>
 
@@ -1002,7 +1037,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <span className={`text-[10px] font-bold uppercase tracking-wider ${
                     isLight ? 'text-slate-700' : 'text-slate-400'
                   }`}>
-                    Média de Mercado
+                    {tr('Média de Mercado', 'Market Average', 'Promedio de Mercado')}
                   </span>
                   <div className={`p-1 rounded ${isLight ? 'bg-slate-100 text-slate-700' : 'bg-white/10 text-slate-300'}`}>
                     <Scale className="w-3.5 h-3.5" />
@@ -1025,7 +1060,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <span className={`text-[10px] block mt-0.5 ${
                   isLight ? 'text-slate-600 font-medium' : 'text-slate-500'
                 }`}>
-                  Custo médio das 4 clouds para este porte
+                  {tr('Custo médio das 4 clouds para este porte', 'Average cost across 4 clouds for this size', 'Costo promedio de las 4 nubes para este tamaño')}
                 </span>
               </div>
             </div>
@@ -1039,13 +1074,18 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                 <div className="flex items-center space-x-3">
                   <Info className="w-5 h-5 shrink-0" />
                   <p className="text-xs leading-relaxed">
-                    <strong>Simulação de Carga Equivalente:</strong> Comparamos o custo de provisionar a mesma especificação (vCPUs, memória, discos, bancos e redes) da sua arquitetura em cada provedor. O valor da sua <strong>Arquitetura Atual é de {formatCost(costReport.totalMonthly)}/mês</strong>.
+                    <strong>{tr('Simulação de Carga Equivalente:', 'Equivalent Workload Simulation:', 'Simulación de Carga Equivalente:')}</strong>{' '}
+                    {tr(
+                      `Comparamos o custo de provisionar a mesma especificação (vCPUs, memória, discos, bancos e redes) da sua arquitetura em cada provedor. O valor da sua Arquitetura Atual é de ${formatCost(costReport.totalMonthly)}/mês.`,
+                      `We compare the cost of provisioning the same specs (vCPUs, memory, disks, databases, and networks) of your architecture on each provider. Your Current Architecture is ${formatCost(costReport.totalMonthly)}/mo.`,
+                      `Comparamos el costo de aprovisionar la misma especificación (vCPUs, memoria, discos, bases y redes) de tu arquitectura en cada proveedor. Tu Arquitectura Actual cuesta ${formatCost(costReport.totalMonthly)}/mes.`
+                    )}
                   </p>
                 </div>
                 <span className={`px-2 py-1 rounded-md text-[10px] font-bold shrink-0 border ml-3 ${
                   isLight ? 'bg-white text-blue-800 border-blue-300' : 'bg-black/40 text-blue-200 border-blue-500/30'
                 }`}>
-                  Benchmark 100% Automatizado
+                  {tr('Benchmark 100% Automatizado', '100% Automated Benchmark', 'Benchmark 100% Automatizado')}
                 </span>
               </div>
 
@@ -1091,7 +1131,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                           </div>
                           {isCheapest && (
                             <span className="text-[10px] bg-emerald-500 text-slate-950 font-black px-1.5 py-0.5 rounded shadow">
-                              ECONÔMICO
+                              {tr('ECONÔMICO', 'BEST VALUE', 'ECONÓMICO')}
                             </span>
                           )}
                         </div>
@@ -1108,7 +1148,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                           <span className={`text-[10px] uppercase font-bold tracking-wider block ${
                             isLight ? 'text-slate-500' : 'text-slate-400'
                           }`}>
-                            Mensal On-Demand
+                            {tr('Mensal On-Demand', 'Monthly On-Demand', 'Mensual On-Demand')}
                           </span>
                           <span className={`text-2xl font-black mt-0.5 block ${
                             p.provider === 'aws' ? (isLight ? 'text-amber-700' : 'text-amber-400') :
@@ -1119,7 +1159,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                             {formatCost(p.monthlyCost)}
                           </span>
                           <span className={`text-[10px] block ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                            {formatCost(p.annualCost)} / ano
+                            {formatCost(p.annualCost)} / {tr('ano', 'yr', 'año')}
                           </span>
                         </div>
 
@@ -1131,9 +1171,9 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                             ? isLight ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-amber-950/40 text-amber-300 border border-amber-500/20'
                             : isLight ? 'bg-slate-100 text-slate-700' : 'bg-white/5 text-slate-300'
                         }`}>
-                          <span className="font-medium">vs Arquitetura Atual:</span>
+                          <span className="font-medium">{tr('vs Arquitetura Atual:', 'vs Current Architecture:', 'vs Arquitectura Actual:')}</span>
                           <span className="font-bold">
-                            {p.diffPercentage === 0 ? 'Equivalente' : `${p.diffPercentage > 0 ? '+' : ''}${p.diffPercentage}%`}
+                            {p.diffPercentage === 0 ? tr('Equivalente', 'Equivalent', 'Equivalente') : `${p.diffPercentage > 0 ? '+' : ''}${p.diffPercentage}%`}
                           </span>
                         </div>
 
@@ -1142,7 +1182,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                           <span className={`text-[10px] font-bold uppercase tracking-wider block ${
                             isLight ? 'text-slate-600' : 'text-slate-400'
                           }`}>
-                            Diferenciais:
+                            {tr('Diferenciais:', 'Highlights:', 'Diferenciales:')}
                           </span>
                           {p.highlights.map((h, idx) => (
                             <div key={idx} className="flex items-start space-x-1.5 text-[11px] leading-tight">
@@ -1163,7 +1203,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       <div className={`mt-4 pt-3 border-t text-[11px] rounded-lg p-2 ${
                         isLight ? 'bg-slate-50 border-slate-200 text-slate-600' : 'bg-white/5 border-white/10 text-slate-400'
                       }`}>
-                        <span className="font-bold block text-[10px] uppercase text-slate-400">Ideal Para:</span>
+                        <span className="font-bold block text-[10px] uppercase text-slate-400">{tr('Ideal Para:', 'Best For:', 'Ideal Para:')}</span>
                         <span className="line-clamp-2">{p.bestFor}</span>
                       </div>
                     </div>
@@ -1180,7 +1220,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <h3 className={`text-xs font-bold uppercase tracking-wider ${
                     isLight ? 'text-slate-900' : 'text-slate-200'
                   }`}>
-                    Comparativo Visual de Preço Mensal (Proporcional)
+                    {tr('Comparativo Visual de Preço Mensal (Proporcional)', 'Visual Monthly Price Comparison (Proportional)', 'Comparativo Visual de Precio Mensual (Proporcional)')}
                   </h3>
                 </div>
 
@@ -1192,10 +1232,10 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                         isLight ? 'text-slate-900' : 'text-slate-100'
                       }`}>
                         <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
-                        <span>Arquitetura Atual (Configurada no Canvas)</span>
+                        <span>{tr('Arquitetura Atual (Configurada no Canvas)', 'Current Architecture (Configured on Canvas)', 'Arquitectura Actual (Configurada en el Lienzo)')}</span>
                       </span>
                       <span className={`font-black ${isLight ? 'text-blue-700' : 'text-blue-400'}`}>
-                        {formatCost(costReport.totalMonthly)} / mês
+                        {formatCost(costReport.totalMonthly)} / {tr('mês', 'mo', 'mes')}
                       </span>
                     </div>
                     <div className={`w-full h-3 rounded-full overflow-hidden ${
@@ -1237,7 +1277,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                             p.provider === 'gcp' ? (isLight ? 'text-emerald-700' : 'text-emerald-400') :
                             (isLight ? 'text-red-700' : 'text-red-400')
                           }`}>
-                            {formatCost(p.monthlyCost)} / mês
+                            {formatCost(p.monthlyCost)} / {tr('mês', 'mo', 'mes')}
                           </span>
                         </div>
                         <div className={`w-full h-3 rounded-full overflow-hidden ${
@@ -1263,10 +1303,10 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                     <h3 className={`text-xs font-bold uppercase tracking-wider ${
                       isLight ? 'text-slate-950' : 'text-slate-200'
                     }`}>
-                      Benchmark Categoria a Categoria
+                      {tr('Benchmark Categoria a Categoria', 'Category-by-Category Benchmark', 'Benchmark Categoría por Categoría')}
                     </h3>
                     <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                      Estimativa de custo por tipo de serviço comparando os provedores
+                      {tr('Estimativa de custo por tipo de serviço comparando os provedores', 'Cost estimate by service type comparing providers', 'Estimación de costo por tipo de servicio comparando proveedores')}
                     </p>
                   </div>
                 </div>
@@ -1279,8 +1319,8 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       isLight ? 'bg-slate-100 text-slate-800 border-slate-200' : 'bg-white/5 text-slate-400 border-white/10'
                     }`}>
                       <tr>
-                        <th className="p-3">Categoria de Serviço</th>
-                        <th className="p-3 text-right">Atual ({currency})</th>
+                        <th className="p-3">{tr('Categoria de Serviço', 'Service Category', 'Categoría de Servicio')}</th>
+                        <th className="p-3 text-right">{tr('Atual', 'Current', 'Actual')} ({currency})</th>
                         <th className="p-3 text-right text-amber-600">AWS ({currency})</th>
                         <th className="p-3 text-right text-sky-600">Azure ({currency})</th>
                         <th className="p-3 text-right text-emerald-600">GCP ({currency})</th>
@@ -1293,7 +1333,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       {costReport.categoryComparisons.map((c) => (
                         <tr key={c.category} className={isLight ? 'hover:bg-slate-50' : 'hover:bg-white/5'}>
                           <td className={`p-3 font-semibold ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
-                            {c.label}
+                            {getCategoryLabel(c.category)}
                           </td>
                           <td className="p-3 text-right font-mono font-bold">
                             {formatCost(c.currentCost)}
@@ -1316,7 +1356,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       {costReport.categoryComparisons.length === 0 && (
                         <tr>
                           <td colSpan={6} className={`text-center py-6 text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                            Adicione recursos no diagrama para gerar o benchmark por categoria.
+                            {tr('Adicione recursos no diagrama para gerar o benchmark por categoria.', 'Add resources to the diagram to generate the category benchmark.', 'Añade recursos al diagrama para generar el benchmark por categoría.')}
                           </td>
                         </tr>
                       )}
@@ -1325,7 +1365,7 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                       isLight ? 'bg-slate-100 text-slate-900 border-slate-300' : 'bg-white/5 text-slate-100 border-white/10'
                     }`}>
                       <tr>
-                        <td className="p-3 uppercase text-[11px]">Total Mensal Estimado:</td>
+                        <td className="p-3 uppercase text-[11px]">{tr('Total Mensal Estimado:', 'Estimated Monthly Total:', 'Total Mensual Estimado:')}</td>
                         <td className="p-3 text-right font-black">{formatCost(costReport.totalMonthly)}</td>
                         <td className="p-3 text-right font-black text-amber-600">{formatCost(costReport.multiCloudComparison.awsMonthly)}</td>
                         <td className="p-3 text-right font-black text-sky-600">{formatCost(costReport.multiCloudComparison.azureMonthly)}</td>
@@ -1346,11 +1386,11 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                   <h3 className={`text-xs font-bold uppercase tracking-wider ${
                     isLight ? 'text-slate-900' : 'text-slate-200'
                   }`}>
-                    Simulação de Compromissos de Longo Prazo (Savings Plans & Reserved Instances)
+                    {tr('Simulação de Compromissos de Longo Prazo (Savings Plans & Reserved Instances)', 'Long-Term Commitment Simulation (Savings Plans & Reserved Instances)', 'Simulación de Compromisos a Largo Plazo (Savings Plans y Reserved Instances)')}
                   </h3>
                 </div>
                 <p className={`text-[11px] mb-4 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                  Economia obtida ao assumir compromissos contratuais de 1 ou 3 anos com cada provedor
+                  {tr('Economia obtida ao assumir compromissos contratuais de 1 ou 3 anos com cada provedor', 'Savings achieved by committing to 1-year or 3-year contracts with each provider', 'Ahorro obtenido al asumir compromisos contractuales de 1 o 3 años con cada proveedor')}
                 </p>
 
                 <div className="grid grid-cols-4 gap-4">
@@ -1371,11 +1411,11 @@ export const CostModal: React.FC<CostModalProps> = ({ diagram, onClose, onExport
                           <span className="font-bold">{formatCost(p.monthlyCost)}</span>
                         </div>
                         <div className="flex justify-between text-emerald-600 font-bold">
-                          <span>1 Ano (~30% desc):</span>
+                          <span>{tr('1 Ano (~30% desc):', '1 Year (~30% off):', '1 Año (~30% desc):')}</span>
                           <span>{formatCost(p.commitment1YrMonthly)}</span>
                         </div>
                         <div className="flex justify-between text-emerald-700 font-black">
-                          <span>3 Anos (~55% desc):</span>
+                          <span>{tr('3 Anos (~55% desc):', '3 Years (~55% off):', '3 Años (~55% desc):')}</span>
                           <span>{formatCost(p.commitment3YrMonthly)}</span>
                         </div>
                       </div>

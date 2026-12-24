@@ -38,6 +38,7 @@ import { fitDiagramToContainer } from './utils/canvasNavigation';
 import { getNextSubnetCidr } from './utils/networkUtils';
 import { CheckCircle2, Cloud, BookOpen, Youtube, Github } from 'lucide-react';
 import { ProposalType } from './types';
+import { useLanguage } from './i18n/LanguageContext';
 
 // Helper to detect OS system theme preference (Dark or Light mode)
 const getSystemTheme = (): 'dark' | 'light' => {
@@ -77,6 +78,7 @@ const sanitizeDiagramNodes = (diag: DiagramState): DiagramState => ({
 });
 
 export default function App() {
+  const { tr, locale } = useLanguage();
   // Versions list state: maintains all version tabs for the current project
   const [versions, setVersions] = useState<DiagramState[]>(() => {
     try {
@@ -154,7 +156,7 @@ export default function App() {
     const nextVerTag = calculateNextVersionTag(versions, diagram.version || 'v1.0');
     const newVersion: DiagramState = {
       id: `diag_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-      title: diagram.title || 'Nova Arquitetura',
+      title: diagram.title || tr('Nova Arquitetura', 'New Architecture', 'Nueva Arquitectura'),
       description: diagram.description || '',
       primaryProvider: diagram.primaryProvider || 'aws',
       nodes: [],
@@ -171,7 +173,7 @@ export default function App() {
     setSelectedNodeId(null);
     setSelectedContainerId(null);
     setSelectedLinkId(null);
-    showToast(`Nova versão ${nextVerTag} criada com sucesso!`);
+    showToast(tr(`Nova versão ${nextVerTag} criada com sucesso!`, `New version ${nextVerTag} created successfully!`, `¡Nueva versión ${nextVerTag} creada con éxito!`));
   };
 
   const handleDuplicateVersion = (targetId?: string) => {
@@ -189,12 +191,12 @@ export default function App() {
     setSelectedNodeId(null);
     setSelectedContainerId(null);
     setSelectedLinkId(null);
-    showToast(`Versão ${source.version || 'v1.0'} duplicada como ${nextVerTag}!`);
+    showToast(tr(`Versão ${source.version || 'v1.0'} duplicada como ${nextVerTag}!`, `Version ${source.version || 'v1.0'} duplicated as ${nextVerTag}!`, `¡Versión ${source.version || 'v1.0'} duplicada como ${nextVerTag}!`));
   };
 
   const handleDeleteVersion = (targetId: string) => {
     if (versions.length <= 1) {
-      showToast('O projeto deve ter pelo menos uma versão.');
+      showToast(tr('O projeto deve ter pelo menos uma versão.', 'The project must have at least one version.', 'El proyecto debe tener al menos una versión.'));
       return;
     }
     recordHistory();
@@ -204,7 +206,7 @@ export default function App() {
     if (activeVersionId === targetId) {
       setActiveVersionId(remaining[0].id);
     }
-    showToast(`Versão ${targetVer?.version || ''} excluída com sucesso.`);
+    showToast(tr(`Versão ${targetVer?.version || ''} excluída com sucesso.`, `Version ${targetVer?.version || ''} deleted successfully.`, `Versión ${targetVer?.version || ''} eliminada con éxito.`));
   };
 
   // Automatically follow OS color scheme (prefers-color-scheme)
@@ -562,13 +564,14 @@ export default function App() {
   const handleNewArchitecture = () => {
     recordHistory();
     const defaultStamp = userPreferences?.defaultStamp;
+    const defaultTitle = tr('Nova Arquitetura Cloud', 'New Cloud Architecture', 'Nueva Arquitectura Cloud');
     const initialMetadata = defaultStamp
       ? {
-          project: 'Nova Arquitetura Cloud',
+          project: defaultTitle,
           author: defaultStamp.author || '',
           role: defaultStamp.role || '',
           company: defaultStamp.company || '',
-          date: new Date().toLocaleDateString('pt-BR'),
+          date: new Date().toLocaleDateString(locale),
           showOnCanvas: defaultStamp.showOnCanvas ?? false,
           tags: [],
           x: 30,
@@ -578,8 +581,8 @@ export default function App() {
 
     const newArch: DiagramState = {
       id: `diag_${Date.now()}`,
-      title: 'Nova Arquitetura Cloud',
-      description: 'Especificação de arquitetura cloud personalizada.',
+      title: defaultTitle,
+      description: tr('Especificação de arquitetura cloud personalizada.', 'Custom cloud architecture specification.', 'Especificación de arquitectura cloud personalizada.'),
       primaryProvider: 'aws',
       nodes: [],
       containers: [],
@@ -592,28 +595,30 @@ export default function App() {
     setSelectedNodeId(null);
     setSelectedContainerId(null);
     setSelectedLinkId(null);
-    showToast('Nova arquitetura criada com sucesso!');
+    showToast(tr('Nova arquitetura criada com sucesso!', 'New architecture created successfully!', '¡Nueva arquitectura creada con éxito!'));
   };
 
   const handleSaveArchitecture = async () => {
     saveAutosaveDraft(diagram);
     setLastAutoSavedAt(new Date());
+    const untitled = tr('Sem título', 'Untitled', 'Sin título');
+    const titleStr = diagram.title || untitled;
 
     if (currentUser) {
       try {
         await saveArchitectureToCloud(currentUser.uid, diagram, {
-          title: diagram.title || 'Sem título',
+          title: titleStr,
           description: diagram.description || '',
           tags: diagram.metadata?.tags || []
         });
-        showToast(`Arquitetura "${diagram.title || 'Sem título'}" salva na nuvem Firestore e localmente!`);
+        showToast(tr(`Arquitetura "${titleStr}" salva na nuvem Firestore e localmente!`, `Architecture "${titleStr}" saved to Firestore cloud and locally!`, `¡Arquitectura "${titleStr}" guardada en la nube Firestore y localmente!`));
         return;
       } catch (err: any) {
         console.error('Failed to save architecture to cloud:', err);
       }
     }
 
-    showToast(`Arquitetura "${diagram.title || 'Sem título'}" salva localmente com sucesso!`);
+    showToast(tr(`Arquitetura "${titleStr}" salva localmente com sucesso!`, `Architecture "${titleStr}" saved locally!`, `¡Arquitectura "${titleStr}" guardada localmente con éxito!`));
   };
 
   const handleLoadSavedDiagram = (loadedDiagram: DiagramState) => {
@@ -622,7 +627,7 @@ export default function App() {
     setSelectedNodeId(null);
     setSelectedContainerId(null);
     setSelectedLinkId(null);
-    showToast(`Arquitetura "${loadedDiagram.title}" carregada com sucesso!`);
+    showToast(tr(`Arquitetura "${loadedDiagram.title}" carregada com sucesso!`, `Architecture "${loadedDiagram.title}" loaded successfully!`, `¡Arquitectura "${loadedDiagram.title}" cargada con éxito!`));
   };
 
   const handleClearCanvas = () => {
@@ -651,7 +656,7 @@ export default function App() {
         const validation = validateAndSanitizeDiagramSchema(parsed);
 
         if (!validation.isValid || !validation.sanitizedData) {
-          alert(`Falha na validação de integridade do arquivo JSON:\n${validation.errors.join('\n')}`);
+          showToast(tr(`Falha na validação do arquivo JSON: ${validation.errors[0] || ''}`, `JSON file validation failed: ${validation.errors[0] || ''}`, `Error al validar el archivo JSON: ${validation.errors[0] || ''}`));
           return;
         }
 
@@ -663,11 +668,11 @@ export default function App() {
         setDiagram(validation.sanitizedData);
         showToast(
           validation.warnings.length > 0
-            ? 'Projeto JSON importado com sanitizações de segurança aplicadas!'
-            : 'Projeto JSON importado e validado com sucesso!'
+            ? tr('Projeto JSON importado com sanitizações de segurança aplicadas!', 'JSON project imported with security sanitizations applied!', '¡Proyecto JSON importado con saneamientos de seguridad aplicados!')
+            : tr('Projeto JSON importado e validado com sucesso!', 'JSON project imported and validated successfully!', '¡Proyecto JSON importado y validado con éxito!')
         );
       } catch (err: any) {
-        alert(`Arquivo de projeto JSON corrompido ou malformado: ${err?.message || 'Erro de leitura'}`);
+        showToast(tr(`Arquivo JSON inválido: ${err?.message || 'Erro de leitura'}`, `Invalid JSON file: ${err?.message || 'Read error'}`, `Archivo JSON no válido: ${err?.message || 'Error de lectura'}`));
       }
     };
     reader.readAsText(file);
@@ -962,7 +967,7 @@ export default function App() {
           <MultiCloudLogo className="w-16 h-16 shadow-2xl shadow-indigo-500/30 animate-pulse" />
           <div className="text-center">
             <h1 className="text-base font-bold tracking-tight">MultiCloud Canvas Studio</h1>
-            <p className="text-xs text-slate-400 mt-0.5">Carregando ambiente de trabalho...</p>
+            <p className="text-xs text-slate-400 mt-0.5">{tr('Carregando ambiente de trabalho...', 'Loading workspace...', 'Cargando espacio de trabajo...')}</p>
           </div>
           <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mt-1" />
         </div>
@@ -1200,15 +1205,15 @@ export default function App() {
             theme === 'dark' ? 'bg-[#010618] border-[#023E8A]/40 text-slate-400' : 'bg-white/95 border-[#ADE8F4] text-[#023E8A]'
           }`}>
             <div className="flex items-center space-x-2 truncate">
-              <span className="text-slate-500 hidden md:inline">Consultoria:</span>
+              <span className="text-slate-500 hidden md:inline">{tr('Consultoria:', 'Consulting:', 'Consultoría:')}</span>
               <a
                 href="https://www.edsinfobr.com.br/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-bold text-amber-500 hover:text-amber-400 dark:text-amber-400 dark:hover:text-amber-300 hover:underline transition-colors flex items-center space-x-1"
-                title="EdsInfoBR - Consultoria End-to-End em Nuvem & Inteligência Artificial"
+                title={tr('EdsInfoBR - Consultoria End-to-End em Nuvem & Inteligência Artificial', 'EdsInfoBR - End-to-End Cloud & AI Consulting', 'EdsInfoBR - Consultoría End-to-End en Nube e Inteligencia Artificial')}
               >
-                <span>EdsInfoBR - Consultoria End-to-End em Nuvem & Inteligência Artificial</span>
+                <span>{tr('EdsInfoBR - Consultoria End-to-End em Nuvem & Inteligência Artificial', 'EdsInfoBR - End-to-End Cloud & AI Consulting', 'EdsInfoBR - Consultoría End-to-End en Nube e Inteligencia Artificial')}</span>
               </a>
             </div>
             <div className="flex items-center space-x-3 text-[11px] shrink-0">
@@ -1216,17 +1221,17 @@ export default function App() {
                 id="footer-btn-documentation"
                 onClick={() => setIsDocumentationModalOpen(true)}
                 className="font-semibold text-[#0077B6] hover:text-[#0096C7] dark:text-[#48CAE4] dark:hover:text-[#ADE8F4] hover:underline transition-colors flex items-center space-x-1"
-                title="Visualizar Manual e Documentação do Produto (DOCUMENTACAO.md)"
+                title={tr('Visualizar Manual e Documentação do Produto', 'View Product Manual & Documentation', 'Ver Manual y Documentación del Producto')}
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>Documentação</span>
+                <span>{tr('Documentação', 'Documentation', 'Documentación')}</span>
               </button>
               <span className="text-slate-500 opacity-50 hidden sm:inline">•</span>
               <button
                 id="footer-btn-changelog"
                 onClick={() => setIsChangelogModalOpen(true)}
                 className="font-semibold text-[#0096C7] hover:text-[#48CAE4] dark:text-[#48CAE4] dark:hover:text-[#ADE8F4] hover:underline transition-colors flex items-center space-x-1"
-                title={`Visualizar Registro de Mudanças das Versões (${LATEST_APP_VERSION})`}
+                title={tr(`Visualizar Registro de Mudanças (${LATEST_APP_VERSION})`, `View Release Changelog (${LATEST_APP_VERSION})`, `Ver Registro de Cambios (${LATEST_APP_VERSION})`)}
               >
                 <span>Changelog ({LATEST_APP_VERSION})</span>
               </button>
@@ -1236,7 +1241,7 @@ export default function App() {
                 onClick={() => setIsFeedbackModalOpen(true)}
                 className="font-semibold text-pink-500 hover:text-pink-400 hover:underline transition-colors flex items-center space-x-1"
               >
-                <span>Feedback & Reportar Erros</span>
+                <span>{tr('Feedback & Reportar Erros', 'Feedback & Report Bugs', 'Comentarios y Reportar Errores')}</span>
               </button>
               <span className="text-slate-500 opacity-50 hidden sm:inline">•</span>
               <a
@@ -1245,7 +1250,7 @@ export default function App() {
                 rel="noopener noreferrer"
                 id="footer-link-youtube"
                 className="font-semibold text-red-500 hover:text-red-400 dark:text-red-400 dark:hover:text-red-300 hover:underline transition-colors flex items-center space-x-1"
-                title="Canal no YouTube (@edsinfobr)"
+                title={tr('Canal no YouTube (@edsinfobr)', 'YouTube Channel (@edsinfobr)', 'Canal de YouTube (@edsinfobr)')}
               >
                 <Youtube className="w-3.5 h-3.5 text-red-500" />
                 <span>YouTube</span>
@@ -1257,20 +1262,20 @@ export default function App() {
                 rel="noopener noreferrer"
                 id="footer-link-github"
                 className="font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white hover:underline transition-colors flex items-center space-x-1"
-                title="Projeto no GitHub (https://github.com/edsinfobr/multicloudcancasstudiov2)"
+                title={tr('Projeto no GitHub', 'GitHub Project', 'Proyecto en GitHub')}
               >
                 <Github className="w-3.5 h-3.5" />
                 <span>GitHub</span>
               </a>
               <span className="text-slate-500 opacity-50 hidden sm:inline">•</span>
               <span className="text-slate-500 flex items-center space-x-1">
-                <span>Criado e mantido por</span>
+                <span>{tr('Criado e mantido por', 'Created and maintained by', 'Creado y mantenido por')}</span>
                 <a
                   href="https://www.linkedin.com/in/edsinfobr/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-bold text-[#0077B6] hover:text-[#0096C7] dark:text-[#48CAE4] dark:hover:text-[#ADE8F4] hover:underline transition-colors"
-                  title="Perfil no LinkedIn (edsinfobr)"
+                  title={tr('Perfil no LinkedIn (edsinfobr)', 'LinkedIn Profile (edsinfobr)', 'Perfil en LinkedIn (edsinfobr)')}
                 >
                   @edsinfobr
                 </a>
