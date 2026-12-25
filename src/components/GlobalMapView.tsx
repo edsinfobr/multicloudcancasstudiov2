@@ -62,6 +62,10 @@ const CAMERA_PRESET_CAMS: Record<CameraPresetId, CameraState> = {
 };
 
 const QUICK_GEO_TEMPLATE_IDS = [
+  'template_aws_global_active_active_dr',
+  'template_azure_global_cosmos_dr',
+  'template_gcp_global_spanner_dr',
+  'template_oci_global_autonomous_dr',
   'template_mgc_datalake_dr',
   'template_huawei_latam_dr',
   'template_alibaba_global_gdn',

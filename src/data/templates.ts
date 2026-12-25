@@ -3,6 +3,10 @@ import { ENTERPRISE_TEMPLATES } from './enterpriseTemplates';
 import { MGC_TEMPLATES } from './mgcTemplates';
 import { GLOBAL_DR_TEMPLATES } from './globalDrTemplates';
 import { HUAWEI_ALIBABA_TEMPLATES } from './huaweiAlibabaTemplates';
+import { GCP_EXTRA_TEMPLATES } from './gcpTemplates';
+import { AWS_EXTRA_TEMPLATES } from './awsTemplates';
+import { AZURE_EXTRA_TEMPLATES } from './azureTemplates';
+import { OCI_EXTRA_TEMPLATES } from './ociTemplates';
 import { normalizeTemplateLayout } from '../utils/templateLayout';
 
 const RAW_STARTER_TEMPLATES: DiagramState[] = [
@@ -2639,8 +2643,70 @@ const RAW_STARTER_TEMPLATES: DiagramState[] = [
   // ==========================================
   // HUAWEI CLOUD & ALIBABA CLOUD TEMPLATES
   // ==========================================
-  ...HUAWEI_ALIBABA_TEMPLATES
+  ...HUAWEI_ALIBABA_TEMPLATES,
+
+  // ==========================================
+  // EXPANDED AWS, AZURE, GCP & OCI TEMPLATES
+  // ==========================================
+  ...AWS_EXTRA_TEMPLATES,
+  ...AZURE_EXTRA_TEMPLATES,
+  ...GCP_EXTRA_TEMPLATES,
+  ...OCI_EXTRA_TEMPLATES
 ];
 
-export const STARTER_TEMPLATES: DiagramState[] = RAW_STARTER_TEMPLATES.map(normalizeTemplateLayout);
+const CLOUD_PROVIDER_KEYS = new Set(['aws', 'azure', 'gcp', 'oci', 'magalu', 'huawei', 'alibaba']);
+
+export const isEnterpriseArchitectureTemplate = (t: DiagramState): boolean => {
+  return (
+    t.id.startsWith('template_c4_') ||
+    t.id.startsWith('template_archimate_') ||
+    t.id.startsWith('template_togaf_') ||
+    ['c4', 'archimate', 'togaf'].includes(t.primaryProvider)
+  );
+};
+
+export const isMultiCloudArchitectureTemplate = (t: DiagramState): boolean => {
+  if (isEnterpriseArchitectureTemplate(t)) return false;
+  if (t.id.startsWith('template_ai_') && t.primaryProvider === 'generic') return false;
+  if (t.id.includes('multicloud') || t.id.startsWith('template_dr_')) return true;
+  const distinctClouds = new Set(
+    t.nodes.map((n) => n.provider).filter((p) => CLOUD_PROVIDER_KEYS.has(p))
+  );
+  return distinctClouds.size >= 2;
+};
+
+const getTemplateOrderBucket = (t: DiagramState): number => {
+  if (isEnterpriseArchitectureTemplate(t)) return 9;
+  if (t.id.startsWith('template_ai_') && t.primaryProvider === 'generic') return 8;
+  if (isMultiCloudArchitectureTemplate(t)) return 7;
+  switch (t.primaryProvider) {
+    case 'aws':
+      return 0;
+    case 'azure':
+      return 1;
+    case 'gcp':
+      return 2;
+    case 'oci':
+      return 3;
+    case 'magalu':
+      return 4;
+    case 'huawei':
+      return 5;
+    case 'alibaba':
+      return 6;
+    default:
+      return 8;
+  }
+};
+
+export const STARTER_TEMPLATES: DiagramState[] = [...RAW_STARTER_TEMPLATES]
+  .sort((a, b) => {
+    const bucketDiff = getTemplateOrderBucket(a) - getTemplateOrderBucket(b);
+    if (bucketDiff !== 0) return bucketDiff;
+    const aIsLegacyAi = a.id.startsWith('template_ai_') ? 1 : 0;
+    const bIsLegacyAi = b.id.startsWith('template_ai_') ? 1 : 0;
+    return aIsLegacyAi - bIsLegacyAi;
+  })
+  .map(normalizeTemplateLayout);
+
 

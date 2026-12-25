@@ -12,7 +12,11 @@ import {
   CheckCircle2 
 } from 'lucide-react';
 import { DiagramState } from '../types';
-import { STARTER_TEMPLATES } from '../data/templates';
+import {
+  STARTER_TEMPLATES,
+  isEnterpriseArchitectureTemplate,
+  isMultiCloudArchitectureTemplate
+} from '../data/templates';
 import { normalizeTemplateLayout } from '../utils/templateLayout';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -33,7 +37,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
 }) => {
   const isLight = theme === 'light';
   const { tr } = useLanguage();
-  const [activeCategory, setActiveCategory] = useState<CategoryTab>('enterprise');
+  const [activeCategory, setActiveCategory] = useState<CategoryTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleSelectTemplate = (template: DiagramState) => {
@@ -56,12 +60,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
   };
 
   const isEnterpriseTemplate = (t: DiagramState): boolean => {
-    return (
-      t.id.startsWith('template_c4_') ||
-      t.id.startsWith('template_archimate_') ||
-      t.id.startsWith('template_togaf_') ||
-      ['c4', 'archimate', 'togaf'].includes(t.primaryProvider)
-    );
+    return isEnterpriseArchitectureTemplate(t);
   };
 
   const filteredTemplates = useMemo(() => {
@@ -72,11 +71,11 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
       } else if (activeCategory === 'ai') {
         if (!isAiTemplate(tmpl) || isEnterpriseTemplate(tmpl)) return false;
       } else if (activeCategory === 'aws') {
-        if (tmpl.primaryProvider !== 'aws' || isAiTemplate(tmpl) || isEnterpriseTemplate(tmpl)) return false;
+        if (tmpl.primaryProvider !== 'aws' || isEnterpriseTemplate(tmpl)) return false;
       } else if (activeCategory === 'azure') {
         if (tmpl.primaryProvider !== 'azure' || isEnterpriseTemplate(tmpl)) return false;
       } else if (activeCategory === 'gcp') {
-        if (tmpl.primaryProvider !== 'gcp' || isAiTemplate(tmpl) || isEnterpriseTemplate(tmpl)) return false;
+        if (tmpl.primaryProvider !== 'gcp' || isEnterpriseTemplate(tmpl)) return false;
       } else if (activeCategory === 'oci') {
         if (tmpl.primaryProvider !== 'oci' || isEnterpriseTemplate(tmpl)) return false;
       } else if (activeCategory === 'magalu') {
@@ -86,7 +85,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
       } else if (activeCategory === 'alibaba') {
         if (tmpl.primaryProvider !== 'alibaba' || isEnterpriseTemplate(tmpl)) return false;
       } else if (activeCategory === 'multicloud') {
-        if (isEnterpriseTemplate(tmpl) || (!tmpl.id.includes('multicloud') && tmpl.containers.length < 3)) return false;
+        if (!isMultiCloudArchitectureTemplate(tmpl)) return false;
       }
 
       // Search query
@@ -95,6 +94,10 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
         const matchesTitle = tmpl.title.toLowerCase().includes(query);
         const matchesDesc = tmpl.description.toLowerCase().includes(query);
         const matchesProvider =
+          (tmpl.primaryProvider === 'aws' && (query === 'aws' || query.includes('amazon'))) ||
+          (tmpl.primaryProvider === 'azure' && (query === 'azure' || query.includes('microsoft'))) ||
+          (tmpl.primaryProvider === 'gcp' && (query === 'gcp' || query.includes('google'))) ||
+          (tmpl.primaryProvider === 'oci' && (query === 'oci' || query.includes('oracle'))) ||
           (tmpl.primaryProvider === 'magalu' && (query === 'mgc' || query.includes('magalu'))) ||
           (tmpl.primaryProvider === 'huawei' && query.includes('huawei')) ||
           (tmpl.primaryProvider === 'alibaba' && (query.includes('alibaba') || query.includes('aliyun')));
@@ -106,23 +109,65 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
     });
   }, [activeCategory, searchQuery]);
 
-  const aiTemplatesCount = useMemo(() => {
-    return STARTER_TEMPLATES.filter(isAiTemplate).length;
+  const awsTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'aws' && !isEnterpriseTemplate(t)).length;
+  }, []);
+
+  const azureTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'azure' && !isEnterpriseTemplate(t)).length;
+  }, []);
+
+  const gcpTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'gcp' && !isEnterpriseTemplate(t)).length;
+  }, []);
+
+  const ociTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'oci' && !isEnterpriseTemplate(t)).length;
   }, []);
 
   const mgcTemplatesCount = useMemo(() => {
-    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'magalu').length;
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'magalu' && !isEnterpriseTemplate(t)).length;
   }, []);
 
   const huaweiTemplatesCount = useMemo(() => {
-    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'huawei').length;
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'huawei' && !isEnterpriseTemplate(t)).length;
   }, []);
 
   const alibabaTemplatesCount = useMemo(() => {
-    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'alibaba').length;
+    return STARTER_TEMPLATES.filter((t) => t.primaryProvider === 'alibaba' && !isEnterpriseTemplate(t)).length;
+  }, []);
+
+  const multicloudTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter(isMultiCloudArchitectureTemplate).length;
+  }, []);
+
+  const aiTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter((t) => isAiTemplate(t) && !isEnterpriseTemplate(t)).length;
+  }, []);
+
+  const enterpriseTemplatesCount = useMemo(() => {
+    return STARTER_TEMPLATES.filter(isEnterpriseTemplate).length;
   }, []);
 
   const getAiBadge = (tmplId: string) => {
+    if (tmplId.includes('bedrock')) {
+      return {
+        label: 'AWS Bedrock & RAG',
+        color: 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+      };
+    }
+    if (tmplId.includes('azure_openai')) {
+      return {
+        label: 'Azure OpenAI & Vector RAG',
+        color: 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+      };
+    }
+    if (tmplId.includes('oci_generative_ai')) {
+      return {
+        label: 'OCI GenAI & Autonomous 23ai',
+        color: 'bg-red-500/15 text-red-400 border-red-500/30'
+      };
+    }
     if (tmplId.includes('openai')) {
       return {
         label: 'OpenAI GPT-4o & Assistants',
@@ -208,48 +253,8 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
         <div className={`px-6 py-3 border-b flex flex-wrap items-center justify-between gap-3 ${
           isLight ? 'border-slate-200 bg-slate-50/60' : 'border-white/5 bg-[#0f1118]'
         }`}>
-          {/* Category Tabs */}
+          {/* Category Tabs — Ordered: Todos | AWS | Azure | GCP | OCI | MGC | Huawei | Alibaba | Multi-Cloud | IA | Enterprise */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              id="filter-tab-enterprise"
-              onClick={() => setActiveCategory('enterprise')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
-                activeCategory === 'enterprise'
-                  ? 'bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-600 text-white border-transparent shadow-md shadow-indigo-500/25'
-                  : isLight
-                  ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300'
-                  : 'bg-white/5 hover:bg-white/10 text-slate-200 border-white/10'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5 text-amber-300" />
-              <span>{tr('Enterprise (TOGAF, ArchiMate & C4)', 'Enterprise (TOGAF, ArchiMate & C4)', 'Enterprise (TOGAF, ArchiMate y C4)')}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                activeCategory === 'enterprise' ? 'bg-white/20 text-white' : 'bg-indigo-500/20 text-indigo-300'
-              }`}>
-                3
-              </span>
-            </button>
-
-            <button
-              id="filter-tab-ai"
-              onClick={() => setActiveCategory('ai')}
-              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
-                activeCategory === 'ai'
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-transparent shadow-md shadow-blue-500/20'
-                  : isLight
-                  ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
-                  : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
-              }`}
-            >
-              <Bot className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{tr('Soluções de IA (OpenAI, Claude, Gemini, Meta)', 'AI Solutions (OpenAI, Claude, Gemini, Meta)', 'Soluciones de IA (OpenAI, Claude, Gemini, Meta)')}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                activeCategory === 'ai' ? 'bg-white/20 text-white' : 'bg-blue-500/20 text-blue-400'
-              }`}>
-                {aiTemplatesCount}
-              </span>
-            </button>
-
             <button
               id="filter-tab-all"
               onClick={() => setActiveCategory('all')}
@@ -267,7 +272,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
             <button
               id="filter-tab-aws"
               onClick={() => setActiveCategory('aws')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                 activeCategory === 'aws'
                   ? 'bg-amber-600 text-white border-amber-600 shadow-md shadow-amber-500/20'
                   : isLight
@@ -275,13 +280,18 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
               }`}
             >
-              AWS
+              <span>AWS</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'aws' ? 'bg-white/20 text-white' : 'bg-amber-500/20 text-amber-400'
+              }`}>
+                {awsTemplatesCount}
+              </span>
             </button>
 
             <button
               id="filter-tab-azure"
               onClick={() => setActiveCategory('azure')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                 activeCategory === 'azure'
                   ? 'bg-sky-600 text-white border-sky-600 shadow-md shadow-sky-500/20'
                   : isLight
@@ -289,13 +299,18 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
               }`}
             >
-              Azure
+              <span>Azure</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'azure' ? 'bg-white/20 text-white' : 'bg-sky-500/20 text-sky-400'
+              }`}>
+                {azureTemplatesCount}
+              </span>
             </button>
 
             <button
               id="filter-tab-gcp"
               onClick={() => setActiveCategory('gcp')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                 activeCategory === 'gcp'
                   ? 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-500/20'
                   : isLight
@@ -303,13 +318,18 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
               }`}
             >
-              Google Cloud
+              <span>Google Cloud</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'gcp' ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-400'
+              }`}>
+                {gcpTemplatesCount}
+              </span>
             </button>
 
             <button
               id="filter-tab-oci"
               onClick={() => setActiveCategory('oci')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                 activeCategory === 'oci'
                   ? 'bg-red-600 text-white border-red-600 shadow-md shadow-red-500/20'
                   : isLight
@@ -317,7 +337,12 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
               }`}
             >
-              OCI
+              <span>OCI</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'oci' ? 'bg-white/20 text-white' : 'bg-red-500/20 text-red-400'
+              }`}>
+                {ociTemplatesCount}
+              </span>
             </button>
 
             <button
@@ -381,7 +406,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
             <button
               id="filter-tab-multicloud"
               onClick={() => setActiveCategory('multicloud')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
                 activeCategory === 'multicloud'
                   ? 'bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-500/20'
                   : isLight
@@ -389,7 +414,52 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
               }`}
             >
-              Multi-Cloud
+              <span>Multi-Cloud</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'multicloud' ? 'bg-white/20 text-white' : 'bg-purple-500/20 text-purple-400'
+              }`}>
+                {multicloudTemplatesCount}
+              </span>
+            </button>
+
+            <button
+              id="filter-tab-ai"
+              onClick={() => setActiveCategory('ai')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                activeCategory === 'ai'
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-transparent shadow-md shadow-blue-500/20'
+                  : isLight
+                  ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+                  : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
+              }`}
+            >
+              <Bot className="w-3.5 h-3.5 text-emerald-400" />
+              <span>{tr('Soluções de IA', 'AI Solutions', 'Soluciones de IA')}</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'ai' ? 'bg-white/20 text-white' : 'bg-blue-500/20 text-blue-400'
+              }`}>
+                {aiTemplatesCount}
+              </span>
+            </button>
+
+            <button
+              id="filter-tab-enterprise"
+              onClick={() => setActiveCategory('enterprise')}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                activeCategory === 'enterprise'
+                  ? 'bg-gradient-to-r from-teal-600 via-indigo-600 to-amber-600 text-white border-transparent shadow-md shadow-indigo-500/25'
+                  : isLight
+                  ? 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300'
+                  : 'bg-white/5 hover:bg-white/10 text-slate-200 border-white/10'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5 text-amber-300" />
+              <span>{tr('Enterprise (TOGAF, ArchiMate & C4)', 'Enterprise (TOGAF, ArchiMate & C4)', 'Enterprise (TOGAF, ArchiMate y C4)')}</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                activeCategory === 'enterprise' ? 'bg-white/20 text-white' : 'bg-indigo-500/20 text-indigo-300'
+              }`}>
+                {enterpriseTemplatesCount}
+              </span>
             </button>
           </div>
 
@@ -412,9 +482,9 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
         </div>
 
         {/* Gallery Content */}
-        <div className="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 custom-scrollbar flex-1">
+        <div className="p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
           {filteredTemplates.length === 0 ? (
-            <div className="col-span-2 py-12 flex flex-col items-center justify-center text-center">
+            <div className="py-12 flex flex-col items-center justify-center text-center">
               <Bot className="w-12 h-12 text-slate-500/50 mb-3" />
               <p className="text-sm font-bold">{tr('Nenhum template encontrado', 'No templates found', 'No se encontraron plantillas')}</p>
               <p className="text-xs text-slate-500 mt-1">
@@ -426,124 +496,126 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({
               </p>
             </div>
           ) : (
-            filteredTemplates.map((tmpl) => {
-              const aiBadge = getAiBadge(tmpl.id);
-              const isAi = isAiTemplate(tmpl);
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 auto-rows-max items-stretch">
+              {filteredTemplates.map((tmpl) => {
+                const aiBadge = getAiBadge(tmpl.id);
+                const isAi = isAiTemplate(tmpl);
 
-              return (
-                <div
-                  key={tmpl.id}
-                  id={`btn-load-template-${tmpl.id}`}
-                  onClick={() => handleSelectTemplate(tmpl)}
-                  className={`border rounded-2xl p-5 cursor-pointer transition-all hover:shadow-xl group flex flex-col justify-between relative overflow-hidden ${
-                    isAi
-                      ? isLight
-                        ? 'bg-gradient-to-br from-slate-50 to-blue-50/40 hover:from-white hover:to-blue-50 border-blue-200 hover:border-blue-500 shadow-sm'
-                        : 'bg-gradient-to-br from-[#121520] to-[#161a29] hover:from-[#171b2a] hover:to-[#1e2338] border-white/10 hover:border-blue-500/60 shadow-lg'
-                      : isLight
-                      ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:border-blue-500'
-                      : 'bg-black/40 hover:bg-white/5 border-white/10 hover:border-blue-500/80'
-                  }`}
-                >
-                  <div>
-                    {/* Header Badges */}
-                    <div className="flex items-center justify-between mb-2.5 gap-2">
-                      <div className="flex items-center space-x-1.5 flex-wrap">
-                        <span
-                          className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border inline-flex items-center space-x-1 ${
-                            tmpl.primaryProvider === 'aws'
-                              ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
-                              : tmpl.primaryProvider === 'azure'
-                              ? 'bg-sky-500/15 text-sky-500 border-sky-500/30'
-                              : tmpl.primaryProvider === 'gcp'
-                              ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
-                              : tmpl.primaryProvider === 'oci'
-                              ? 'bg-red-500/15 text-red-500 border-red-500/30'
-                              : tmpl.primaryProvider === 'magalu'
-                              ? 'bg-[#0086FF]/15 text-[#0086FF] border-[#0086FF]/35'
-                              : tmpl.primaryProvider === 'huawei'
-                              ? 'bg-[#CF0A2C]/15 text-[#CF0A2C] border-[#CF0A2C]/35'
-                              : tmpl.primaryProvider === 'alibaba'
-                              ? 'bg-[#FF6A00]/15 text-[#FF6A00] border-[#FF6A00]/35'
-                              : 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30'
-                          }`}
-                        >
-                          {tmpl.primaryProvider === 'magalu' && (
-                            <img src="/assets/aistudio/image_2c6cea36.png" alt="MGC" className="w-3 h-3 object-contain" />
-                          )}
-                          <span>
-                            {tmpl.primaryProvider === 'magalu'
-                              ? 'MGC'
-                              : tmpl.primaryProvider === 'huawei'
-                              ? 'Huawei Cloud'
-                              : tmpl.primaryProvider === 'alibaba'
-                              ? 'Alibaba Cloud'
-                              : tmpl.primaryProvider}
+                return (
+                  <div
+                    key={tmpl.id}
+                    id={`btn-load-template-${tmpl.id}`}
+                    onClick={() => handleSelectTemplate(tmpl)}
+                    className={`border rounded-2xl p-5 cursor-pointer transition-all hover:shadow-xl group flex flex-col justify-between relative min-w-0 h-full text-left ${
+                      isAi
+                        ? isLight
+                          ? 'bg-gradient-to-br from-slate-50 to-blue-50/40 hover:from-white hover:to-blue-50 border-blue-200 hover:border-blue-500 shadow-sm'
+                          : 'bg-gradient-to-br from-[#121520] to-[#161a29] hover:from-[#171b2a] hover:to-[#1e2338] border-white/10 hover:border-blue-500/60 shadow-lg'
+                        : isLight
+                        ? 'bg-slate-50 hover:bg-slate-100 border-slate-200 hover:border-blue-500'
+                        : 'bg-black/40 hover:bg-white/5 border-white/10 hover:border-blue-500/80'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      {/* Header Badges */}
+                      <div className="flex items-center justify-between mb-2.5 gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                          <span
+                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border inline-flex items-center space-x-1 ${
+                              tmpl.primaryProvider === 'aws'
+                                ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                                : tmpl.primaryProvider === 'azure'
+                                ? 'bg-sky-500/15 text-sky-500 border-sky-500/30'
+                                : tmpl.primaryProvider === 'gcp'
+                                ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+                                : tmpl.primaryProvider === 'oci'
+                                ? 'bg-red-500/15 text-red-500 border-red-500/30'
+                                : tmpl.primaryProvider === 'magalu'
+                                ? 'bg-[#0086FF]/15 text-[#0086FF] border-[#0086FF]/35'
+                                : tmpl.primaryProvider === 'huawei'
+                                ? 'bg-[#CF0A2C]/15 text-[#CF0A2C] border-[#CF0A2C]/35'
+                                : tmpl.primaryProvider === 'alibaba'
+                                ? 'bg-[#FF6A00]/15 text-[#FF6A00] border-[#FF6A00]/35'
+                                : 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30'
+                            }`}
+                          >
+                            {tmpl.primaryProvider === 'magalu' && (
+                              <img src="/assets/aistudio/image_2c6cea36.png" alt="MGC" className="w-3 h-3 object-contain" />
+                            )}
+                            <span>
+                              {tmpl.primaryProvider === 'magalu'
+                                ? 'MGC'
+                                : tmpl.primaryProvider === 'huawei'
+                                ? 'Huawei Cloud'
+                                : tmpl.primaryProvider === 'alibaba'
+                                ? 'Alibaba Cloud'
+                                : tmpl.primaryProvider}
+                            </span>
                           </span>
-                        </span>
 
-                        {aiBadge && (
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center space-x-1 ${aiBadge.color}`}>
-                            <Sparkles className="w-2.5 h-2.5 shrink-0" />
-                            <span>{aiBadge.label}</span>
+                          {aiBadge && (
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border flex items-center space-x-1 ${aiBadge.color}`}>
+                              <Sparkles className="w-2.5 h-2.5 shrink-0" />
+                              <span>{aiBadge.label}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                          {tmpl.nodes.length} {tr('nós', 'nodes', 'nodos')} • {tmpl.containers.length}{' '}
+                          {tr('containers', 'containers', 'contenedores')}
+                        </span>
+                      </div>
+
+                      {/* Title */}
+                      <h3 className={`text-sm font-bold group-hover:text-blue-500 transition-colors leading-snug break-words ${
+                        isLight ? 'text-slate-950' : 'text-slate-100'
+                      }`}>
+                        {tmpl.title}
+                      </h3>
+
+                      {/* Description */}
+                      <p className={`text-xs mt-1.5 leading-relaxed line-clamp-3 break-words ${
+                        isLight ? 'text-slate-600 font-medium' : 'text-slate-400'
+                      }`}>
+                        {tmpl.description}
+                      </p>
+
+                      {/* Key components preview tags */}
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {tmpl.nodes.slice(0, 4).map((node) => (
+                          <span
+                            key={node.id}
+                            className={`text-[9px] font-semibold px-2 py-0.5 rounded-md border truncate max-w-[140px] ${
+                              isLight
+                                ? 'bg-white border-slate-200 text-slate-700'
+                                : 'bg-white/5 border-white/10 text-slate-300'
+                            }`}
+                          >
+                            {node.name}
+                          </span>
+                        ))}
+                        {tmpl.nodes.length > 4 && (
+                          <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-md ${
+                            isLight ? 'text-slate-500' : 'text-slate-400'
+                          }`}>
+                            +{tmpl.nodes.length - 4} {tr('mais', 'more', 'más')}
                           </span>
                         )}
                       </div>
-
-                      <span className="text-[10px] font-mono text-slate-500 shrink-0">
-                        {tmpl.nodes.length} {tr('nós', 'nodes', 'nodos')} • {tmpl.containers.length}{' '}
-                        {tr('containers', 'containers', 'contenedores')}
-                      </span>
                     </div>
 
-                    {/* Title */}
-                    <h3 className={`text-sm font-bold group-hover:text-blue-500 transition-colors leading-snug ${
-                      isLight ? 'text-slate-950' : 'text-slate-100'
+                    {/* Footer Action */}
+                    <div className={`mt-4 pt-3 border-t flex items-center justify-between text-xs font-bold ${
+                      isLight ? 'border-slate-200 text-blue-600 group-hover:text-blue-700' : 'border-white/10 text-blue-400 group-hover:text-blue-300'
                     }`}>
-                      {tmpl.title}
-                    </h3>
-
-                    {/* Description */}
-                    <p className={`text-xs mt-1.5 leading-relaxed line-clamp-3 ${
-                      isLight ? 'text-slate-600 font-medium' : 'text-slate-400'
-                    }`}>
-                      {tmpl.description}
-                    </p>
-
-                    {/* Key components preview tags */}
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {tmpl.nodes.slice(0, 4).map((node) => (
-                        <span
-                          key={node.id}
-                          className={`text-[9px] font-semibold px-2 py-0.5 rounded-md border truncate max-w-[140px] ${
-                            isLight
-                              ? 'bg-white border-slate-200 text-slate-700'
-                              : 'bg-white/5 border-white/10 text-slate-300'
-                          }`}
-                        >
-                          {node.name}
-                        </span>
-                      ))}
-                      {tmpl.nodes.length > 4 && (
-                        <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-md ${
-                          isLight ? 'text-slate-500' : 'text-slate-400'
-                        }`}>
-                          +{tmpl.nodes.length - 4} {tr('mais', 'more', 'más')}
-                        </span>
-                      )}
+                      <span>{tr('Carregar Arquitetura no Canvas', 'Load Architecture onto Canvas', 'Cargar Arquitectura en el Lienzo')}</span>
+                      <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
-
-                  {/* Footer Action */}
-                  <div className={`mt-4 pt-3 border-t flex items-center justify-between text-xs font-bold ${
-                    isLight ? 'border-slate-200 text-blue-600 group-hover:text-blue-700' : 'border-white/10 text-blue-400 group-hover:text-blue-300'
-                  }`}>
-                    <span>{tr('Carregar Arquitetura no Canvas', 'Load Architecture onto Canvas', 'Cargar Arquitectura en el Lienzo')}</span>
-                    <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
       </div>
